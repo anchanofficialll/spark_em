@@ -2134,66 +2134,99 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- TIGER_BADGE_END -->
 
 
+
+
+
 <!-- SPARK_3D_BTNS_START -->
-<style id="spark3dButtonsCss">
-  button,
-  [role="button"],
-  .btn,
-  .sp-btn,
-  .sp-fab,
-  .pa-btn,
-  .ob-role,
-  [class*="btn"] {
-    position: relative;
-    transform: translateY(0px);
-    transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.08s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease !important;
-    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.32), 0 8px 14px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
-    will-change: transform, box-shadow;
+<style id="sparkFull3dCss">
+  .sp-3d-btn {
+    position: relative !important;
+    overflow: hidden !important;
+    border-bottom: 5px solid rgba(0, 0, 0, 0.36) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.45) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.18) !important;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.06) 45%,
+      rgba(0, 0, 0, 0.14) 100%
+    ) !important;
+    box-shadow:
+      0 7px 0 rgba(15, 23, 42, 0.34),
+      0 13px 22px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    transform: translateY(0px) perspective(600px) rotateX(2deg) !important;
+    transition:
+      transform 0.07s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.07s cubic-bezier(0.22, 1, 0.36, 1),
+      border-bottom-width 0.07s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform, box-shadow, border-bottom-width;
   }
 
-  button:active,
-  [role="button"]:active,
-  .btn:active,
-  .sp-btn:active,
-  .sp-fab:active,
-  .pa-btn:active,
-  .ob-role:active,
-  [class*="btn"]:active,
-  .sp-3d-pressed {
-    transform: translateY(4px) !important;
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.25), 0 2px 6px rgba(15, 23, 42, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.18) !important;
-    filter: brightness(0.97);
+  .sp-3d-btn::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: -120% !important;
+    width: 65% !important;
+    height: 100% !important;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.24) 50%,
+      transparent 80%
+    ) !important;
+    transform: skewX(-20deg) !important;
+    pointer-events: none !important;
   }
 
-  .sp-fab {
-    box-shadow: 0 5px 0 rgba(15, 23, 42, 0.42), 0 10px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  .sp-3d-btn.sp-3d-down {
+    transform: translateY(5px) perspective(600px) rotateX(0deg) scale(0.985) !important;
+    border-bottom-width: 1px !important;
+    box-shadow:
+      0 1px 0 rgba(15, 23, 42, 0.3),
+      0 3px 8px rgba(0, 0, 0, 0.2),
+      inset 0 3px 6px rgba(0, 0, 0, 0.25) !important;
   }
 
-  .sp-fab:active,
-  .sp-fab.sp-3d-pressed {
-    transform: translateY(4px) !important;
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.35), 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+  .sp-fab.sp-3d-btn {
+    border-bottom: 5px solid rgba(0, 0, 0, 0.45) !important;
+    box-shadow:
+      0 8px 0 rgba(15, 23, 42, 0.45),
+      0 14px 24px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .sp-fab.sp-3d-btn.sp-3d-down {
+    transform: translateY(5px) scale(0.97) !important;
+    border-bottom-width: 1px !important;
+    box-shadow:
+      0 2px 0 rgba(15, 23, 42, 0.35),
+      0 5px 10px rgba(0, 0, 0, 0.22),
+      inset 0 3px 6px rgba(0, 0, 0, 0.28) !important;
   }
 </style>
 <script>
 (function(){
-  function bind3dPress(){
-    var targets = document.querySelectorAll('button, [role="button"], .btn, .sp-btn, .sp-fab, .pa-btn, .ob-role, [class*="btn"]');
-    targets.forEach(function(el){
-      if(el.dataset.sp3dBound) return;
-      el.dataset.sp3dBound = "1";
+  function upgradeFull3d(){
+    var sel = 'button, [role="button"], .btn, .sp-btn, .sp-fab, .pa-btn, .ob-role, [class*="btn"]';
+    document.querySelectorAll(sel).forEach(function(el){
+      el.classList.add("sp-3d-btn");
+      if(el.dataset.spFull3d) return;
+      el.dataset.spFull3d = "1";
       el.addEventListener("pointerdown", function(){
-        el.classList.add("sp-3d-pressed");
+        el.classList.add("sp-3d-down");
       }, {passive:true});
-      var clearPress = function(){ el.classList.remove("sp-3d-pressed"); };
-      el.addEventListener("pointerup", clearPress, {passive:true});
-      el.addEventListener("pointercancel", clearPress, {passive:true});
-      el.addEventListener("pointerleave", clearPress, {passive:true});
+      var up = function(){ el.classList.remove("sp-3d-down"); };
+      el.addEventListener("pointerup", up, {passive:true});
+      el.addEventListener("pointercancel", up, {passive:true});
+      el.addEventListener("pointerleave", up, {passive:true});
     });
   }
-  bind3dPress();
-  setInterval(bind3dPress, 700);
-  new MutationObserver(bind3dPress).observe(document.documentElement, {childList:true, subtree:true});
+  upgradeFull3d();
+  setInterval(upgradeFull3d, 600);
+  new MutationObserver(upgradeFull3d).observe(document.documentElement, {childList:true, subtree:true});
 })();
 </script>
 <!-- SPARK_3D_BTNS_END -->
