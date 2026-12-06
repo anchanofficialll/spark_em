@@ -2726,8 +2726,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
+
+
+
 <!-- SPARK_AUTH_FLOW_START -->
-<style id="sparkStrongAuthCss">
+<style id="sparkFullVaultCss">
   #spAuthModal {
     position: fixed;
     inset: 0;
@@ -2857,7 +2860,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   <div class="sp-auth-card">
     <div class="sp-auth-brand">
       <h2>SPARK EM</h2>
-      <p>Secure Student Sign Up & Login</p>
+      <p>Student Account, Coins & Points Vault</p>
     </div>
 
     <div class="sp-auth-tabs">
@@ -2867,12 +2870,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
     <div id="spSignupNameWrap" class="sp-auth-field">
       <label for="spAuthName">Student Name</label>
-      <input id="spAuthName" type="text" placeholder="Enter full name" autocomplete="name" />
+      <input id="spAuthName" type="text" placeholder="Enter your name" autocomplete="name" />
     </div>
 
     <div class="sp-auth-field">
       <label for="spAuthUser">Username</label>
-      <input id="spAuthUser" type="text" placeholder="e.g. student_01" autocomplete="username" />
+      <input id="spAuthUser" type="text" placeholder="e.g. sanketh_07" autocomplete="username" />
     </div>
 
     <div class="sp-auth-field">
@@ -2887,56 +2890,24 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <script>
 (function(){
-  var USERS_KEY = "spark_em_sec_users_v2";
-  var SESSION_KEY = "spark_em_sec_session_v2";
-  var LOCK_KEY = "spark_em_sec_lock_v2";
+  var VAULT_KEY = "spark_em_accounts_vault_v3";
+  var SESSION_KEY = "spark_em_session_v3";
+  var LOCK_KEY = "spark_em_locks_v3";
+
+  var ECON_KEYS = [
+    "spark_coins", "coins", "spark_em_coins", "userCoins", "sp_coins",
+    "points", "spark_points", "xp", "spark_xp", "score", "spark_score",
+    "streak", "spark_streak", "answered_ids", "spark_answered", "quiz_history", "spark_history"
+  ];
+
   var authMode = "signup";
-  var isSubmitting = false;
-
-  function genSaltHex(){
-    var arr = new Uint8Array(16);
-    if(window.crypto && window.crypto.getRandomValues){
-      window.crypto.getRandomValues(arr);
-    } else {
-      for(var i = 0; i < arr.length; i++){
-        arr[i] = (Math.floor(Math.random() * 256) + i * 17) & 255;
-      }
-    }
-    return Array.from(arr).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
-  }
-
-  function genTokenHex(){
-    return genSaltHex() + genSaltHex();
-  }
-
-  async function derivePasswordHash(password, salt, username){
-    var payload = username + ":" + salt + ":" + password;
-    if(window.crypto && window.crypto.subtle && window.TextEncoder){
-      var enc = new TextEncoder();
-      var digest = payload;
-      for(var r = 0; r < 3; r++){
-        var buf = await window.crypto.subtle.digest("SHA-256", enc.encode(digest + ":" + r));
-        var bytes = new Uint8Array(buf);
-        digest = Array.from(bytes).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
-      }
-      return "sha256_3r$" + digest;
-    }
-    // Fallback deterministic salted digest if SubtleCrypto unavailable
-    var h1 = 2166136261, h2 = 0x811c9dc5;
-    for(var i = 0; i < payload.length; i++){
-      var c = payload.charCodeAt(i);
-      h1 ^= c; h1 = Math.imul(h1, 16777619);
-      h2 ^= (c + i); h2 = Math.imul(h2, 0x01000193);
-    }
-    return "fnv2$" + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
-  }
 
   function readJson(key, fallback){
     try{
       var raw = localStorage.getItem(key);
       if(!raw) return fallback;
-      var parsed = JSON.parse(raw);
-      return (parsed !== null && parsed !== undefined) ? parsed : fallback;
+      var val = JSON.parse(raw);
+      return (val !== null && val !== undefined) ? val : fallback;
     }catch(e){
       return fallback;
     }
@@ -2946,46 +2917,155 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
   }
 
-  function getLockState(username){
+  function makeSalt(){
+    var s = "";
+    var chars = "abcdef0123456789";
+    for(var i = 0; i < 24; i++){
+      s += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return s;
+  }
+
+  function makeToken(){
+    return makeSalt() + makeSalt();
+  }
+
+  function hashCredential(password, salt, username){
+    var input = String(username) + "|" + String(salt) + "|" + String(password);
+    var h1 = 0x811c9dc5;
+    var h2 = 0x01000193;
+    var h3 = 0x9e3779b9;
+    for(var round = 0; round < 64; round++){
+      var str = input + "#" + round;
+      for(var i = 0; i < str.length; i++){
+        var c = str.charCodeAt(i) + round;
+        h1 ^= c;
+        h1 = Math.imul(h1, 16777619);
+        h2 = Math.imul(h2 ^ c, 2246822519) + (h1 >>> 13);
+        h3 ^= (h2 >>> 7) + c;
+        h3 = Math.imul(h3, 3266489917);
+      }
+    }
+    return "v3$" + (h1 >>> 0).toString(16).padStart(8, "0")
+               + (h2 >>> 0).toString(16).padStart(8, "0")
+               + (h3 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function cleanUser(raw){
+    return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+  }
+
+  function cleanName(raw){
+    return String(raw || "").trim().replace(/[<>]/g, "").slice(0, 60);
+  }
+
+  function getLock(u){
     var locks = readJson(LOCK_KEY, {});
-    var rec = locks[username] || { fails: 0, until: 0 };
+    var rec = locks[u] || { fails: 0, until: 0 };
     if(rec.until && Date.now() > rec.until){
       rec = { fails: 0, until: 0 };
-      locks[username] = rec;
+      locks[u] = rec;
       writeJson(LOCK_KEY, locks);
     }
     return rec;
   }
 
-  function recordFailedAttempt(username){
+  function addFail(u){
     var locks = readJson(LOCK_KEY, {});
-    var rec = getLockState(username);
+    var rec = getLock(u);
     rec.fails = (rec.fails || 0) + 1;
     if(rec.fails >= 5){
-      rec.until = Date.now() + 30000; // 30 sec cooldown after 5 wrong tries
+      rec.until = Date.now() + 30000;
     }
-    locks[username] = rec;
+    locks[u] = rec;
     writeJson(LOCK_KEY, locks);
     return rec;
   }
 
-  function clearFailedAttempt(username){
+  function clearFail(u){
     var locks = readJson(LOCK_KEY, {});
-    if(locks[username]){
-      delete locks[username];
+    if(locks[u]){
+      delete locks[u];
       writeJson(LOCK_KEY, locks);
     }
   }
 
-  function sanitizeUsername(raw){
-    return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+  function captureUserProgressSnapshot(){
+    var snap = {};
+    for(var i = 0; i < ECON_KEYS.length; i++){
+      var k = ECON_KEYS[i];
+      try{
+        var v = localStorage.getItem(k);
+        if(v !== null){
+          snap[k] = v;
+        }
+      }catch(e){}
+    }
+    var coinVal = 0;
+    ["spark_coins", "coins", "spark_em_coins", "userCoins", "sp_coins"].forEach(function(ck){
+      if(snap[ck] !== undefined && !isNaN(Number(snap[ck]))){
+        coinVal = Math.max(coinVal, Number(snap[ck]));
+      }
+    });
+    var pointVal = 0;
+    ["points", "spark_points", "xp", "spark_xp", "score", "spark_score"].forEach(function(pk){
+      if(snap[pk] !== undefined && !isNaN(Number(snap[pk]))){
+        pointVal = Math.max(pointVal, Number(snap[pk]));
+      }
+    });
+    return {
+      coins: coinVal,
+      points: pointVal,
+      data: snap
+    };
   }
 
-  function sanitizeName(raw){
-    return String(raw || "").trim().replace(/[<>]/g, "").slice(0, 60);
+  function applyUserProgressSnapshot(acc){
+    // First clear existing economy keys so previous user's values never leak
+    for(var i = 0; i < ECON_KEYS.length; i++){
+      try{ localStorage.removeItem(ECON_KEYS[i]); }catch(e){}
+    }
+    var savedData = (acc && acc.data && typeof acc.data === "object") ? acc.data : {};
+    Object.keys(savedData).forEach(function(k){
+      if(ECON_KEYS.indexOf(k) !== -1){
+        try{ localStorage.setItem(k, String(savedData[k])); }catch(e){}
+      }
+    });
+
+    var coinsNum = Math.max(0, Number(acc && acc.coins) || 0);
+    var pointsNum = Math.max(0, Number(acc && acc.points) || 0);
+
+    ["spark_coins", "coins", "spark_em_coins", "userCoins", "sp_coins"].forEach(function(ck){
+      try{ localStorage.setItem(ck, String(coinsNum)); }catch(e){}
+    });
+    ["points", "spark_points", "xp", "spark_xp", "score", "spark_score"].forEach(function(pk){
+      try{ localStorage.setItem(pk, String(pointsNum)); }catch(e){}
+    });
+
+    if(typeof window.sparkSetCoins === "function"){
+      try{ window.sparkSetCoins(coinsNum); }catch(e){}
+    }
+    if(typeof window.sparkSetPoints === "function"){
+      try{ window.sparkSetPoints(pointsNum); }catch(e){}
+    }
   }
 
-  function hideOldWelcomeScreen(){
+  function saveCurrentUserVault(){
+    var sess = readJson(SESSION_KEY, null);
+    if(!sess || !sess.username) return;
+    var vault = readJson(VAULT_KEY, {});
+    var acc = vault[sess.username];
+    if(!acc) return;
+    var snapObj = captureUserProgressSnapshot();
+    acc.coins = snapObj.coins;
+    acc.points = snapObj.points;
+    acc.data = snapObj.data;
+    acc.updatedAt = Date.now();
+    vault[sess.username] = acc;
+    writeJson(VAULT_KEY, vault);
+  }
+
+  function hideOldWelcome(){
     var nodes = document.querySelectorAll("div, section, modal, dialog, aside");
     nodes.forEach(function(el){
       if(!el || el.id === "spAuthModal" || (el.closest && el.closest("#spAuthModal"))) return;
@@ -2998,53 +3078,26 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     });
   }
 
-  function syncAppSessionKeys(sessionObj){
-    try{
-      if(sessionObj && sessionObj.username){
-        localStorage.setItem("spark_student_name", sessionObj.name);
-        localStorage.setItem("studentName", sessionObj.name);
-        localStorage.setItem("spark_student_username", sessionObj.username);
-        localStorage.setItem("spark_user_name", sessionObj.name);
-      } else {
-        localStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem("spark_student_name");
-        localStorage.removeItem("studentName");
-        localStorage.removeItem("spark_student_username");
-        localStorage.removeItem("spark_user_name");
-      }
-    }catch(e){}
+  function renderPill(acc){
+    var pill = document.getElementById("spUserPill");
+    if(!pill){
+      pill = document.createElement("button");
+      pill.id = "spUserPill";
+      pill.type = "button";
+      document.body.appendChild(pill);
+    }
+    var c = Number(acc.coins) || 0;
+    var p = Number(acc.points) || 0;
+    pill.textContent = acc.name + " • " + c + "C / " + p + "P | Logout";
+    pill.onclick = window.sparkLogoutUser;
+    pill.ontouchend = window.sparkLogoutUser;
   }
 
-  window.sparkGetCurrentUser = function(){
-    var users = readJson(USERS_KEY, {});
-    var sess = readJson(SESSION_KEY, null);
-    if(!sess || !sess.username || !sess.token) return null;
-    var u = users[sess.username];
-    if(!u || u.sessionToken !== sess.token) return null;
-    return { username: u.username, name: u.name, token: sess.token };
-  };
-
-  window.sparkSwitchAuthTab = function(nextMode){
-    authMode = (nextMode === "login") ? "login" : "signup";
-    var isSignup = (authMode === "signup");
-    var tabSignup = document.getElementById("spTabSignup");
-    var tabLogin = document.getElementById("spTabLogin");
-    var nameWrap = document.getElementById("spSignupNameWrap");
-    var submitBtn = document.getElementById("spAuthSubmitBtn");
-    var msgEl = document.getElementById("spAuthMsg");
-
-    if(tabSignup) tabSignup.classList.toggle("active", isSignup);
-    if(tabLogin) tabLogin.classList.toggle("active", !isSignup);
-    if(nameWrap) nameWrap.style.display = isSignup ? "block" : "none";
-    if(submitBtn) submitBtn.textContent = isSignup ? "Create Account" : "Login";
-    if(msgEl) msgEl.textContent = "";
-  };
-
-  function openAuthGate(preferredMode){
-    hideOldWelcomeScreen();
-    var users = readJson(USERS_KEY, {});
-    var hasUsers = Object.keys(users).length > 0;
-    window.sparkSwitchAuthTab(preferredMode || (hasUsers ? "login" : "signup"));
+  function openModal(modeHint){
+    hideOldWelcome();
+    var vault = readJson(VAULT_KEY, {});
+    var hasAccounts = Object.keys(vault).length > 0;
+    window.sparkSwitchAuthTab(modeHint || (hasAccounts ? "login" : "signup"));
     var passEl = document.getElementById("spAuthPass");
     if(passEl) passEl.value = "";
     var modal = document.getElementById("spAuthModal");
@@ -3055,7 +3108,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   }
 
-  function closeAuthGate(){
+  function closeModal(){
     var modal = document.getElementById("spAuthModal");
     if(modal){
       modal.classList.remove("open");
@@ -3063,18 +3116,20 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   }
 
-  function renderUserPill(userObj){
-    var pill = document.getElementById("spUserPill");
-    if(!pill){
-      pill = document.createElement("button");
-      pill.id = "spUserPill";
-      pill.type = "button";
-      document.body.appendChild(pill);
-    }
-    pill.textContent = userObj.name + " | Logout";
-    pill.onclick = window.sparkLogoutUser;
-    pill.ontouchend = window.sparkLogoutUser;
-  }
+  window.sparkSwitchAuthTab = function(nextMode){
+    authMode = (nextMode === "login") ? "login" : "signup";
+    var isSignup = (authMode === "signup");
+    var tSign = document.getElementById("spTabSignup");
+    var tLog = document.getElementById("spTabLogin");
+    var nameBox = document.getElementById("spSignupNameWrap");
+    var btn = document.getElementById("spAuthSubmitBtn");
+    var msg = document.getElementById("spAuthMsg");
+    if(tSign) tSign.classList.toggle("active", isSignup);
+    if(tLog) tLog.classList.toggle("active", !isSignup);
+    if(nameBox) nameBox.style.display = isSignup ? "block" : "none";
+    if(btn) btn.textContent = isSignup ? "Create Account" : "Login";
+    if(msg) msg.textContent = "";
+  };
 
   window.sparkLogoutUser = function(ev){
     if(ev){
@@ -3082,126 +3137,150 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       try{ ev.stopPropagation(); }catch(e){}
       try{ ev.stopImmediatePropagation(); }catch(e){}
     }
-    var users = readJson(USERS_KEY, {});
+    saveCurrentUserVault();
+    var vault = readJson(VAULT_KEY, {});
     var sess = readJson(SESSION_KEY, null);
-    if(sess && sess.username && users[sess.username]){
-      delete users[sess.username].sessionToken;
-      writeJson(USERS_KEY, users);
+    if(sess && sess.username && vault[sess.username]){
+      delete vault[sess.username].token;
+      writeJson(VAULT_KEY, vault);
     }
-    syncAppSessionKeys(null);
+    try{
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("spark_student_name");
+      localStorage.removeItem("studentName");
+      localStorage.removeItem("spark_student_username");
+    }catch(e){}
+    applyUserProgressSnapshot({ coins: 0, points: 0, data: {} });
     var pill = document.getElementById("spUserPill");
     if(pill && pill.parentNode) pill.parentNode.removeChild(pill);
-    openAuthGate("login");
+    openModal("login");
   };
 
-  window.sparkSubmitAuth = async function(ev){
+  window.sparkSubmitAuth = function(ev){
     if(ev){
       try{ ev.preventDefault(); }catch(e){}
       try{ ev.stopPropagation(); }catch(e){}
     }
-    if(isSubmitting) return;
-
     var nameEl = document.getElementById("spAuthName");
     var userEl = document.getElementById("spAuthUser");
     var passEl = document.getElementById("spAuthPass");
     var msgEl = document.getElementById("spAuthMsg");
 
-    var username = sanitizeUsername(userEl ? userEl.value : "");
+    var username = cleanUser(userEl ? userEl.value : "");
     var password = String((passEl && passEl.value) || "");
-    var rawName = sanitizeName(nameEl ? nameEl.value : "");
+    var fullName = cleanName(nameEl ? nameEl.value : "");
 
-    if(!username || username.length < 3){
-      if(msgEl) msgEl.textContent = "Username minimum 3 chars (letters/numbers/_) irbeku.";
+    if(username.length < 3){
+      if(msgEl) msgEl.textContent = "Username minimum 3 characters irbeku.";
       return;
     }
-    if(!password || password.length < 4){
+    if(password.length < 4){
       if(msgEl) msgEl.textContent = "Password/PIN minimum 4 characters irbeku.";
       return;
     }
 
-    var lock = getLockState(username);
+    var lock = getLock(username);
     if(lock.until && Date.now() < lock.until){
-      var secLeft = Math.ceil((lock.until - Date.now()) / 1000);
-      if(msgEl) msgEl.textContent = "Too many attempts. Wait " + secLeft + "s.";
+      var secs = Math.ceil((lock.until - Date.now()) / 1000);
+      if(msgEl) msgEl.textContent = "Too many attempts. Wait " + secs + "s.";
       return;
     }
 
-    isSubmitting = true;
-    var users = readJson(USERS_KEY, {});
+    var vault = readJson(VAULT_KEY, {});
 
-    try{
-      if(authMode === "signup"){
-        if(users[username]){
-          if(msgEl) msgEl.textContent = "Username already taken. Switch to Login.";
-          return;
-        }
-        var finalName = rawName || username;
-        var salt = genSaltHex();
-        var hash = await derivePasswordHash(password, salt, username);
-        var token = genTokenHex();
-
-        users[username] = {
-          username: username,
-          name: finalName,
-          salt: salt,
-          hash: hash,
-          sessionToken: token,
-          createdAt: Date.now()
-        };
-        writeJson(USERS_KEY, users);
-        clearFailedAttempt(username);
-
-        var sessObj = { username: username, name: finalName, token: token, loginAt: Date.now() };
-        writeJson(SESSION_KEY, sessObj);
-        syncAppSessionKeys(sessObj);
-        closeAuthGate();
-        renderUserPill(sessObj);
-      } else {
-        var acc = users[username];
-        if(!acc){
-          var st1 = recordFailedAttempt(username);
-          if(msgEl) msgEl.textContent = "Account not found. (" + st1.fails + "/5)";
-          return;
-        }
-        var candidateHash = await derivePasswordHash(password, acc.salt, username);
-        if(candidateHash !== acc.hash){
-          var st2 = recordFailedAttempt(username);
-          if(msgEl) msgEl.textContent = "Invalid password/PIN. (" + st2.fails + "/5)";
-          return;
-        }
-        var newToken = genTokenHex();
-        acc.sessionToken = newToken;
-        users[username] = acc;
-        writeJson(USERS_KEY, users);
-        clearFailedAttempt(username);
-
-        var validSess = { username: acc.username, name: acc.name, token: newToken, loginAt: Date.now() };
-        writeJson(SESSION_KEY, validSess);
-        syncAppSessionKeys(validSess);
-        closeAuthGate();
-        renderUserPill(validSess);
+    if(authMode === "signup"){
+      if(vault[username]){
+        if(msgEl) msgEl.textContent = "Ee username already ide. Login tab click madi.";
+        return;
       }
-    } finally {
-      isSubmitting = false;
+      var salt = makeSalt();
+      var hash = hashCredential(password, salt, username);
+      var token = makeToken();
+      var finalName = fullName || username;
+
+      var newAcc = {
+        username: username,
+        name: finalName,
+        salt: salt,
+        hash: hash,
+        token: token,
+        coins: 0,
+        points: 0,
+        data: {},
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      vault[username] = newAcc;
+      writeJson(VAULT_KEY, vault);
+      clearFail(username);
+
+      writeJson(SESSION_KEY, { username: username, name: finalName, token: token });
+      try{
+        localStorage.setItem("spark_student_name", finalName);
+        localStorage.setItem("studentName", finalName);
+        localStorage.setItem("spark_student_username", username);
+      }catch(e){}
+      applyUserProgressSnapshot(newAcc);
+      closeModal();
+      renderPill(newAcc);
+    } else {
+      var acc = vault[username];
+      if(!acc){
+        var f1 = addFail(username);
+        if(msgEl) msgEl.textContent = "Account found aagilla. (" + f1.fails + "/5)";
+        return;
+      }
+      var checkHash = hashCredential(password, acc.salt, username);
+      if(checkHash !== acc.hash){
+        var f2 = addFail(username);
+        if(msgEl) msgEl.textContent = "Wrong password/PIN. (" + f2.fails + "/5)";
+        return;
+      }
+      var newTok = makeToken();
+      acc.token = newTok;
+      acc.coins = Math.max(0, Number(acc.coins) || 0);
+      acc.points = Math.max(0, Number(acc.points) || 0);
+      acc.data = (acc.data && typeof acc.data === "object") ? acc.data : {};
+      vault[username] = acc;
+      writeJson(VAULT_KEY, vault);
+      clearFail(username);
+
+      writeJson(SESSION_KEY, { username: acc.username, name: acc.name, token: newTok });
+      try{
+        localStorage.setItem("spark_student_name", acc.name);
+        localStorage.setItem("studentName", acc.name);
+        localStorage.setItem("spark_student_username", acc.username);
+      }catch(e){}
+      applyUserProgressSnapshot(acc);
+      closeModal();
+      renderPill(acc);
     }
   };
 
-  function bindAuthControls(){
-    var tabSignup = document.getElementById("spTabSignup");
-    var tabLogin = document.getElementById("spTabLogin");
-    var submitBtn = document.getElementById("spAuthSubmitBtn");
+  window.sparkGetCurrentUser = function(){
+    var vault = readJson(VAULT_KEY, {});
+    var sess = readJson(SESSION_KEY, null);
+    if(!sess || !sess.username || !sess.token) return null;
+    var acc = vault[sess.username];
+    if(!acc || acc.token !== sess.token) return null;
+    return acc;
+  };
 
-    if(tabSignup && !tabSignup.dataset.spBound){
-      tabSignup.dataset.spBound = "1";
-      tabSignup.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); window.sparkSwitchAuthTab("signup"); }, true);
+  function bindButtons(){
+    var sBtn = document.getElementById("spTabSignup");
+    var lBtn = document.getElementById("spTabLogin");
+    var subBtn = document.getElementById("spAuthSubmitBtn");
+    if(sBtn && !sBtn.dataset.spB){
+      sBtn.dataset.spB = "1";
+      sBtn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); window.sparkSwitchAuthTab("signup"); }, true);
     }
-    if(tabLogin && !tabLogin.dataset.spBound){
-      tabLogin.dataset.spBound = "1";
-      tabLogin.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); window.sparkSwitchAuthTab("login"); }, true);
+    if(lBtn && !lBtn.dataset.spB){
+      lBtn.dataset.spB = "1";
+      lBtn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); window.sparkSwitchAuthTab("login"); }, true);
     }
-    if(submitBtn && !submitBtn.dataset.spBound){
-      submitBtn.dataset.spBound = "1";
-      submitBtn.addEventListener("click", window.sparkSubmitAuth, true);
+    if(subBtn && !subBtn.dataset.spB){
+      subBtn.dataset.spB = "1";
+      subBtn.addEventListener("click", window.sparkSubmitAuth, true);
     }
   }
 
@@ -3209,28 +3288,33 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var t = e.target;
     if(!t) return;
     if(t.closest && t.closest("#spAuthModal")) return;
-    var btn = (t.closest && t.closest("button, a, [role='button'], div, span, li")) || t;
-    var txt = ((btn.innerText || btn.textContent || "") + " " + (btn.id || "")).trim().toLowerCase();
-    if(btn.id === "spUserPill" || /\b(logout|log\s*out|sign\s*out)\b/.test(txt)){
+    var el = (t.closest && t.closest("button, a, [role='button'], div, span, li")) || t;
+    var txt = ((el.innerText || el.textContent || "") + " " + (el.id || "")).trim().toLowerCase();
+    if(el.id === "spUserPill" || /\b(logout|log\s*out|sign\s*out)\b/.test(txt)){
       window.sparkLogoutUser(e);
     }
   }, true);
 
-  bindAuthControls();
-  var active = window.sparkGetCurrentUser();
-  if(active){
-    syncAppSessionKeys(active);
-    closeAuthGate();
-    renderUserPill(active);
+  bindButtons();
+  var activeAcc = window.sparkGetCurrentUser();
+  if(activeAcc){
+    applyUserProgressSnapshot(activeAcc);
+    closeModal();
+    renderPill(activeAcc);
   } else {
-    syncAppSessionKeys(null);
-    openAuthGate();
+    openModal();
   }
 
   setInterval(function(){
-    hideOldWelcomeScreen();
-    bindAuthControls();
-  }, 600);
+    hideOldWelcome();
+    bindButtons();
+    var cur = window.sparkGetCurrentUser();
+    if(cur){
+      saveCurrentUserVault();
+      var refreshed = readJson(VAULT_KEY, {})[cur.username];
+      if(refreshed) renderPill(refreshed);
+    }
+  }, 1000);
 })();
 </script>
 <!-- SPARK_AUTH_FLOW_END -->
