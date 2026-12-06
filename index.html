@@ -2717,4 +2717,49 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </script>
 <!-- SPARK_DIRECT_TOUCH_SCROLL_END -->
 
+
+<!-- SPARK_REMOVE_SYMBOL_START -->
+<style id="sparkRemoveSymbolCss">
+  /* Hide stray floating bottom-left sticker/icon badges while keeping Profile & app UI intact */
+  [class*="sticker" i], [id*="sticker" i],
+  [class*="floating-badge" i], [id*="floatingBadge" i],
+  [class*="mascot" i], [id*="mascot" i] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+</style>
+
+<script>
+(function(){
+  function removeStrayBottomLeftSymbol(){
+    var nodes = document.querySelectorAll("div, button, a, span, img, svg");
+    for(var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      if(!el || el === document.body || el === document.documentElement) continue;
+      if(el.closest && el.closest("#spProfileFab, [id*='profile' i], [class*='profile' i], nav")) continue;
+
+      var st = window.getComputedStyle(el);
+      var r = el.getBoundingClientRect();
+
+      // Target small/medium floating badge sitting at bottom-left corner
+      var isFixedOrAbs = (st.position === "fixed" || st.position === "absolute");
+      var isBottomLeft = (r.left >= 0 && r.left < window.innerWidth * 0.45 && r.top > window.innerHeight * 0.78);
+      var isBadgeSize = (r.width > 16 && r.width <= 130 && r.height > 16 && r.height <= 130);
+      var txt = (el.innerText || "").trim();
+
+      if(isFixedOrAbs && isBottomLeft && isBadgeSize && !/profile/i.test(txt)){
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+        el.style.setProperty("pointer-events", "none", "important");
+      }
+    }
+  }
+
+  removeStrayBottomLeftSymbol();
+  setTimeout(removeStrayBottomLeftSymbol, 400);
+  setTimeout(removeStrayBottomLeftSymbol, 1200);
+})();
+</script>
+<!-- SPARK_REMOVE_SYMBOL_END -->
+
 </body></html>
