@@ -4887,4 +4887,39 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </script>
 <!-- SPARK_STUDENT_4DIGIT_AUTH_END -->
 
+
+<!-- SPARK_REMOVE_PROFILE_BTN_START -->
+<script>
+(function(){
+  function purgeFloatingProfileButton(){
+    var els = document.querySelectorAll("button, a, div[role='button'], span");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(!el || !el.parentNode) continue;
+      if(el.closest && (el.closest("#sparkSecretModalBg") || el.closest("#sparkShopModalBg"))){
+        continue;
+      }
+      var txt = (el.innerText || el.textContent || "").trim();
+      if(txt === "Profile" || /^👤\s*Profile$/i.test(txt)){
+        var st = window.getComputedStyle(el);
+        if(st.position === "fixed" || st.position === "sticky" || el.tagName === "BUTTON" || el.tagName === "A"){
+          el.style.setProperty("display", "none", "important");
+          el.style.setProperty("visibility", "hidden", "important");
+          el.style.setProperty("pointer-events", "none", "important");
+          if(el.parentNode && el.parentNode.tagName === "BODY"){
+            el.parentNode.removeChild(el);
+          }
+        }
+      }
+    }
+  }
+
+  purgeFloatingProfileButton();
+  setTimeout(purgeFloatingProfileButton, 250);
+  setTimeout(purgeFloatingProfileButton, 900);
+  setInterval(purgeFloatingProfileButton, 1500);
+})();
+</script>
+<!-- SPARK_REMOVE_PROFILE_BTN_END -->
+
 </body></html>
