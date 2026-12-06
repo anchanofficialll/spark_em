@@ -3642,37 +3642,32 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_SECRET_FAST_ATT_END -->
 
 
-<!-- SPARK_DIRECT_WA_REDIRECT_START -->
+
+
+
+<!-- SPARK_WEBVIEW_WA_FIX_START -->
 <script>
 (function(){
-  function bindDirectWhatsappRedirect(){
-    var waBtn = document.getElementById("sparkSecWaBtn");
-    if(!waBtn || waBtn.dataset.sparkDirectWaBound === "1") return;
-    waBtn.dataset.sparkDirectWaBound = "1";
+  function getAbsentListFromDom(){
+    var names = [
+      "Adarsh", "Sanketh", "Manish", "Keerthan", "Shashwath",
+      "Sagar", "Rahil", "Vishwa", "Neeraj", "Shushanth",
+      "Bhavish", "Divya", "Ajay Naik"
+    ];
+    var absentList = [];
+    var rows = document.querySelectorAll("#sparkSecListBox .spark-sec-row");
+    if(rows && rows.length === names.length){
+      rows.forEach(function(r, idx){
+        if(r.classList.contains("is-absent")){
+          absentList.push(names[idx]);
+        }
+      });
+    }
+    return absentList;
+  }
 
-    waBtn.onclick = function(){
-      var names = [
-        "Adarsh", "Sanketh", "Manish", "Keerthan", "Shashwath",
-        "Sagar", "Rahil", "Vishwa", "Neeraj", "Shushanth",
-        "Bhavish", "Divya", "Ajay Naik"
-      ];
-
-      var absentList = [];
-      var rows = document.querySelectorAll("#sparkSecListBox .spark-sec-row");
-      if(rows && rows.length === names.length){
-        rows.forEach(function(r, idx){
-          if(r.classList.contains("is-absent")){
-            absentList.push(names[idx]);
-          }
-        });
-      }
-
-      var dateInp = document.getElementById("sparkSecDateInput");
-      var dStr = (dateInp && dateInp.value) ? dateInp.value : new Date().toISOString().slice(0, 10);
-      var badge = document.getElementById("sparkActiveUserBadge");
-      var uName = (badge && badge.textContent) ? badge.textContent.trim() : "";
-
-      // Build and save absent-only image to gallery
+  function saveAbsentImage(uName, dStr, absentList){
+    try {
       var canvas = document.createElement("canvas");
       var width = 1080;
       var rowH = 74;
@@ -3730,17 +3725,59 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       ctx.font = "600 22px sans-serif";
       ctx.fillText(dStr, 54, canvas.height - 42);
 
-      try {
-        var imgUrl = canvas.toDataURL("image/png");
-        var dl = document.createElement("a");
-        dl.download = "Absent_" + dStr + ".png";
-        dl.href = imgUrl;
-        document.body.appendChild(dl);
-        dl.click();
-        document.body.removeChild(dl);
-      } catch(e){}
+      var imgUrl = canvas.toDataURL("image/png");
+      var dl = document.createElement("a");
+      dl.download = "Absent_" + dStr + ".png";
+      dl.href = imgUrl;
+      document.body.appendChild(dl);
+      dl.click();
+      document.body.removeChild(dl);
+    } catch(e){}
+  }
 
-      // Format absent-only WhatsApp message
+  function launchWhatsappInWebView(encodedText){
+    var waHttpsUrl = "https://api.whatsapp.com/send?text=" + encodedText;
+    var waIntentUrl = "intent://send?text=" + encodedText + "#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=" + encodeURIComponent(waHttpsUrl) + ";end";
+
+    // Method 1: Real anchor click with https://api.whatsapp.com (triggers Android App Link for WhatsApp cleanly)
+    var a = document.createElement("a");
+    a.href = waHttpsUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // Method 2: Android Intent fallback if WebView blocks _blank popup
+    setTimeout(function(){
+      if(!document.hidden){
+        try {
+          window.location.assign(waIntentUrl);
+        } catch(e){
+          window.location.assign(waHttpsUrl);
+        }
+      }
+    }, 350);
+  }
+
+  function attachWebviewWaHandler(){
+    var waBtn = document.getElementById("sparkSecWaBtn");
+    if(!waBtn || waBtn.dataset.sparkWebviewWa === "1") return;
+    waBtn.dataset.sparkWebviewWa = "1";
+
+    waBtn.onclick = function(e){
+      if(e && e.preventDefault) e.preventDefault();
+      var absentList = getAbsentListFromDom();
+      var dateInp = document.getElementById("sparkSecDateInput");
+      var dStr = (dateInp && dateInp.value) ? dateInp.value : new Date().toISOString().slice(0, 10);
+      var badge = document.getElementById("sparkActiveUserBadge");
+      var uName = (badge && badge.textContent) ? badge.textContent.trim() : "";
+
+      // 1. Save image to gallery
+      saveAbsentImage(uName, dStr, absentList);
+
+      // 2. Build absent-only text & copy to clipboard
       var msgLines = ["*Absent (" + dStr + ")*"];
       if(!absentList.length){
         msgLines.push("None");
@@ -3749,27 +3786,25 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           msgLines.push((idx + 1) + ". " + n);
         });
       }
-      var encodedText = encodeURIComponent(msgLines.join("\n"));
-      var appSchemeUrl = "whatsapp://send?text=" + encodedText;
-      var webWaUrl = "https://api.whatsapp.com/send?text=" + encodedText;
+      var rawText = msgLines.join("\n");
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(rawText).catch(function(){});
+      }
 
       var msgEl = document.getElementById("sparkSecMsg");
-      if(msgEl) msgEl.textContent = "Redirecting to WhatsApp...";
+      if(msgEl) msgEl.textContent = "Saved image & opening WhatsApp...";
 
-      // Direct redirect into WhatsApp app, with fallback to WhatsApp web/send endpoint
-      window.location.href = appSchemeUrl;
+      // 3. Open WhatsApp cleanly in Android WebView
       setTimeout(function(){
-        if(!document.hidden){
-          window.open(webWaUrl, "_blank");
-        }
-      }, 900);
+        launchWhatsappInWebView(encodeURIComponent(rawText));
+      }, 250);
     };
   }
 
-  bindDirectWhatsappRedirect();
-  setInterval(bindDirectWhatsappRedirect, 500);
+  attachWebviewWaHandler();
+  setInterval(attachWebviewWaHandler, 500);
 })();
 </script>
-<!-- SPARK_DIRECT_WA_REDIRECT_END -->
+<!-- SPARK_WEBVIEW_WA_FIX_END -->
 
 </body></html>
