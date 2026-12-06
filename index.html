@@ -3471,8 +3471,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   }
 
-  injectTeacherOptionBesideAttendance();
-  setInterval(injectTeacherOptionBesideAttendance, 1200);
+  document.querySelectorAll('.sp-teacher-inline-btn').forEach(function(b){ b.remove(); });
 })();
 </script>
 <!-- SPARK_TEACHER_ATT_PROFILE_END -->
@@ -3722,7 +3721,16 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       {
         badge: "T",
         label: "Teacher Attendance Session",
-        meta: "Approval",
+        meta: (function(){
+          try{
+            var reqs = JSON.parse(localStorage.getItem("spark_em_teacher_requests_v1") || "{}");
+            var aid = localStorage.getItem("spark_em_active_teacher_v1") || "";
+            if(aid && reqs[aid]){
+              return reqs[aid].status === "approved" ? "Approved" : "Pending";
+            }
+          }catch(e){}
+          return "Admin Gate";
+        })(),
         onClick: function(){
           sparkCloseMagDrawer();
           if(typeof window.sparkOpenTeacherModal === "function"){
