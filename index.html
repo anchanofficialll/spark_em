@@ -2232,246 +2232,13 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_3D_BTNS_END -->
 
 
-<!-- SPARK_LEARN_PRO_START -->
-<style id="sparkLearnProCss">
-  .sp-learn-card {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border: 1.5px solid #38bdf8;
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin: 10px 0 12px;
-    color: #f8fafc;
-  }
-  .sp-learn-hdr {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .sp-learn-lvl {
-    font-size: 13px;
-    font-weight: 800;
-    color: #38bdf8;
-  }
-  .sp-learn-xp {
-    font-size: 12px;
-    font-weight: 800;
-    background: rgba(56, 189, 248, 0.16);
-    color: #bae6fd;
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-  .sp-xp-bar-bg {
-    width: 100%;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-  .sp-xp-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #4ade80);
-    transition: width 0.25s ease;
-  }
-  .sp-learn-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    text-align: center;
-    font-size: 11px;
-  }
-  .sp-learn-stat-box {
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 9px;
-    padding: 6px 4px;
-  }
-  .sp-learn-stat-val {
-    display: block;
-    font-size: 13px;
-    font-weight: 800;
-    color: #f8fafc;
-  }
-  .sp-learn-stat-lbl {
-    color: #94a3b8;
-    font-size: 10px;
-  }
-</style>
-
-<script>
-(function(){
-  var KEY = "spark_em_learn_pro_v1";
-
-  function loadLearn(){
-    var def = {
-      xp: 0,
-      attempts: 0,
-      correct: 0,
-      mistakes: 0
-    };
-    try{
-      var raw = localStorage.getItem(KEY);
-      if(!raw) return def;
-      return Object.assign(def, JSON.parse(raw));
-    }catch(e){
-      return def;
-    }
-  }
-
-  function saveLearn(st){
-    try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
-  }
-
-  function getLevelInfo(xp){
-    var xpPerLevel = 100;
-    var level = Math.floor(xp / xpPerLevel) + 1;
-    var intoLevel = xp % xpPerLevel;
-    var pct = Math.min(100, Math.round((intoLevel / xpPerLevel) * 100));
-    var title = "ITI Rookie";
-    if(level >= 10) title = "Spark Grandmaster";
-    else if(level >= 6) title = "Circuit Pro";
-    else if(level >= 3) title = "Lab Explorer";
-    return { level: level, intoLevel: intoLevel, xpPerLevel: xpPerLevel, pct: pct, title: title };
-  }
-
-  window.sparkRecordAttempt = function(isCorrect){
-    var st = loadLearn();
-    st.attempts += 1;
-    if(isCorrect){
-      st.correct += 1;
-      st.xp += 15;
-    } else {
-      st.mistakes += 1;
-      st.xp += 5; // effort XP
-    }
-    saveLearn(st);
-    renderLearnCard();
-  };
-
-  function findLearnAnchor(){
-    var streakCard = document.getElementById("spStreakCard");
-    if(streakCard && streakCard.parentNode){
-      return { parent: streakCard.parentNode, before: streakCard.nextSibling };
-    }
-    var body = document.body;
-    return { parent: body, before: body ? body.firstChild : null };
-  }
-
-  function renderLearnCard(){
-    var st = loadLearn();
-    var info = getLevelInfo(st.xp);
-    var acc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : 0;
-
-    var card = document.getElementById("spLearnCard");
-    if(!card){
-      card = document.createElement("div");
-      card.id = "spLearnCard";
-      card.className = "sp-learn-card";
-      var anc = findLearnAnchor();
-      if(anc && anc.parent){
-        anc.parent.insertBefore(card, anc.before);
-      }
-    }
-
-    card.innerHTML =
-      '<div class="sp-learn-hdr">' +
-        '<div class="sp-learn-lvl">⚡ Lv.' + info.level + ' • ' + info.title + '</div>' +
-        '<div class="sp-learn-xp">' + st.xp + ' XP</div>' +
-      '</div>' +
-      '<div class="sp-xp-bar-bg"><div class="sp-xp-bar-fill" style="width:' + info.pct + '%;"></div></div>' +
-      '<div class="sp-learn-stats">' +
-        '<div class="sp-learn-stat-box"><span class="sp-learn-stat-val">' + acc + '%</span><span class="sp-learn-stat-lbl">Accuracy</span></div>' +
-        '<div class="sp-learn-stat-box"><span class="sp-learn-stat-val">' + st.correct + '</span><span class="sp-learn-stat-lbl">Correct</span></div>' +
-        '<div class="sp-learn-stat-box"><span class="sp-learn-stat-val">' + st.mistakes + '</span><span class="sp-learn-stat-lbl">Review</span></div>' +
-      '</div>';
-  }
-
-  function bindOptionFeedback(){
-    document.addEventListener("click", function(e){
-      var t = e.target;
-      if(!t) return;
-      var opt = t.closest("[data-option], .option, .opt, [class*='option']");
-      if(!opt) return;
-      if(opt.dataset.spLearnDone) return;
-      opt.dataset.spLearnDone = "1";
-      setTimeout(function(){ delete opt.dataset.spLearnDone; }, 800);
-
-      setTimeout(function(){
-        var cls = (opt.className || "").toLowerCase();
-        var isWrong = cls.includes("wrong") || cls.includes("incorrect") || cls.includes("err");
-        window.sparkRecordAttempt(!isWrong);
-      }, 120);
-    }, true);
-  }
-
-  renderLearnCard();
-  bindOptionFeedback();
-  setInterval(renderLearnCard, 1200);
-})();
-</script>
-<!-- SPARK_LEARN_PRO_END -->
 
 
-<!-- SPARK_USER_RESTORE_START -->
-<style id="sparkUserRestoreCss">
-  .sp-restore-box {
-    background: #111827;
-    border: 1.5px solid #22c55e;
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin: 10px 0 14px;
-    color: #f9fafb;
-    font-size: 12px;
-  }
-  .sp-restore-title {
-    font-weight: 800;
-    font-size: 13px;
-    color: #4ade80;
-    margin-bottom: 6px;
-  }
-  .sp-key-pill {
-    display: inline-block;
-    background: #1f2937;
-    border: 1px dashed #60a5fa;
-    color: #93c5fd;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-family: monospace;
-    font-size: 12px;
-    font-weight: 700;
-    margin: 4px 0 8px;
-    word-break: break-all;
-  }
-  .sp-restore-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .sp-r-btn {
-    border: none;
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    color: #ffffff;
-  }
-  .sp-r-copy { background: #2563eb; }
-  .sp-r-exp  { background: #059669; }
-  .sp-r-imp  { background: #d97706; }
-  .sp-r-msg  {
-    margin-top: 8px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #fde047;
-    min-height: 16px;
-  }
-</style>
 
+
+
+
+<!-- SPARK_REPLACE_RESTORE_START -->
 <script>
 (function(){
   var UID_KEY = "spark_em_unique_student_key_v1";
@@ -2503,83 +2270,100 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     return k;
   }
 
-  function collectAppState(){
-    var data = {};
+  function exportUserBackup(){
+    var dump = {};
     try{
       for(var i = 0; i < localStorage.length; i++){
         var key = localStorage.key(i);
-        if(key && (key.indexOf("spark") !== -1 || key.indexOf("em_") !== -1 || key.indexOf("iti") !== -1)){
-          data[key] = localStorage.getItem(key);
-        }
+        if(key) dump[key] = localStorage.getItem(key);
       }
     }catch(e){}
-    data[UID_KEY] = getMyStudentKey();
-    return JSON.stringify(data);
+    dump[UID_KEY] = getMyStudentKey();
+    return btoa(unescape(encodeURIComponent(JSON.stringify(dump))));
   }
 
-  window.sparkCopyStudentKey = function(){
-    var k = getMyStudentKey();
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(k).catch(function(){});
-    }
-    prompt("Your Unique Student Key (save safely):", k);
-  };
-
-  window.sparkExportBackup = function(){
-    var raw = collectAppState();
-    var encoded = btoa(unescape(encodeURIComponent(raw)));
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(encoded).catch(function(){});
-    }
-    prompt("Copy & save this Restore Code (for reinstall / new phone):", encoded);
-  };
-
-  window.sparkImportRestore = function(){
-    var code = prompt("Paste your Restore Code here:");
-    if(!code) return;
+  function importUserRestore(code){
+    if(!code) return false;
     try{
-      var jsonStr = decodeURIComponent(escape(atob(code.trim())));
-      var parsed = JSON.parse(jsonStr);
-      if(!parsed || typeof parsed !== "object") throw new Error("Invalid");
-      Object.keys(parsed).forEach(function(k){
-        if(typeof parsed[k] === "string"){
-          localStorage.setItem(k, parsed[k]);
+      var raw = decodeURIComponent(escape(atob(code.trim())));
+      var obj = JSON.parse(raw);
+      if(!obj || typeof obj !== "object") return false;
+      Object.keys(obj).forEach(function(k){
+        if(typeof obj[k] === "string"){
+          localStorage.setItem(k, obj[k]);
         }
       });
-      renderRestorePanel("✅ Restore complete! Reloading...");
-      setTimeout(function(){ location.reload(); }, 700);
-    }catch(err){
-      renderRestorePanel("❌ Invalid restore code. Check and try again.");
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  window.sparkUniqueRestoreHandler = function(ev){
+    if(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    var myKey = getMyStudentKey();
+    var choice = prompt(
+      "Your Unique Student Key: " + myKey + "\n\n" +
+      "Type:\n" +
+      "1 -> Copy Unique Key & Backup Code\n" +
+      "2 -> Paste Restore Code to restore data\n" +
+      "3 -> Generate a brand-new Unique Key",
+      "1"
+    );
+    if(!choice) return;
+    choice = choice.trim();
+
+    if(choice === "1"){
+      var pack = "KEY: " + myKey + "\nBACKUP: " + exportUserBackup();
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pack).catch(function(){});
+      }
+      prompt("Unique Key + Backup Code copied/ready (save safely):", pack);
+    } else if(choice === "2"){
+      var code = prompt("Paste your Backup / Restore Code:");
+      if(code && code.indexOf("BACKUP:") !== -1){
+        code = code.split("BACKUP:")[1].trim();
+      }
+      if(importUserRestore(code)){
+        alert("Restore successful! Reloading app...");
+        location.reload();
+      } else {
+        alert("Invalid restore code!");
+      }
+    } else if(choice === "3"){
+      var fresh = genRandomStudentKey();
+      localStorage.setItem(UID_KEY, fresh);
+      alert("New Unique Key generated: " + fresh);
     }
   };
 
-  function renderRestorePanel(statusText){
-    var keyVal = getMyStudentKey();
-    var box = document.getElementById("spUserRestoreBox");
-    if(!box){
-      box = document.createElement("div");
-      box.id = "spUserRestoreBox";
-      box.className = "sp-restore-box";
-      document.body.appendChild(box);
-    }
-    box.innerHTML =
-      '<div class="sp-restore-title">🔑 Student Unique Key & Self-Restore</div>' +
-      '<div>Your Personal Key:</div>' +
-      '<div class="sp-key-pill" id="spStudentKeyVal">' + keyVal + '</div>' +
-      '<div class="sp-restore-actions">' +
-        '<button type="button" class="sp-r-btn sp-r-copy" onclick="sparkCopyStudentKey()">Copy Key</button>' +
-        '<button type="button" class="sp-r-btn sp-r-exp" onclick="sparkExportBackup()">Backup Code</button>' +
-        '<button type="button" class="sp-r-btn sp-r-imp" onclick="sparkImportRestore()">Restore Code</button>' +
-      '</div>' +
-      '<div class="sp-r-msg" id="spRestoreMsg">' + (statusText || "") + '</div>';
+  function bindExistingRestoreElements(){
+    var myKey = getMyStudentKey();
+    var nodes = document.querySelectorAll("button, a, [role='button'], div, span, p, label, h1, h2, h3, h4");
+    nodes.forEach(function(el){
+      if(el.dataset.spRestoreBound) return;
+      var txt = (el.textContent || "").trim();
+      if(!txt || txt.length > 80) return;
+      if(/\brestore\b/i.test(txt)){
+        el.dataset.spRestoreBound = "1";
+        if(el.tagName === "BUTTON" || el.tagName === "A" || el.getAttribute("role") === "button"){
+          el.addEventListener("click", window.sparkUniqueRestoreHandler, true);
+          if(!/key/i.test(txt)){
+            el.title = "Unique Key: " + myKey;
+          }
+        }
+      }
+    });
   }
 
-  renderRestorePanel("");
-  setInterval(function(){
-    if(!document.getElementById("spUserRestoreBox")) renderRestorePanel("");
-  }, 1500);
+  getMyStudentKey();
+  bindExistingRestoreElements();
+  setInterval(bindExistingRestoreElements, 1000);
 })();
 </script>
-<!-- SPARK_USER_RESTORE_END -->
+<!-- SPARK_REPLACE_RESTORE_END -->
 
 </body></html>
