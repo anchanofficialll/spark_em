@@ -1688,4 +1688,27 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </script>
 <!-- SPARK_ATT_END -->
 
+
+<!-- HIDE_OLD_ADM_START -->
+<script>
+(function(){
+  function hideOldAdmin(){
+    var els = document.querySelectorAll("button, a, [onclick], .btn, .nav-item, .tab, li, div, span");
+    els.forEach(function(el){
+      if(el.closest(".sp-dock, .sp-modal")) return;
+      if(el.children.length > 2) return;
+      var txt = (el.textContent || "").trim().toLowerCase();
+      if(txt && txt.length <= 25 && (txt === "admin" || txt === "admin panel" || txt.indexOf("admin") !== -1)){
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+  hideOldAdmin();
+  setTimeout(hideOldAdmin, 500);
+  setTimeout(hideOldAdmin, 1500);
+  new MutationObserver(hideOldAdmin).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+<!-- HIDE_OLD_ADM_END -->
+
 </body></html>
