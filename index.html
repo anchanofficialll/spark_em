@@ -2880,6 +2880,9 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_EXAM_READINESS_END -->
 
 
+
+
+
 <!-- SPARK_SHASHIKALA_UI_START -->
 <style id="sparkShashikalaUiCss">
   #sparkMamBtn {
@@ -2891,10 +2894,10 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     margin: 6px 4px;
     border-radius: 10px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(30, 41, 59, 0.9);
+    background: #1e293b;
     color: #f8fafc;
   }
   #sparkMamModalBackdrop {
@@ -2902,91 +2905,201 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: rgba(15, 23, 42, 0.72);
+    background: rgba(15, 23, 42, 0.78);
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: 12px;
   }
   #sparkMamModalBackdrop.open {
     display: flex;
   }
   #sparkMamModalCard {
     width: 100%;
-    max-width: 440px;
-    max-height: 86vh;
+    max-width: 460px;
+    max-height: 88vh;
     overflow-y: auto;
+    background: #fcfbf8;
+    color: #0f172a;
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42);
+    font-family: inherit;
+  }
+  .spark-mam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 12px;
+  }
+  .spark-mam-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .spark-mam-stat-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+  }
+  .spark-mam-stat-num {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .spark-mam-stat-lbl {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .spark-mam-quickbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .spark-mam-quickbar button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
     background: #ffffff;
     color: #0f172a;
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    font-family: inherit;
+  }
+  .spark-mam-quickbar button.absent-all-btn {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
   }
   .spark-mam-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 8px;
-    background: #f8fafc;
+    background: #ffffff;
   }
-  .spark-mam-actions button {
-    padding: 5px 10px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    background: #fff;
+  .spark-mam-row.is-absent {
+    background: #fff5f5;
+    border-color: #fecaca;
+  }
+  .spark-mam-row.is-present {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+  .spark-mam-name {
+    font-size: 13.5px;
+    font-weight: 700;
     color: #0f172a;
   }
-  .spark-mam-actions button.active-present {
-    background: #16a34a;
-    color: #fff;
-    border-color: #16a34a;
+  .spark-mam-tag {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: #64748b;
   }
-  .spark-mam-actions button.active-absent {
+  .spark-mam-row.is-absent .spark-mam-tag {
+    color: #dc2626;
+  }
+  .spark-mam-row.is-present .spark-mam-tag {
+    color: #15803d;
+  }
+  .spark-mam-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .spark-mam-actions button {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  .spark-mam-actions button.btn-absent {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
+  .spark-mam-actions button.btn-absent.active {
     background: #dc2626;
-    color: #fff;
+    color: #ffffff;
     border-color: #dc2626;
+  }
+  .spark-mam-actions button.btn-present.active {
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #16a34a;
   }
 </style>
 
 <div id="sparkMamModalBackdrop" aria-hidden="true">
   <div id="sparkMamModalCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div class="spark-mam-header">
       <div>
-        <div style="font-size:16px;font-weight:700;">Shashikala Mam Attendance</div>
-        <div style="font-size:12px;color:#475569;">Protected Attendance Panel (PIN: 0707)</div>
+        <div style="font-size:16px;font-weight:800;color:#0f172a;">Shashikala Mam Attendance</div>
+        <div style="font-size:12px;color:#475569;">Faculty: Shashikala · PIN: 0707 · 13 Students</div>
       </div>
-      <button id="sparkMamCloseBtn" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-weight:700;cursor:pointer;">✕</button>
+      <button id="sparkMamCloseBtn" type="button" style="padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-weight:800;cursor:pointer;">✕</button>
     </div>
 
-    <div id="sparkMamPinBox" style="margin-bottom:12px;">
-      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Enter PIN (0707)</label>
+    <div id="sparkMamPinBox" style="margin-bottom:10px;">
+      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#334155;">Enter PIN (0707)</label>
       <div style="display:flex;gap:8px;">
-        <input id="sparkMamPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="0707" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;">
-        <button id="sparkMamUnlockBtn" type="button" style="padding:9px 14px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Unlock</button>
+        <input id="sparkMamPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="0707" style="flex:1;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff;color:#0f172a;">
+        <button id="sparkMamUnlockBtn" type="button" style="padding:10px 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">Unlock</button>
       </div>
-      <div id="sparkMamPinErr" style="color:#dc2626;font-size:12px;margin-top:4px;"></div>
+      <div id="sparkMamPinErr" style="color:#dc2626;font-size:12px;font-weight:600;margin-top:5px;"></div>
     </div>
 
     <div id="sparkMamPanel" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <label style="font-size:12px;font-weight:600;">Date (Blank / Fresh per date):</label>
-        <input id="sparkMamDateInput" type="date" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;background:#fff;padding:8px 10px;border-radius:12px;border:1px solid #e2e8f0;">
+        <label style="font-size:12px;font-weight:700;color:#334155;">Date (Fresh / Blank per date):</label>
+        <input id="sparkMamDateInput" type="date" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#f8fafc;color:#0f172a;">
+      </div>
+
+      <div class="spark-mam-stats">
+        <div class="spark-mam-stat-box">
+          <div id="sparkStatAbsent" class="spark-mam-stat-num" style="color:#dc2626;">0</div>
+          <div class="spark-mam-stat-lbl">Absent</div>
+        </div>
+        <div class="spark-mam-stat-box">
+          <div id="sparkStatPresent" class="spark-mam-stat-num" style="color:#16a34a;">0</div>
+          <div class="spark-mam-stat-lbl">Present</div>
+        </div>
+        <div class="spark-mam-stat-box">
+          <div id="sparkStatBlank" class="spark-mam-stat-num" style="color:#475569;">13</div>
+          <div class="spark-mam-stat-lbl">Blank</div>
+        </div>
+      </div>
+
+      <div class="spark-mam-quickbar">
+        <button id="sparkMarkAllAbsentBtn" type="button" class="absent-all-btn">Mark All Absent</button>
+        <button id="sparkClearDateBtn" type="button">Reset Blank</button>
       </div>
 
       <div id="sparkMamListContainer"></div>
 
       <div style="display:flex;gap:8px;margin-top:12px;">
-        <button id="sparkMamSaveBtn" type="button" style="flex:1;padding:9px 12px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-weight:600;cursor:pointer;">Save Attendance</button>
-        <button id="sparkMamCopyBtn" type="button" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-weight:600;cursor:pointer;">Copy</button>
+        <button id="sparkMamSaveBtn" type="button" style="flex:1;padding:10px 12px;border:none;border-radius:11px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">Save Attendance</button>
+        <button id="sparkMamCopyBtn" type="button" style="padding:10px 14px;border:1px solid #cbd5e1;border-radius:11px;background:#ffffff;color:#0f172a;font-weight:700;cursor:pointer;">Copy</button>
       </div>
-      <div id="sparkMamStatusMsg" style="font-size:12px;color:#15803d;margin-top:8px;min-height:16px;"></div>
+      <div id="sparkMamStatusMsg" style="font-size:12px;font-weight:600;color:#15803d;margin-top:8px;min-height:16px;"></div>
     </div>
   </div>
 </div>
@@ -2997,17 +3110,25 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   var TEACHER_NAME = "Shashikala";
   var STORAGE_KEY = "spark_em_shashikala_attendance_v1";
 
-  // Fixed student list provided by you (only these students appear in the attendance list)
-  var FIXED_STUDENTS = window.sparkMamStudentsList || [
-    "Student 1",
-    "Student 2",
-    "Student 3",
-    "Student 4",
-    "Student 5"
+  var FIXED_STUDENTS = [
+    "Adarsh",
+    "Sanketh",
+    "Manish",
+    "Keerthan",
+    "Shashwath",
+    "Sagar",
+    "Rahil",
+    "Vishwa",
+    "Neeraj",
+    "Shushanth",
+    "Bhavish",
+    "Divya",
+    "Ajay Naik"
   ];
+  window.sparkMamStudentsList = FIXED_STUDENTS.slice();
 
   var currentDate = new Date().toISOString().slice(0, 10);
-  var draftMap = {}; // starts blank/unmarked for any new or unselected date
+  var draftMap = {};
 
   function readAll(){
     try {
@@ -3023,9 +3144,24 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     } catch(e){}
   }
 
+  function updateStats(){
+    var absCount = 0, preCount = 0, blkCount = 0;
+    FIXED_STUDENTS.forEach(function(name){
+      var v = draftMap[name] || "";
+      if(v === "Absent") absCount++;
+      else if(v === "Present") preCount++;
+      else blkCount++;
+    });
+    var aEl = document.getElementById("sparkStatAbsent");
+    var pEl = document.getElementById("sparkStatPresent");
+    var bEl = document.getElementById("sparkStatBlank");
+    if(aEl) aEl.textContent = String(absCount);
+    if(pEl) pEl.textContent = String(preCount);
+    if(bEl) bEl.textContent = String(blkCount);
+  }
+
   function loadDateBlankOrSaved(dateStr){
     var all = readAll();
-    // If no saved record exists for this date, keep it blank ("") so Mam marks fresh
     var saved = all[dateStr] || {};
     var map = {};
     FIXED_STUDENTS.forEach(function(name){
@@ -3040,48 +3176,52 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if(!box) return;
     box.innerHTML = "";
 
-    if(!FIXED_STUDENTS.length){
-      box.innerHTML = '<div style="font-size:13px;color:#64748b;padding:8px;">No student list configured yet.</div>';
-      return;
-    }
-
     FIXED_STUDENTS.forEach(function(name, idx){
       var status = draftMap[name] || "";
       var row = document.createElement("div");
-      row.className = "spark-mam-row";
+      row.className = "spark-mam-row" + (status === "Absent" ? " is-absent" : (status === "Present" ? " is-present" : ""));
 
-      var label = document.createElement("div");
-      label.style.fontSize = "13px";
-      label.style.fontWeight = "600";
-      label.textContent = (idx + 1) + ". " + name + (status ? " (" + status + ")" : " (Blank)");
+      var left = document.createElement("div");
+      var nm = document.createElement("div");
+      nm.className = "spark-mam-name";
+      nm.textContent = (idx + 1) + ". " + name;
+
+      var tg = document.createElement("div");
+      tg.className = "spark-mam-tag";
+      tg.textContent = status ? status : "Blank (Unmarked)";
+
+      left.appendChild(nm);
+      left.appendChild(tg);
 
       var actions = document.createElement("div");
       actions.className = "spark-mam-actions";
 
-      var pBtn = document.createElement("button");
-      pBtn.type = "button";
-      pBtn.textContent = "Present";
-      if(status === "Present") pBtn.className = "active-present";
-      pBtn.onclick = function(){
-        draftMap[name] = "Present";
+      var absBtn = document.createElement("button");
+      absBtn.type = "button";
+      absBtn.className = "btn-absent" + (status === "Absent" ? " active" : "");
+      absBtn.textContent = "Absent";
+      absBtn.onclick = function(){
+        draftMap[name] = (draftMap[name] === "Absent") ? "" : "Absent";
         renderStudentRows();
       };
 
-      var aBtn = document.createElement("button");
-      aBtn.type = "button";
-      aBtn.textContent = "Absent";
-      if(status === "Absent") aBtn.className = "active-absent";
-      aBtn.onclick = function(){
-        draftMap[name] = "Absent";
+      var preBtn = document.createElement("button");
+      preBtn.type = "button";
+      preBtn.className = "btn-present" + (status === "Present" ? " active" : "");
+      preBtn.textContent = "Present";
+      preBtn.onclick = function(){
+        draftMap[name] = (draftMap[name] === "Present") ? "" : "Present";
         renderStudentRows();
       };
 
-      actions.appendChild(pBtn);
-      actions.appendChild(aBtn);
-      row.appendChild(label);
+      actions.appendChild(absBtn);
+      actions.appendChild(preBtn);
+      row.appendChild(left);
       row.appendChild(actions);
       box.appendChild(row);
     });
+
+    updateStats();
   }
 
   function placeMamButtonInOptions(){
@@ -3092,7 +3232,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     btn.textContent = "Shashikala Mam Attendance";
     btn.onclick = openMamModal;
 
-    // Look for option/key box area first, fallback to clean container
     var candidates = document.querySelectorAll("div, section");
     var target = null;
     for(var i = 0; i < candidates.length; i++){
@@ -3161,6 +3300,22 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       };
     }
 
+    var allAbsentBtn = document.getElementById("sparkMarkAllAbsentBtn");
+    if(allAbsentBtn){
+      allAbsentBtn.onclick = function(){
+        FIXED_STUDENTS.forEach(function(name){ draftMap[name] = "Absent"; });
+        renderStudentRows();
+      };
+    }
+
+    var clearBtn = document.getElementById("sparkClearDateBtn");
+    if(clearBtn){
+      clearBtn.onclick = function(){
+        FIXED_STUDENTS.forEach(function(name){ draftMap[name] = ""; });
+        renderStudentRows();
+      };
+    }
+
     var saveBtn = document.getElementById("sparkMamSaveBtn");
     if(saveBtn){
       saveBtn.onclick = function(){
@@ -3175,16 +3330,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var copyBtn = document.getElementById("sparkMamCopyBtn");
     if(copyBtn){
       copyBtn.onclick = function(){
-        var lines = [TEACHER_NAME + " Mam Attendance (" + currentDate + ")"];
-        FIXED_STUDENTS.forEach(function(name, idx){
-          lines.push((idx + 1) + ". " + name + ": " + (draftMap[name] || "Blank"));
-        });
+        var absList = FIXED_STUDENTS.filter(function(n){ return draftMap[n] === "Absent"; });
+        var preList = FIXED_STUDENTS.filter(function(n){ return draftMap[n] === "Present"; });
+        var lines = [
+          TEACHER_NAME + " Mam Attendance (" + currentDate + ")",
+          "Absent (" + absList.length + "): " + (absList.length ? absList.join(", ") : "None"),
+          "Present (" + preList.length + "): " + (preList.length ? preList.join(", ") : "None")
+        ];
         var text = lines.join("\n");
         if(navigator.clipboard && navigator.clipboard.writeText){
           navigator.clipboard.writeText(text).catch(function(){});
         }
         var msg = document.getElementById("sparkMamStatusMsg");
-        if(msg) msg.textContent = "Attendance report copied.";
+        if(msg) msg.textContent = "Attendance summary copied.";
       };
     }
   });
