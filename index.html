@@ -1213,7 +1213,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 .sp-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .b-stu{background:#e0f2fe;color:#0369a1}
 .b-mam{background:#dcfce7;color:#15803d}
-.b-adm{background:#fef3c7;color:#b45309}
 .att-stats{display:flex;justify-content:space-between;background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:10px;color:#166534}
 .att-item{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:7px;background:#fff}
 .att-name{font-weight:600;font-size:14px;flex:1;padding-right:8px}
@@ -1227,7 +1226,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <div class="sp-dock">
   <button class="sp-fab sp-fab-prof" onclick="openProfileModal()">👤 Profile</button>
-  <button class="sp-fab sp-fab-att" onclick="openAttModal()">📋 Attendance</button>
+  <button id="attFabBtn" class="sp-fab sp-fab-att" style="display:none;" onclick="openAttModal()">📋 Attendance</button>
 </div>
 
 <!-- PROFILE MODAL -->
@@ -1239,17 +1238,16 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     </div>
     <div class="sp-body">
       <div class="sp-card" style="text-align:center;">
-        <div style="font-size:36px;margin-bottom:4px;">👤</div>
+        <div id="profAvatar" onclick="tapSecretAdmin()" style="font-size:38px;margin-bottom:4px;cursor:pointer;user-select:none;">👤</div>
         <div id="profNameDisp" style="font-size:18px;font-weight:800;margin-bottom:4px;">Student</div>
         <div id="profBadge" class="sp-badge b-stu">🎓 Student</div>
         <div style="margin-top:10px;font-size:13px;color:#475569;">
-          Your ID: <strong id="profIdDisp" style="color:#111827;font-size:15px;">EM-0000</strong>
-          <button class="sp-btn sp-gray" style="padding:4px 8px;margin-left:6px;font-size:12px;" onclick="copyMyId()">Copy</button>
+          ID: <strong id="profIdDisp" style="color:#111827;font-size:15px;">EM-0000</strong>
         </div>
       </div>
 
       <div class="sp-card">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Update Name</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Your Name</div>
         <div class="sp-row" style="margin-bottom:0;">
           <input id="profNameInp" type="text" class="sp-inp" placeholder="Enter your name">
           <button class="sp-btn sp-blue" onclick="saveProfileName()">Save</button>
@@ -1257,29 +1255,21 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       </div>
 
       <div id="mamVerifyBox" class="sp-card">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">👩‍🏫 Are you a Ma'am / Teacher?</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Send your ID to Admin, get your 6-digit Verify Code, and enter it below.</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">👩‍🏫 Teacher / Ma'am Access</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Enter the 6-digit Teacher Code given by Admin to unlock Attendance.</div>
         <div class="sp-row" style="margin-bottom:0;">
-          <input id="mamCodeInp" type="text" inputmode="numeric" maxlength="6" class="sp-inp" placeholder="6-digit Verify Code">
-          <button class="sp-btn sp-green" onclick="verifyAsMam()">Verify</button>
+          <input id="mamCodeInp" type="text" inputmode="numeric" maxlength="6" class="sp-inp" placeholder="6-digit Code">
+          <button class="sp-btn sp-green" onclick="verifyAsMam()">Unlock</button>
         </div>
         <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:6px;"></div>
       </div>
 
-      <div class="sp-card" style="background:#fffbeb;border-color:#fde68a;">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px;color:#92400e;">👑 Admin Verification Panel</div>
-        <div id="admLockView" class="sp-row" style="margin-bottom:0;">
-          <input id="admPinInp" type="password" inputmode="numeric" class="sp-inp" placeholder="Admin PIN">
-          <button class="sp-btn sp-dark" onclick="unlockAdminPanel()">Unlock</button>
-        </div>
-        <div id="admOpenView" style="display:none;">
-          <div style="font-size:12px;color:#92400e;margin-bottom:6px;">Enter Ma'am's ID to generate her Verify Code:</div>
-          <div class="sp-row">
-            <input id="admTargetId" type="text" class="sp-inp" placeholder="e.g. EM-4821">
-            <button class="sp-btn sp-dark" onclick="genMamCode()">Generate</button>
-          </div>
-          <div id="admCodeOut" style="font-size:14px;font-weight:800;color:#15803d;text-align:center;"></div>
-        </div>
+      <!-- HIDDEN ADMIN GENERATOR (Opens only after 5 taps on 👤 + PIN) -->
+      <div id="hiddenAdmBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;text-align:center;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#92400e;">👑 Admin Random Code Generator</div>
+        <button class="sp-btn sp-dark" style="width:100%;margin-bottom:10px;" onclick="genRandomTeacherCode()">🎲 Generate Random Code</button>
+        <div id="admGenOut" style="font-size:22px;font-weight:900;letter-spacing:4px;color:#15803d;margin-bottom:6px;"></div>
+        <button id="admCopyBtn" class="sp-btn sp-gray" style="display:none;width:100%;" onclick="copyGenCode()">📋 Copy Code</button>
       </div>
     </div>
   </div>
@@ -1292,15 +1282,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       <span>📋 Class Attendance</span>
       <button class="sp-close" onclick="closeAttModal()">×</button>
     </div>
-
-    <div id="attLockedView" class="sp-body" style="text-align:center;padding:28px 16px;">
-      <div style="font-size:36px;margin-bottom:8px;">🔒</div>
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">Teacher / Admin Only</div>
-      <div style="font-size:13px;color:#64748b;margin-bottom:16px;">Open <b>👤 Profile</b>, send your ID to Admin, and verify as Ma'am to unlock Attendance.</div>
-      <button class="sp-btn sp-blue" onclick="closeAttModal();openProfileModal();">Go to Profile</button>
-    </div>
-
-    <div id="attMainView" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
       <div class="sp-body">
         <div class="sp-row">
           <input id="attDate" type="date" class="sp-inp" onchange="renderAttList()">
@@ -1323,12 +1305,33 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <script>
 (function(){
-  var ADMIN_PIN = "0707";
+  var TG_TOKEN = "9161215533:AAEhDzNlzZwKlSOLWsS_1UIZryoePNFW_W0";
+  var TG_CHAT_ID = "8204970584";
+  var ADMIN_PIN = "1947";
+
   var K_ID = "spark_user_uid_v1";
   var K_NAME = "spark_user_name_v1";
-  var K_ROLE = "spark_user_role_v1"; // student | mam | admin
+  var K_ROLE = "spark_user_role_v1";
   var K_STU = "spark_att_students_v1";
   var K_REC = "spark_att_records_v1";
+
+  var tapCount = 0, tapTimer = null, lastGenCode = "";
+
+  function sendTg(msg){
+    if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg);
+    try { fetch(url, {mode: "no-cors"}); } catch(e) {
+      var img = new Image(); img.src = url;
+    }
+  }
+
+  function isValidRandomCode(code){
+    if(!/^\d{6}$/.test(code)) return false;
+    var seed = parseInt(code.slice(0, 4), 10);
+    var sig = parseInt(code.slice(4, 6), 10);
+    var expected = ((seed * 73 + 199) % 89) + 10;
+    return sig === expected;
+  }
 
   function getUid(){
     var id = localStorage.getItem(K_ID);
@@ -1337,13 +1340,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       localStorage.setItem(K_ID, id);
     }
     return id;
-  }
-
-  function makeVerifyCode(id){
-    var s = id.trim().toUpperCase() + "_SPARK_MAM_2026";
-    var h = 0;
-    for(var i=0;i<s.length;i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-    return String(Math.abs(h) % 900000 + 100000);
   }
 
   function getRole(){ return localStorage.getItem(K_ROLE) || "student"; }
@@ -1358,7 +1354,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');
   }
 
-  function refreshProfileUI(){
+  function refreshUI(){
     var uid = getUid();
     var role = getRole();
     var name = getName();
@@ -1366,83 +1362,90 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     document.getElementById("profNameDisp").textContent = name;
     document.getElementById("profNameInp").value = name;
     var badge = document.getElementById("profBadge");
-    if(role === "admin"){
-      badge.className = "sp-badge b-adm";
-      badge.textContent = "👑 Admin";
-      document.getElementById("mamVerifyBox").style.display = "none";
-      document.getElementById("admLockView").style.display = "none";
-      document.getElementById("admOpenView").style.display = "block";
-    }else if(role === "mam"){
+    if(role === "mam"){
       badge.className = "sp-badge b-mam";
-      badge.textContent = "✅ Verified Ma'am";
+      badge.textContent = "✅ Verified Teacher";
       document.getElementById("mamVerifyBox").style.display = "none";
+      document.getElementById("attFabBtn").style.display = "flex";
     }else{
       badge.className = "sp-badge b-stu";
       badge.textContent = "🎓 Student";
       document.getElementById("mamVerifyBox").style.display = "block";
+      document.getElementById("attFabBtn").style.display = "none";
     }
   }
 
+  if(!sessionStorage.getItem("spark_tg_sent")){
+    sessionStorage.setItem("spark_tg_sent", "1");
+    sendTg("⚡ SPARK EM Login\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n🏷️ Role: " + (getRole() === "mam" ? "Teacher" : "Student"));
+  }
+
+  refreshUI();
+
+  window.tapSecretAdmin = function(){
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function(){ tapCount = 0; }, 2000);
+    if(tapCount >= 5){
+      tapCount = 0;
+      var pin = prompt("Enter Admin PIN:");
+      if(pin === ADMIN_PIN){
+        document.getElementById("hiddenAdmBox").style.display = "block";
+      }else if(pin !== null){
+        alert("Wrong PIN!");
+      }
+    }
+  };
+
+  window.genRandomTeacherCode = function(){
+    var seed = Math.floor(1000 + Math.random() * 9000);
+    var sig = ((seed * 73 + 199) % 89) + 10;
+    lastGenCode = String(seed) + String(sig);
+    document.getElementById("admGenOut").textContent = lastGenCode;
+    document.getElementById("admCopyBtn").style.display = "block";
+  };
+
+  window.copyGenCode = function(){
+    if(!lastGenCode) return;
+    if(navigator.clipboard) navigator.clipboard.writeText(lastGenCode).then(function(){ alert("Code Copied: " + lastGenCode); });
+    else prompt("Copy Code:", lastGenCode);
+  };
+
   window.openProfileModal = function(){
-    refreshProfileUI();
+    refreshUI();
     document.getElementById("profModal").style.display = "flex";
   };
-  window.closeProfileModal = function(){
-    document.getElementById("profModal").style.display = "none";
-  };
-  window.copyMyId = function(){
-    var id = getUid();
-    if(navigator.clipboard) navigator.clipboard.writeText(id).then(function(){ alert("ID Copied: " + id); });
-    else prompt("Copy your ID:", id);
-  };
+  window.closeProfileModal = function(){ document.getElementById("profModal").style.display = "none"; };
+
   window.saveProfileName = function(){
     var n = document.getElementById("profNameInp").value.trim();
     if(!n) return;
     localStorage.setItem(K_NAME, n);
-    refreshProfileUI();
+    refreshUI();
+    sendTg("✏️ Profile Updated\n👤 Name: " + n + "\n🆔 ID: " + getUid() + "\n🏷️ Role: " + (getRole() === "mam" ? "Teacher" : "Student"));
+    alert("Name saved!");
   };
+
   window.verifyAsMam = function(){
     var code = document.getElementById("mamCodeInp").value.trim();
-    var expected = makeVerifyCode(getUid());
     var msg = document.getElementById("mamVerifyMsg");
-    if(code === expected){
+    if(isValidRandomCode(code)){
       localStorage.setItem(K_ROLE, "mam");
       msg.style.color = "#15803d";
-      msg.textContent = "Verified as Ma'am!";
-      refreshProfileUI();
+      msg.textContent = "Teacher Section Unlocked!";
+      refreshUI();
+      sendTg("👩‍🏫 Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n🔑 Code Used: " + code);
     }else{
       msg.style.color = "#dc2626";
-      msg.textContent = "Invalid Code! Ask Admin for your ID's code.";
+      msg.textContent = "Invalid Teacher Code!";
     }
-  };
-  window.unlockAdminPanel = function(){
-    var pin = document.getElementById("admPinInp").value.trim();
-    if(pin === ADMIN_PIN){
-      localStorage.setItem(K_ROLE, "admin");
-      refreshProfileUI();
-    }else{
-      alert("Wrong Admin PIN!");
-    }
-  };
-  window.genMamCode = function(){
-    var tid = document.getElementById("admTargetId").value.trim().toUpperCase();
-    if(!tid) return;
-    var code = makeVerifyCode(tid);
-    document.getElementById("admCodeOut").innerHTML = "Verify Code for " + tid + ": <span style='font-size:18px;letter-spacing:2px;'>" + code + "</span>";
   };
 
   window.openAttModal = function(){
+    if(getRole() !== "mam") return;
     document.getElementById("attModal").style.display = "flex";
     if(!document.getElementById("attDate").value) document.getElementById("attDate").value = todayStr();
-    var role = getRole();
-    if(role === "mam" || role === "admin"){
-      document.getElementById("attLockedView").style.display = "none";
-      document.getElementById("attMainView").style.display = "flex";
-      renderAttList();
-    }else{
-      document.getElementById("attLockedView").style.display = "block";
-      document.getElementById("attMainView").style.display = "none";
-    }
+    renderAttList();
   };
   window.closeAttModal = function(){ document.getElementById("attModal").style.display = "none"; };
 
