@@ -3648,7 +3648,10 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_WA_NO_CANCEL_START -->
+
+
+
+<!-- SPARK_NO_BLOCK_WA_START -->
 <script>
 (function(){
   function getAbsentListFromDom(){
@@ -3669,89 +3672,93 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     return absentList;
   }
 
-  function saveAbsentImageLater(uName, dStr, absentList){
-    setTimeout(function(){
-      try {
-        var canvas = document.createElement("canvas");
-        var width = 1080;
-        var rowH = 74;
-        var topH = 240;
-        var botH = 110;
-        var midH = Math.max(220, absentList.length * rowH + 50);
-        canvas.width = width;
-        canvas.height = topH + midH + botH;
+  function saveAbsentImageToGallery(uName, dStr, absentList){
+    try {
+      var canvas = document.createElement("canvas");
+      var width = 1080;
+      var rowH = 74;
+      var topH = 240;
+      var botH = 110;
+      var midH = Math.max(220, absentList.length * rowH + 50);
+      canvas.width = width;
+      canvas.height = topH + midH + botH;
 
-        var ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fcfbf8";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fcfbf8";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, width, 165);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, width, 165);
 
-        ctx.fillStyle = "#fca5a5";
-        ctx.font = "bold 26px sans-serif";
-        ctx.fillText("ABSENT LIST", 54, 62);
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("ABSENT LIST", 54, 62);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 40px sans-serif";
-        ctx.fillText((uName ? uName + " · " : "") + dStr, 54, 120);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText((uName ? uName + " · " : "") + dStr, 54, 120);
 
-        ctx.fillStyle = "#334155";
-        ctx.font = "bold 28px sans-serif";
-        ctx.fillText("Total Absent: " + absentList.length, 54, 212);
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("Total Absent: " + absentList.length, 54, 212);
 
-        var y = topH + 14;
-        if(!absentList.length){
-          ctx.fillStyle = "#15803d";
-          ctx.font = "bold 34px sans-serif";
-          ctx.fillText("None Absent", 54, y + 54);
-        } else {
-          absentList.forEach(function(name, i){
-            ctx.fillStyle = "#fff5f5";
-            ctx.fillRect(54, y, width - 108, rowH - 12);
-            ctx.strokeStyle = "#fecaca";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(54, y, width - 108, rowH - 12);
+      var y = topH + 14;
+      if(!absentList.length){
+        ctx.fillStyle = "#15803d";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText("None Absent", 54, y + 54);
+      } else {
+        absentList.forEach(function(name, i){
+          ctx.fillStyle = "#fff5f5";
+          ctx.fillRect(54, y, width - 108, rowH - 12);
+          ctx.strokeStyle = "#fecaca";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(54, y, width - 108, rowH - 12);
 
-            ctx.fillStyle = "#b91c1c";
-            ctx.font = "bold 32px sans-serif";
-            ctx.fillText((i + 1) + ". " + name, 78, y + 40);
+          ctx.fillStyle = "#b91c1c";
+          ctx.font = "bold 32px sans-serif";
+          ctx.fillText((i + 1) + ". " + name, 78, y + 40);
 
-            ctx.fillStyle = "#dc2626";
-            ctx.font = "bold 22px sans-serif";
-            ctx.fillText("ABSENT", width - 195, y + 39);
+          ctx.fillStyle = "#dc2626";
+          ctx.font = "bold 22px sans-serif";
+          ctx.fillText("ABSENT", width - 195, y + 39);
 
-            y += rowH;
-          });
-        }
+          y += rowH;
+        });
+      }
 
-        ctx.fillStyle = "#64748b";
-        ctx.font = "600 22px sans-serif";
-        ctx.fillText(dStr, 54, canvas.height - 42);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText(dStr, 54, canvas.height - 42);
 
-        var imgUrl = canvas.toDataURL("image/png");
-        var dl = document.createElement("a");
-        dl.download = "Absent_" + dStr + ".png";
-        dl.href = imgUrl;
-        document.body.appendChild(dl);
-        dl.click();
-        document.body.removeChild(dl);
-      } catch(e){}
-    }, 1200);
+      var imgUrl = canvas.toDataURL("image/png");
+      var dl = document.createElement("a");
+      dl.download = "Absent_" + dStr + ".png";
+      dl.href = imgUrl;
+      document.body.appendChild(dl);
+      dl.click();
+      document.body.removeChild(dl);
+    } catch(e){}
   }
 
-  function bindWaButtonClean(){
+  function bindSafeWaAction(){
     var waBtn = document.getElementById("sparkSecWaBtn");
     if(!waBtn) return;
 
     waBtn.onclick = function(e){
       if(e && e.preventDefault) e.preventDefault();
+      if(e && e.stopPropagation) e.stopPropagation();
+
       var absentList = getAbsentListFromDom();
       var dateInp = document.getElementById("sparkSecDateInput");
       var dStr = (dateInp && dateInp.value) ? dateInp.value : new Date().toISOString().slice(0, 10);
       var badge = document.getElementById("sparkActiveUserBadge");
       var uName = (badge && badge.textContent) ? badge.textContent.trim() : "";
 
+      // Save absent-only image to gallery
+      saveAbsentImageToGallery(uName, dStr, absentList);
+
+      // Build absent-only list text
       var msgLines = ["*Absent (" + dStr + ")*"];
       if(!absentList.length){
         msgLines.push("None");
@@ -3761,8 +3768,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         });
       }
       var rawText = msgLines.join("\n");
-      var encoded = encodeURIComponent(rawText);
-      var waUrl = "https://wa.me/?text=" + encoded;
 
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(rawText).catch(function(){});
@@ -3770,25 +3775,31 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
       var msgEl = document.getElementById("sparkSecMsg");
       if(msgEl){
-        msgEl.innerHTML = 'Opening WhatsApp... <a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="color:#15803d;text-decoration:underline;font-weight:800;">Tap here if not opened</a>';
+        msgEl.style.color = "#15803d";
+        msgEl.textContent = "Image saved to gallery & absent list copied for WhatsApp.";
       }
 
-      // Trigger WhatsApp immediately on user gesture
-      try {
-        window.location.assign(waUrl);
-      } catch(err){
-        window.open(waUrl, "_blank");
+      var previewBoxId = "sparkAbsentWaPreviewBox";
+      var prevBox = document.getElementById(previewBoxId);
+      if(!prevBox){
+        prevBox = document.createElement("textarea");
+        prevBox.id = previewBoxId;
+        prevBox.readOnly = true;
+        prevBox.rows = 5;
+        prevBox.style.cssText = "width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12.5px;font-family:inherit;";
+        var sheetView = document.getElementById("sparkSecSheetView");
+        if(sheetView) sheetView.appendChild(prevBox);
       }
+      prevBox.value = rawText;
 
-      // Save absent image to gallery after navigation attempt
-      saveAbsentImageLater(uName, dStr, absentList);
+      return false;
     };
   }
 
-  bindWaButtonClean();
-  setInterval(bindWaButtonClean, 500);
+  bindSafeWaAction();
+  setInterval(bindSafeWaAction, 500);
 })();
 </script>
-<!-- SPARK_WA_NO_CANCEL_END -->
+<!-- SPARK_NO_BLOCK_WA_END -->
 
 </body></html>
