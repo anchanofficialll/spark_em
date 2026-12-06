@@ -3605,68 +3605,93 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_ABSENT_IMG_WA_END -->
 
 
-<!-- SPARK_FIX_MAM_OPT_START -->
-<style id="sparkFixMamOptCss">
-  #sparkMamBtn {
-    position: fixed !important;
-    left: 14px !important;
-    bottom: 18px !important;
-    z-index: 99990 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 9px 13px !important;
-    margin: 0 !important;
-    border-radius: 12px !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    border: 1px solid rgba(15, 23, 42, 0.25) !important;
-    background: #0f172a !important;
-    color: #ffffff !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
-  }
-  #sparkMamModalBackdrop.open {
-    display: flex !important;
+
+
+
+<!-- SPARK_LEADERBOARD_FAST_ATT_START -->
+<style id="sparkFastAttCss">
+  #sparkFastAttBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #1e293b;
+    color: #f8fafc;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
 </style>
 
 <script>
 (function(){
-  function ensureMamButtonVisible(){
-    var backdrop = document.getElementById("sparkMamModalBackdrop");
-    var btn = document.getElementById("sparkMamBtn");
-    if(!btn){
-      btn = document.createElement("button");
-      btn.id = "sparkMamBtn";
-      btn.type = "button";
-      btn.textContent = "Shashikala Mam";
+  function removeOldBottomButton(){
+    var old = document.getElementById("sparkMamBtn");
+    if(old && old.parentNode){
+      old.parentNode.removeChild(old);
     }
-    if(btn.parentNode !== document.body && document.body){
-      document.body.appendChild(btn);
-    }
-    btn.onclick = function(){
-      if(!backdrop) return;
-      var pinBox = document.getElementById("sparkMamPinBox");
-      var panel = document.getElementById("sparkMamPanel");
-      var pinInput = document.getElementById("sparkMamPinInput");
-      var pinErr = document.getElementById("sparkMamPinErr");
-      var statusMsg = document.getElementById("sparkMamStatusMsg");
-      if(pinInput) pinInput.value = "";
-      if(pinErr) pinErr.textContent = "";
-      if(statusMsg) statusMsg.textContent = "";
-      if(pinBox) pinBox.style.display = "block";
-      if(panel) panel.style.display = "none";
-      backdrop.classList.add("open");
-    };
   }
 
-  ensureMamButtonVisible();
-  setTimeout(ensureMamButtonVisible, 400);
-  setTimeout(ensureMamButtonVisible, 1200);
-  setInterval(ensureMamButtonVisible, 2500);
+  function openFastAttendanceModal(){
+    var backdrop = document.getElementById("sparkMamModalBackdrop");
+    if(!backdrop) return;
+    var pinBox = document.getElementById("sparkMamPinBox");
+    var panel = document.getElementById("sparkMamPanel");
+    var pinInput = document.getElementById("sparkMamPinInput");
+    var pinErr = document.getElementById("sparkMamPinErr");
+    var statusMsg = document.getElementById("sparkMamStatusMsg");
+
+    if(pinInput) pinInput.value = "";
+    if(pinErr) pinErr.textContent = "";
+    if(statusMsg) statusMsg.textContent = "";
+    if(pinBox) pinBox.style.display = "block";
+    if(panel) panel.style.display = "none";
+    backdrop.classList.add("open");
+  }
+
+  function placeFastAttendanceNextToLeaderboard(){
+    removeOldBottomButton();
+    if(document.getElementById("sparkFastAttBtn")) return;
+
+    var allBtns = Array.prototype.slice.call(document.querySelectorAll("button, a, div[role='button']"));
+    var lbBtn = null;
+    for(var i = 0; i < allBtns.length; i++){
+      var t = (allBtns[i].innerText || "").trim().toLowerCase();
+      if(t.indexOf("leaderboard") !== -1){
+        lbBtn = allBtns[i];
+        break;
+      }
+    }
+
+    var fastBtn = document.createElement("button");
+    fastBtn.id = "sparkFastAttBtn";
+    fastBtn.type = "button";
+    fastBtn.textContent = "Fast Attendance";
+    fastBtn.onclick = openFastAttendanceModal;
+
+    if(lbBtn && lbBtn.parentNode){
+      var parent = lbBtn.parentNode;
+      parent.style.display = "flex";
+      parent.style.flexWrap = "wrap";
+      parent.style.alignItems = "center";
+      parent.style.gap = "10px";
+      if(lbBtn.nextSibling){
+        parent.insertBefore(fastBtn, lbBtn.nextSibling);
+      } else {
+        parent.appendChild(fastBtn);
+      }
+    }
+  }
+
+  placeFastAttendanceNextToLeaderboard();
+  setTimeout(placeFastAttendanceNextToLeaderboard, 350);
+  setTimeout(placeFastAttendanceNextToLeaderboard, 1000);
+  setInterval(placeFastAttendanceNextToLeaderboard, 2500);
 })();
 </script>
-<!-- SPARK_FIX_MAM_OPT_END -->
+<!-- SPARK_LEADERBOARD_FAST_ATT_END -->
 
 </body></html>
