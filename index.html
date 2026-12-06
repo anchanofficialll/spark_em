@@ -2035,4 +2035,102 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </script>
 <!-- FORCE_TOP_BAR_END -->
 
+
+<!-- TIGER_BADGE_START -->
+<style>
+  .sp-tiger-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1.5px solid #fb923c;
+    border-radius: 999px;
+    padding: 5px 12px 5px 6px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .sp-tiger-chip img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 2px;
+  }
+  .sp-tiger-chip span {
+    font-size: 12px;
+    font-weight: 800;
+    color: #9a3412;
+  }
+  .sp-tiger-float {
+    position: fixed;
+    left: 14px;
+    bottom: 16px;
+    z-index: 9990;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #fb923c;
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 3px;
+  }
+  .sp-tiger-float img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+</style>
+
+<button class="sp-tiger-float" title="Tiger Mascot" onclick="sparkTigerTap()">
+  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTYiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiA2OCBDMzIgNDIsIDYyIDM0LCA4OCA0NiBMOTggMzQgTDk2IDU0IEMxMDQgNjIsIDEwMiA3NCwgOTAgNzggTDcyIDc0IEw0NCA4NiBMMjYgODAgWiIgZmlsbD0iI2Y5NzMxNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTQ0IDQ2IEw0OCA1OCBNNTggNDIgTDYxIDU2IE03MiA0NCBMNzMgNTYgTTU0IDcyIEw1OCA4MiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijg0IiBjeT0iNTQiIHI9IjMiIGZpbGw9IiMxZTI5M2IiLz4KICAgIDwvc3ZnPg==" alt="Tiger">
+</button>
+
+<script>
+(function(){
+  function injectTigerInProfile(){
+    var nameDisp = document.getElementById("profNameDisp");
+    if(!nameDisp) return;
+    var parentCard = nameDisp.parentElement;
+    if(!parentCard || parentCard.querySelector(".sp-tiger-chip")) return;
+    var chip = document.createElement("div");
+    chip.className = "sp-tiger-chip";
+    chip.style.margin = "8px auto 4px";
+    chip.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTYiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiA2OCBDMzIgNDIsIDYyIDM0LCA4OCA0NiBMOTggMzQgTDk2IDU0IEMxMDQgNjIsIDEwMiA3NCwgOTAgNzggTDcyIDc0IEw0NCA4NiBMMjYgODAgWiIgZmlsbD0iI2Y5NzMxNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTQ0IDQ2IEw0OCA1OCBNNTggNDIgTDYxIDU2IE03MiA0NCBMNzMgNTYgTTU0IDcyIEw1OCA4MiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijg0IiBjeT0iNTQiIHI9IjMiIGZpbGw9IiMxZTI5M2IiLz4KICAgIDwvc3ZnPg==" alt="Tiger"><span>SPARK Tiger</span>';
+    chip.onclick = function(){ if(window.sparkTigerTap) window.sparkTigerTap(); };
+    nameDisp.insertAdjacentElement("afterend", chip);
+  }
+
+  window.sparkTigerTap = function(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){
+        var ctx = new AC();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.31);
+      }
+    }catch(e){}
+  };
+
+  injectTigerInProfile();
+  setInterval(injectTigerInProfile, 800);
+})();
+</script>
+<!-- TIGER_BADGE_END -->
+
 </body></html>
