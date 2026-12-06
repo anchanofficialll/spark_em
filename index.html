@@ -2717,16 +2717,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_ADMIN_SFX_END -->
 
 
+
+
+
 <!-- SPARK_AUTH_FLOW_START -->
 <style id="sparkAuthModalCss">
   .sp-auth-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.92);
+    background: #020617;
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 999999;
+    z-index: 2147483647;
     padding: 16px;
   }
   .sp-auth-backdrop.open {
@@ -2740,7 +2743,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     border: 2px solid #38bdf8;
     border-radius: 18px;
     padding: 20px;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.8);
   }
   .sp-auth-brand {
     text-align: center;
@@ -2748,7 +2751,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   }
   .sp-auth-brand h2 {
     margin: 0 0 4px;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 900;
     color: #38bdf8;
   }
@@ -2838,7 +2841,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   <div class="sp-auth-card">
     <div class="sp-auth-brand">
       <h2>⚡ SPARK EM</h2>
-      <p>Student Login / Sign Up</p>
+      <p>Student Sign Up / Login</p>
     </div>
 
     <div class="sp-auth-tabs">
@@ -2895,6 +2898,35 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     try{ localStorage.setItem(USERS_KEY, JSON.stringify(obj)); }catch(e){}
   }
 
+  function hideOldWelcomeScreen(){
+    var nodes = document.querySelectorAll("div, section, modal, dialog, aside");
+    nodes.forEach(function(el){
+      if(!el || el.id === "spAuthModal" || el.closest("#spAuthModal")) return;
+      var txt = (el.innerText || "").toLowerCase();
+      if(!txt || txt.length > 600) return;
+      if(txt.indexOf("welcome to spark") !== -1){
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+      }
+    });
+  }
+
+  function syncLegacyKeys(userObj){
+    try{
+      if(userObj){
+        localStorage.setItem("spark_student_name", userObj.name);
+        localStorage.setItem("studentName", userObj.name);
+        localStorage.setItem("spark_student_username", userObj.username);
+        localStorage.setItem("spark_user_name", userObj.name);
+      } else {
+        localStorage.removeItem("spark_student_name");
+        localStorage.removeItem("studentName");
+        localStorage.removeItem("spark_student_username");
+        localStorage.removeItem("spark_user_name");
+      }
+    }catch(e){}
+  }
+
   function setActiveUser(userObj){
     try{
       localStorage.setItem(SESSION_KEY, JSON.stringify({
@@ -2902,10 +2934,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         name: userObj.name,
         loggedInAt: Date.now()
       }));
-      localStorage.setItem("spark_student_name", userObj.name);
-      localStorage.setItem("studentName", userObj.name);
-      localStorage.setItem("spark_student_username", userObj.username);
     }catch(e){}
+    syncLegacyKeys(userObj);
   }
 
   window.sparkGetCurrentUser = function(){
@@ -2920,7 +2950,14 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.sparkLogoutUser = function(){
     if(confirm("Logout from current account?")){
       try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
-      location.reload();
+      syncLegacyKeys(null);
+      hideOldWelcomeScreen();
+      var pill = document.getElementById("spUserPill");
+      if(pill) pill.remove();
+      var hasExistingUsers = Object.keys(getUsers()).length > 0;
+      sparkSwitchAuthTab(hasExistingUsers ? "login" : "signup");
+      document.getElementById("spAuthPass").value = "";
+      document.getElementById("spAuthModal").classList.add("open");
     }
   };
 
@@ -2970,6 +3007,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       };
       saveUsers(users);
       setActiveUser(users[username]);
+      hideOldWelcomeScreen();
       document.getElementById("spAuthModal").classList.remove("open");
       renderUserPill(users[username]);
     } else {
@@ -2979,6 +3017,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         return;
       }
       setActiveUser(found);
+      hideOldWelcomeScreen();
       document.getElementById("spAuthModal").classList.remove("open");
       renderUserPill(found);
     }
@@ -2998,6 +3037,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   }
 
   function bootAuthGate(){
+    hideOldWelcomeScreen();
     var current = window.sparkGetCurrentUser();
     var modal = document.getElementById("spAuthModal");
     if(!current){
@@ -3005,12 +3045,14 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       sparkSwitchAuthTab(hasExistingUsers ? "login" : "signup");
       if(modal) modal.classList.add("open");
     } else {
+      syncLegacyKeys(current);
       if(modal) modal.classList.remove("open");
       renderUserPill(current);
     }
   }
 
   bootAuthGate();
+  setInterval(hideOldWelcomeScreen, 400);
 })();
 </script>
 <!-- SPARK_AUTH_FLOW_END -->
