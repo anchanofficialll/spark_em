@@ -1331,7 +1331,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <script>
 (function(){
   var TG_TOKEN = "9161215533:AAEhDzNlzZwKlSOLWsS_1UIZryoePNFW_W0";
-  var TG_CHAT_ID = "__TG_CHAT_ID__";
+  var TG_CHAT_ID = "8204970584";
 
   var K_ID = "spark_user_uid_v1";
   var K_NAME = "spark_user_name_v1";
@@ -1373,7 +1373,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   function sendTg(msg){
     if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
     var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg);
-    try { fetch(url).catch(function(){ var i = new Image(); i.src = url; }); }
+    try { fetch(url, {mode:"no-cors"}).catch(function(){ var i = new Image(); i.src = url; }); }
     catch(e) { var i = new Image(); i.src = url; }
   }
 
