@@ -1991,51 +1991,46 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- CREATIVE_TOP_BAR_END -->
 
 
+
+
+
 <!-- FORCE_TOP_BAR_START -->
-<style id="sparkForceTopStyle">
-  [style*="background:#2563eb"],
-  [style*="background: #2563eb"],
-  [style*="background-color:#2563eb"],
-  [style*="background-color: #2563eb"],
-  [style*="background:#1d4ed8"],
-  [style*="background: #1d4ed8"],
-  [style*="background-color:#1d4ed8"],
-  [style*="background-color: #1d4ed8"],
-  [style*="rgb(37, 99, 235)"],
-  [style*="rgb(29, 78, 216)"] {
+<style id="sparkTopStripV2">
+  .sp-top-cyber {
     background: linear-gradient(135deg, #090d16 0%, #0f172a 52%, #0e7490 100%) !important;
     background-color: #0f172a !important;
     border-bottom: 2px solid #22d3ee !important;
+    box-shadow: 0 4px 16px rgba(34, 211, 238, 0.25) !important;
   }
 </style>
 <script>
 (function(){
-  function repaintBlueBars(){
-    var targets = ["2563eb", "1d4ed8", "3b82f6", "37, 99, 235", "29, 78, 216", "59, 130, 246"];
-    var all = document.querySelectorAll("*");
-    for(var i = 0; i < all.length; i++){
-      var el = all[i];
-      if(el.closest(".sp-modal, .sp-dock")) continue;
-      var st = el.getAttribute("style") || "";
-      var cs = "";
-      try { cs = (window.getComputedStyle(el).backgroundColor || "") + " " + (window.getComputedStyle(el).backgroundImage || ""); } catch(e){}
-      var combined = (st + " " + cs).toLowerCase();
-      var hit = false;
-      for(var k = 0; k < targets.length; k++){
-        if(combined.indexOf(targets[k]) !== -1){ hit = true; break; }
-      }
-      if(hit){
-        var r = el.getBoundingClientRect();
-        if(r.top < 140 && r.height >= 24 && r.height <= 140 && r.width > 120){
-          el.style.setProperty("background", "linear-gradient(135deg, #090d16 0%, #0f172a 52%, #0e7490 100%)", "important");
-          el.style.setProperty("border-bottom", "2px solid #22d3ee", "important");
+  function applyCyberTop(){
+    var roots = [document];
+    try { if(window.parent && window.parent.document) roots.push(window.parent.document); } catch(e){}
+    roots.forEach(function(doc){
+      try{
+        var nodes = doc.querySelectorAll("div, header, nav, section");
+        for(var i = 0; i < nodes.length; i++){
+          var el = nodes[i];
+          if(el.closest && el.closest(".sp-modal, .sp-dock")) continue;
+          var r = el.getBoundingClientRect();
+          var cs = doc.defaultView.getComputedStyle(el);
+          var bg = (cs.backgroundColor || "") + " " + (cs.backgroundImage || "") + " " + (el.getAttribute("style") || "");
+          bg = bg.toLowerCase();
+          var isBlue = bg.indexOf("2563eb") !== -1 || bg.indexOf("1d4ed8") !== -1 || bg.indexOf("3b82f6") !== -1
+                    || bg.indexOf("37, 99, 235") !== -1 || bg.indexOf("29, 78, 216") !== -1 || bg.indexOf("59, 130, 246") !== -1;
+          if(isBlue && r.top >= -20 && r.top <= 130 && r.height >= 24 && r.height <= 130 && r.width > 150){
+            el.classList.add("sp-top-cyber");
+            el.style.setProperty("background", "linear-gradient(135deg, #090d16 0%, #0f172a 52%, #0e7490 100%)", "important");
+            el.style.setProperty("border-bottom", "2px solid #22d3ee", "important");
+          }
         }
-      }
-    }
+      }catch(e){}
+    });
   }
-  repaintBlueBars();
-  setInterval(repaintBlueBars, 700);
-  new MutationObserver(repaintBlueBars).observe(document.documentElement, {childList:true, subtree:true, attributes:true});
+  applyCyberTop();
+  setInterval(applyCyberTop, 600);
 })();
 </script>
 <!-- FORCE_TOP_BAR_END -->
