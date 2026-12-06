@@ -93,57 +93,18 @@ body{padding-top:62px!important}
 #emqMemeConvert.active{background:linear-gradient(135deg,#16a34a,#0f766e)}
 @media(max-width:420px){.emq-sound-dock{right:7px;top:7px;padding:5px;gap:5px}.emq-sound-dock button{padding:8px 9px;font-size:11px}#emqMemeConvert{max-width:150px}}
 </style>
-<!-- SPARK_PHOTO_THEME_ONLY_START -->
-<style id="sparkPhotoDesignThemeCss">
-  :root {
-    --sp-cream-bg: #f6f3ee;
-    --sp-card-white: #ffffff;
-    --sp-navy-card: #142238;
-    --sp-coral-accent: #ee866c;
-    --sp-ink: #182230;
-    --sp-muted-ink: #64748b;
-    --sp-soft-border: rgba(24, 34, 48, 0.10);
-    --sp-pastel-1: #f8e5e1;
-    --sp-pastel-2: #e3f1eb;
-    --sp-pastel-3: #ece8f8;
-  }
 
-  body {
-    background: var(--sp-cream-bg) !important;
-    color: var(--sp-ink) !important;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  }
 
-  /* Keep default cards clean, rounded, and warm white */
-  .card, .panel, .box, .container > div, section, article {
-    border-radius: 18px !important;
-    border-color: var(--sp-soft-border) !important;
-  }
 
-  /* Primary / CTA buttons get the warm coral pill look from the photo */
-  button.primary, .btn-primary, button[type="submit"] {
-    background: var(--sp-coral-accent) !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 999px !important;
-    font-weight: 700 !important;
-    box-shadow: 0 6px 16px rgba(238, 134, 108, 0.28) !important;
-  }
-
-  /* Standard default buttons stay clean, readable, and untouched in behavior */
-  button {
-    border-radius: 14px !important;
-    font-weight: 700 !important;
-  }
-
-  input, select, textarea {
-    background: #ffffff !important;
-    color: var(--sp-ink) !important;
-    border: 1px solid rgba(24, 34, 48, 0.16) !important;
-    border-radius: 12px !important;
+<!-- SPARK_SAFE_BASE_START -->
+<style id="sparkSafeBaseCss">
+  html, body {
+    background-color: #f6f3ee;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
 </style>
-<!-- SPARK_PHOTO_THEME_ONLY_END -->
+<!-- SPARK_SAFE_BASE_END -->
 
 </head><body>
 <style id="emq-laser-splash-style">
@@ -2605,69 +2566,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_QUIZ_FIT_NO_WHITE_START -->
-<style id="sparkQuizFitNoWhiteCss">
-  html, body {
-    background-color: #f6f3ee !important;
-    min-height: 100vh !important;
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-    margin: 0 !important;
-    padding-bottom: 0 !important;
-  }
 
-  /* Prevent white bottom bands/strips at the bottom of the screen */
-  body::after, html::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  /* Keep question & answer containers cleanly fitted inside mobile width */
-  .container, .main, .app, .quiz-container, .quiz-box, .question-box, .options-list, .option-btn {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  .option-btn, button[class*="option" i], .choice, .answer-option {
-    width: 100% !important;
-    text-align: left !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-    margin-bottom: 8px !important;
-  }
-</style>
-
-<script>
-(function(){
-  function stripSparkTigerAndWhiteBottom(){
-    // Remove "SPARK TIGER" from visible text nodes if any remain
-    var walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while((node = walker.nextNode())){
-      if(node.nodeValue && /spark\s*tiger/i.test(node.nodeValue)){
-        node.nodeValue = node.nodeValue.replace(/spark\s*tiger/gi, "").trim();
-      }
-    }
-
-    // Hide pure white full-width bottom strips/bars
-    document.querySelectorAll("div, section, footer").forEach(function(el){
-      if(!el || el === document.body) return;
-      var st = window.getComputedStyle(el);
-      var rect = el.getBoundingClientRect();
-      var bg = (st.backgroundColor || "").replace(/\s+/g, "");
-      var isWhite = (bg === "rgb(255,255,255)" || bg === "#fff" || bg === "#ffffff");
-      var isBottomStrip = rect.width >= window.innerWidth * 0.9 && rect.top >= window.innerHeight * 0.78 && rect.height <= 140;
-      var hasText = (el.innerText || "").trim().length > 0;
-      if(isWhite && isBottomStrip && !hasText){
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  stripSparkTigerAndWhiteBottom();
-  setInterval(stripSparkTigerAndWhiteBottom, 1200);
-})();
-</script>
-<!-- SPARK_QUIZ_FIT_NO_WHITE_END -->
 
 </body></html>
