@@ -1380,10 +1380,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   
   function sendTgVerifyBtn(name, uid){
     if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    var reqKey = uid.toUpperCase() + "_" + Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem("spark_req_key_v1", reqKey);
     var msg = "🔔 Teacher Verification Request!\n👤 Name: " + name + "\n🆔 ID: " + uid + "\n\nApprove madoke kelagina button tap madu:";
     var markup = JSON.stringify({
       inline_keyboard: [[
-        { text: "✅ Verify Teacher", callback_data: "VERIFY_" + uid }
+        { text: "✅ Verify Teacher", callback_data: "VERIFY_" + reqKey }
       ]]
     });
     var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(markup);
@@ -1433,7 +1435,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }else{
       badge.className = "sp-badge b-stu";
       badge.textContent = "🎓 Student";
-      document.getElementById("mamVerifyBox").style.display = "block";
+      document.getElementById("mamVerifyBox").style.display = "none";
       document.getElementById("attFabBtn").style.display = "none";
     }
   }
@@ -1469,6 +1471,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.sparkLogout = function(){
     localStorage.removeItem(K_DONE);
     localStorage.removeItem(K_ROLE);
+    localStorage.removeItem("spark_req_key_v1");
     sessionStorage.removeItem("spark_tg_sent");
     document.getElementById("profModal").style.display = "none";
     document.getElementById("attFabBtn").style.display = "none";
@@ -1479,36 +1482,45 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   };
 
   window.checkTgApproval = function(showMsg){
+    if(getRole() !== "pending_mam") return;
     if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    var reqKey = localStorage.getItem("spark_req_key_v1") || "";
     var msgEl = document.getElementById("mamVerifyMsg");
+    if(!reqKey){
+      if(showMsg && msgEl){ msgEl.style.color = "#d97706"; msgEl.textContent = "First tap Request Access."; }
+      return;
+    }
     if(showMsg && msgEl){ msgEl.style.color = "#2563eb"; msgEl.textContent = "Checking with Admin..."; }
 
     fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates")
       .then(function(r){ return r.json(); })
       .then(function(data){
         var updates = (data && data.result) ? data.result : [];
-        var target = "VERIFY_" + getUid().toUpperCase();
+        var target = "VERIFY_" + reqKey.toUpperCase();
         var matched = null;
+        var matchedUpdId = 0;
 
         for(var i = updates.length - 1; i >= 0; i--){
           var cb = updates[i].callback_query;
           if(cb && cb.data && cb.data.toUpperCase() === target){
             matched = cb;
+            matchedUpdId = updates[i].update_id;
             break;
           }
         }
 
         if(matched){
-          if(getRole() !== "mam"){
-            localStorage.setItem(K_ROLE, "mam");
-            refreshUI();
-            playDecentChime();
-            // Stop Telegram button spinner & update bot message to Approved
-            fetch("https://api.telegram.org/bot" + TG_TOKEN + "/answerCallbackQuery?callback_query_id=" + encodeURIComponent(matched.id) + "&text=" + encodeURIComponent("✅ Teacher Verified!"), {mode:"no-cors"});
-            if(matched.message && matched.message.message_id){
-              var doneTxt = "✅ Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid();
-              fetch("https://api.telegram.org/bot" + TG_TOKEN + "/editMessageText?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&message_id=" + matched.message.message_id + "&text=" + encodeURIComponent(doneTxt), {mode:"no-cors"});
-            }
+          localStorage.setItem(K_ROLE, "mam");
+          localStorage.removeItem("spark_req_key_v1");
+          refreshUI();
+          playDecentChime();
+          fetch("https://api.telegram.org/bot" + TG_TOKEN + "/answerCallbackQuery?callback_query_id=" + encodeURIComponent(matched.id) + "&text=" + encodeURIComponent("✅ Teacher Verified!"), {mode:"no-cors"});
+          if(matchedUpdId){
+            fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates?offset=" + (matchedUpdId + 1), {mode:"no-cors"});
+          }
+          if(matched.message && matched.message.message_id){
+            var doneTxt = "✅ Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid();
+            fetch("https://api.telegram.org/bot" + TG_TOKEN + "/editMessageText?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&message_id=" + matched.message.message_id + "&text=" + encodeURIComponent(doneTxt), {mode:"no-cors"});
           }
           if(showMsg && msgEl){ msgEl.style.color = "#15803d"; msgEl.textContent = "✅ Verified! Attendance Unlocked."; }
         }else{
@@ -1540,7 +1552,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   }
 
   refreshUI();
-  if(getRole() !== "mam") checkTgApproval(false);
+  if(getRole() === "pending_mam") checkTgApproval(false);
 
   window.openProfileModal = function(){ refreshUI(); document.getElementById("profModal").style.display = "flex"; };
   window.closeProfileModal = function(){ document.getElementById("profModal").style.display = "none"; };
