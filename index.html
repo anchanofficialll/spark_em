@@ -1,0 +1,1191 @@
+<!DOCTYPE html><html lang="en"><head>
+<script id="emq-bgm-guard">
+(function(){
+  var target = "audio_1.mp3".toLowerCase();
+  var origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function(){
+    var src = String(this.currentSrc || this.src || "").toLowerCase();
+    if(!this._isEmqHomeBgm && target && src.indexOf(target) !== -1){
+      try{ this.pause(); this.currentTime = 0; this.volume = 0; }catch(e){}
+      return Promise.resolve();
+    }
+    return origPlay.apply(this, arguments);
+  };
+})();
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Electronic Mechanic Quiz App</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}body{background:#0b1120;color:#f1f5f9;padding:14px;line-height:1.45}.wrap{max-width:980px;margin:0 auto}.hide{display:none}.box{background:#131c31;border:1px solid #243352;border-radius:14px;padding:18px;margin-bottom:14px}.hero{background:#172544;border:1px solid #2b4275;border-radius:18px;padding:22px;text-align:center;margin-bottom:14px}.hero h1{font-size:24px;color:#38bdf8;margin-bottom:6px}.hero p{font-size:13px;color:#cbd5e1;margin-bottom:14px}.btn{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:bold;cursor:pointer;margin:3px}.btn2{background:#1e293b;color:#f1f5f9;border:1px solid #334155;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:bold;cursor:pointer;margin:3px}.btnG{background:#78350f;color:#fde68a;border:1px solid #b45309;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:bold;cursor:pointer;margin:3px}.btnR{background:#7f1d1d;color:#fecaca;border:1px solid #dc2626;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:bold;cursor:pointer;margin:3px}.inp{width:100%;background:#0b1120;color:#fff;border:1px solid #334155;border-radius:10px;padding:11px 12px;font-size:14px;margin-bottom:10px}.err{background:#450a0a;color:#fca5a5;border:1px solid #dc2626;border-radius:10px;padding:10px;font-size:13px;font-weight:bold;margin-bottom:10px}.okmsg{background:#064e3b;color:#a7f3d0;border:1px solid #10b981;border-radius:10px;padding:10px;font-size:13px;font-weight:bold;margin-bottom:10px}.pill{display:inline-block;background:#0f172a;border:1px solid #243352;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:bold;margin:3px}.ch{background:#131c31;border:1px solid #243352;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}.ch:hover{border-color:#3b82f6;background:#192540}.chN{font-size:11px;font-weight:bold;color:#22d3ee;text-transform:uppercase}.chT{font-size:16px;font-weight:bold;color:#fff;margin:3px 0}.chM{font-size:12px;color:#94a3b8}.qT{font-size:18px;font-weight:bold;color:#fff;margin:10px 0 14px}.opt{display:block;width:100%;text-align:left;background:#0f172a;color:#f1f5f9;border:1px solid #243352;border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:9px;cursor:pointer}.ok{background:#064e3b;border-color:#10b981;color:#d1fae5}.bad{background:#450a0a;border-color:#ef4444;color:#fee2e2}.tbl{width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;text-align:left;border-bottom:1px solid #1e293b}.wbox{background:#0f172a;border:1px solid #334155;border-left:4px solid #ef4444;border-radius:9px;padding:11px;margin-top:8px;font-size:13px}.supBox{background:#0f172a;border:1px solid #243352;border-radius:14px;padding:16px;margin-top:16px;text-align:center}.supTag{display:inline-block;background:#172544;color:#38bdf8;border:1px solid #2b4275;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:bold;margin-bottom:8px}
+#partyFx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99999;display:none}#partyFx.go{display:block}#partyFx i{position:absolute;bottom:-24px;width:9px;height:14px;border-radius:2px;animation:partyFly 2.1s ease-out forwards;opacity:0.95}@keyframes partyFly{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}100%{transform:translate3d(var(--dx),-105vh,0) rotate(760deg);opacity:0}}
+</style><style>html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}button,a{touch-action:manipulation}</style>
+<style id="premium-green-theme">
+:root{--green:#22b653;--green2:#159947;--mint:#e8f8ed;--ink:#14251b;--muted:#728078;--line:#e8eee9;--surface:#fff;--shadow:0 8px 26px rgba(24,75,43,.08)}
+html,body{min-height:100%;background:#f2f6f3!important;color:var(--ink)!important}
+body{padding:12px!important;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif!important;line-height:1.45}
+.wrap{max-width:760px!important;margin:0 auto!important}
+.box,.hero,.ch,.supBox{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:var(--shadow)!important}
+.box{padding:17px!important;margin-bottom:14px!important}
+.hero{position:relative;overflow:hidden;text-align:left!important;padding:23px!important;background:linear-gradient(135deg,#22b653,#119447)!important;color:white!important;border:0!important;border-radius:26px!important}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border:28px solid rgba(255,255,255,.10);border-radius:50%;right:-65px;top:-80px}
+.hero h1{color:white!important;font-size:26px!important;letter-spacing:-.7px}
+.hero p{color:#eaffef!important;font-size:13px!important}
+.hero .pill{background:rgba(255,255,255,.17)!important;color:white!important;border:1px solid rgba(255,255,255,.2)!important}
+.btn{background:var(--green)!important;color:#fff!important;border:0!important;border-radius:13px!important;padding:12px 17px!important;box-shadow:0 4px 10px rgba(34,182,83,.2)}
+.hero .btn{background:#fff!important;color:#159947!important}
+.btn2{background:#f0f7f2!important;color:#23653b!important;border:1px solid #dcebe0!important;border-radius:12px!important}
+.btnG{background:#fff5d9!important;color:#986300!important;border:1px solid #ffe6a3!important;border-radius:12px!important}
+.btnR{background:#fff0ef!important;color:#b42318!important;border:1px solid #ffd6d2!important}
+.inp{background:#f7faf8!important;color:#183323!important;border:1px solid #e0eae3!important;border-radius:13px!important;padding:13px!important}
+.inp::placeholder{color:#98a69d!important}
+.pill{background:#eef8f0!important;color:#257344!important;border:1px solid #d9efdf!important;border-radius:99px!important}
+.ch{padding:16px!important;border-radius:17px!important;margin-bottom:11px!important;transition:transform .15s,border-color .15s}
+.ch:active{transform:scale(.985)}
+.chN{color:#159947!important;letter-spacing:.7px}
+.chT{color:#172b1e!important;font-size:16px!important}
+.chM{color:#77867c!important}
+.qT{color:#172b1e!important;font-size:20px!important;line-height:1.35}
+.opt{background:#f7faf8!important;color:#24372b!important;border:1.5px solid #e5ede7!important;border-radius:14px!important;padding:14px!important}
+.opt.ok{background:#e7f8ec!important;border-color:#27b65a!important;color:#176b35!important}
+.opt.bad{background:#fff0ef!important;border-color:#e45b55!important;color:#a52a25!important}
+.okmsg{background:#e8f8ed!important;color:#176b35!important;border-color:#bde9c9!important}
+.err{background:#fff0ef!important;color:#a52a25!important;border-color:#ffd2cf!important}
+.supBox{background:#f8fcf9!important}
+.supTag{background:#e8f8ed!important;color:#168541!important;border:0!important}
+table{color:#21362a!important}th,td{border-bottom:1px solid #edf1ed!important}
+#vName{margin:8vh auto 20px!important;padding:25px!important;max-width:470px!important}
+#vName h1{color:#159947!important}
+#vHome> .box:first-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#vHome> .box:first-child>span{font-size:13px;margin-right:auto}
+.learning-panel{padding:4px 2px 8px}
+.learning-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;color:#169447}
+.learning-head h2{font-size:21px;letter-spacing:-.5px;margin:4px 0;color:#183323}
+.learning-head p{font-size:12px;color:#7a887e}
+.level-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:#e7f8ec;font-size:27px}
+.learning-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 11px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px 10px;box-shadow:var(--shadow);display:grid;gap:3px}
+.stat-icon{font-size:18px}.stat-card strong{font-size:21px;color:#159947}.stat-card small{font-size:11px;color:#7a887e}
+.daily-card{display:flex;align-items:center;gap:12px;padding:14px;background:#e8f8ed;border:1px solid #d2f0da;border-radius:18px;margin-bottom:18px}
+.daily-symbol{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#fff;border-radius:14px;font-size:21px}
+.daily-card strong{font-size:13px;color:#176b35}.daily-card p{font-size:11px;color:#5c8067;margin-top:2px}
+.mission-tag{margin-left:auto;background:#20ae50;color:white;padding:6px 9px;border-radius:99px;font-size:9px;font-weight:900}
+.section-heading{font-size:17px;font-weight:900;color:#1b3223;margin:8px 3px 10px}
+.section-heading small{display:block;font-size:11px;font-weight:500;color:#849188;margin:2px 0 0 25px}
+.chapter-panel{padding:13px!important}
+#iSearch{margin-bottom:14px}
+#chGrid{display:grid;grid-template-columns:1fr;gap:0}
+#vQuiz .box:first-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#vQuiz .box:nth-child(2){padding:20px!important}
+#lQTitle{color:#159947!important}
+#lTimer{background:#fff4d9!important;color:#966000!important}
+#lScore{background:#e8f8ed!important;color:#176b35!important}
+#bNext{width:100%;padding:14px!important}
+#vRes #lResScore{color:#159947!important}
+#vRes h3,#vLb h2{color:#159947!important}
+@media(min-width:600px){#chGrid{grid-template-columns:1fr 1fr;gap:10px}#chGrid .ch{margin:0}.learning-stats{gap:13px}.stat-card{padding:16px}}
+@media(max-width:390px){body{padding:8px!important}.hero{padding:19px!important}.hero h1{font-size:23px!important}.learning-head{padding:13px}.learning-head h2{font-size:18px}.stat-card strong{font-size:19px}}
+</style>
+<style id="emq-sound-dock-style">
+body{padding-top:62px!important}
+#bSnd{display:none!important}
+.emq-sound-dock{position:fixed;top:8px;right:10px;z-index:99999;display:flex;align-items:center;gap:7px;padding:7px;background:rgba(255,255,255,.96);border:1px solid #dce9df;border-radius:16px;box-shadow:0 7px 24px rgba(20,60,32,.16);backdrop-filter:blur(10px);font-family:Inter,system-ui,sans-serif}
+.emq-sound-dock button{border:0;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;min-height:38px}
+#emqSoundToggle{background:#e8f8ed;color:#147b39}
+#emqMemeConvert{display:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;max-width:190px}
+#emqMemeConvert.show{display:block}
+#emqMemeConvert.active{background:linear-gradient(135deg,#16a34a,#0f766e)}
+@media(max-width:420px){.emq-sound-dock{right:7px;top:7px;padding:5px;gap:5px}.emq-sound-dock button{padding:8px 9px;font-size:11px}#emqMemeConvert{max-width:150px}}
+</style></head><body>
+<style id="emq-laser-splash-style">
+#emqLaserSplash{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;
+  background:#000000;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;transition:opacity .45s ease;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+#emqLaserSplash.hide{opacity:0;pointer-events:none}
+.ls-stage{
+  position:relative;display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px 28px;
+}
+.ls-logo{
+  width:66px;height:66px;border-radius:18px;margin-bottom:14px;
+  background:linear-gradient(135deg,#22b653,#10b981);
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  box-shadow:0 0 26px rgba(34,182,83,.8);
+  opacity:0;transform:scale(.5);
+  transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1);
+}
+.ls-logo.show{opacity:1;transform:scale(1)}
+.ls-logo.wipe{opacity:0;transform:scale(.8);transition:opacity .25s ease,transform .25s ease}
+.ls-top{
+  font-size:12px;font-weight:900;letter-spacing:3.5px;
+  color:#ff2a2a;text-shadow:0 0 12px rgba(255,42,42,.85);
+  margin-bottom:6px;opacity:0;transform:scale(.92);
+  transition:opacity .35s ease,transform .35s ease;text-transform:uppercase;
+}
+.ls-top.show{opacity:1;transform:scale(1)}
+.ls-top.wipe{opacity:0;transition:opacity .25s ease}
+.ls-text-wrap{
+  position:relative;display:grid;place-items:center;
+}
+.ls-text{
+  grid-area:1/1;
+  font-size:clamp(28px,8vw,46px);font-weight:900;letter-spacing:2.5px;
+  line-height:1.1;white-space:nowrap;user-select:none;text-align:center;
+}
+.ls-solid{
+  color:#ffffff;text-shadow:0 0 18px rgba(255,255,255,.8);
+  -webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);
+}
+.ls-outline{
+  color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.92);
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.4));
+  -webkit-clip-path:inset(0 0 0 100%);clip-path:inset(0 0 0 100%);
+}
+.ls-bar{
+  position:absolute;top:12px;bottom:12px;left:0;width:6px;
+  background:#ffffff;border-radius:3px;
+  box-shadow:0 0 14px #fff,0 0 28px rgba(255,255,255,.95);opacity:0;
+}
+.ls-stage.p1 .ls-bar{opacity:1;animation:lsBarR .95s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p1 .ls-solid{animation:lsSolidIn .95s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p2 .ls-bar{opacity:1;animation:lsBarL .95s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p2 .ls-solid{animation:lsSolidOut .95s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p2 .ls-outline{animation:lsOutIn .95s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p3 .ls-bar{opacity:1;animation:lsBarWipe .8s cubic-bezier(.4,0,.2,1) forwards}
+.ls-stage.p3 .ls-solid{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}
+.ls-stage.p3 .ls-outline{animation:lsOutWipe .8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes lsBarR{0%{left:0%}100%{left:calc(100% - 6px)}}
+@keyframes lsSolidIn{0%{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}100%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+@keyframes lsBarL{0%{left:calc(100% - 6px)}100%{left:0%}}
+@keyframes lsSolidOut{0%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}100%{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}}
+@keyframes lsOutIn{0%{-webkit-clip-path:inset(0 0 0 100%);clip-path:inset(0 0 0 100%)}100%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+@keyframes lsBarWipe{0%{left:0%;opacity:1}85%{left:calc(100% - 6px);opacity:1}100%{left:calc(100% - 6px);opacity:0}}
+@keyframes lsOutWipe{0%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}100%{-webkit-clip-path:inset(0 0 0 100%);clip-path:inset(0 0 0 100%)}}
+</style>
+
+<div id="emqLaserSplash">
+  <div id="emqLsStage" class="ls-stage">
+    <div id="emqLsLogo" class="ls-logo">⚡</div>
+    <div id="emqLsTop" class="ls-top">ELECTRONIC MECHANIC</div>
+    <div class="ls-text-wrap">
+      <div class="ls-text ls-solid">SPARK EM</div>
+      <div class="ls-text ls-outline">2ND YEAR EM</div>
+    </div>
+    <div class="ls-bar"></div>
+  </div>
+</div>
+
+<script id="emq-laser-splash-script">
+(function(){
+  var sp=document.getElementById("emqLaserSplash");
+  var st=document.getElementById("emqLsStage");
+  var tp=document.getElementById("emqLsTop");
+  var lg=document.getElementById("emqLsLogo");
+  if(!sp||!st)return;
+  setTimeout(function(){ st.className="ls-stage p1"; if(lg)lg.classList.add("show"); }, 250);
+  setTimeout(function(){ st.className="ls-stage p2"; if(tp)tp.classList.add("show"); }, 1450);
+  setTimeout(function(){ st.className="ls-stage p3"; if(tp)tp.classList.add("wipe"); if(lg)lg.classList.add("wipe"); }, 2900);
+  setTimeout(function(){
+    sp.classList.add("hide");
+    setTimeout(function(){ if(sp&&sp.parentNode)sp.parentNode.removeChild(sp); }, 480);
+  }, 3850);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+  <div class="emq-sp-title">ITI EM 2nd Year</div>
+  <div class="emq-sp-sub">Electronic Mechanic Pro</div>
+  <div class="emq-sp-bar"><div class="emq-sp-fill"></div></div>
+</div>
+
+<div class="emq-sound-dock" id="emqSoundDock" aria-label="Sound controls"><button type="button" id="emqSoundToggle">🔊 Sound ON</button><button type="button" id="emqMemeConvert">😂 Convert to Meme Sounds</button></div><div id="partyFx" aria-hidden="true"></div><div class="wrap"><div id="vName" class="box" style="max-width:440px;margin:24px auto;text-align:center"><div id="lTagTop" class="chN">ITI ELECTRONIC MECHANIC</div><h1 id="lWelcomeTitle" style="font-size:22px;color:#38bdf8;margin:6px 0">Enter Student Name</h1><p style="font-size:13px;color:#94a3b8;margin-bottom:12px">Enter any name to start practicing.</p><div class="pill" style="margin-bottom:12px">Students Joined: <span id="cPlayers">0</span></div><div id="lSyncBadge" class="pill" style="margin-bottom:12px;color:#34d399">Mode: Offline Ready</div><div id="nErr" class="err hide"></div><input type="text" id="iName" class="inp" placeholder="Enter your name..." maxlength="40"><button type="button" id="bEnter" class="btn" style="width:100%">Enter App</button><div class="supBox"><div class="supTag">CONTACT SUPPORT • DEV</div><div style="font-size:13px;font-weight:bold;color:#f1f5f9;margin-bottom:4px">Built &amp; Maintained by Developer</div><div style="font-size:12px;color:#94a3b8">Instagram: <a href="https://www.instagram.com/sankethanchan22/" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:bold;text-decoration:none">@sankethanchan22</a> • Telegram: <a href="https://t.me/apextop_07" target="_blank" rel="noopener noreferrer" style="color:#22d3ee;font-weight:bold;text-decoration:none">@apextop_07</a></div></div></div><div id="vHome" class="hide"><div class="box"><span>Student: <strong id="lUser" style="color:#38bdf8">-</strong></span> <button type="button" id="bSyncNow" class="btn2">Check Online Updates</button><button type="button" id="bLb" class="btnG">Leaderboard (<span id="cAtt">0</span>)</button><button type="button" id="bNew" class="btn2">Change Name</button><button type="button" id="bAdminOpen" class="btn2">Admin</button></div><div class="hero"><h1 id="lHeroTitle">18 Chapters Practice App</h1><p id="lHeroSub">Full 496 questions with countdown timer, sound effects, and leaderboard.</p><div><span class="pill">Chapters: <strong id="sCh">18</strong></span><span class="pill">Questions: <strong id="sQ">0</strong></span><span class="pill">Attempts: <strong id="sAtt">0</strong></span></div><div style="margin-top:12px"><button type="button" id="bM50" class="btn">Random Mock (50 Qs)</button><button type="button" id="bM25" class="btn2">Quick Mock (25 Qs)</button></div></div>
+<div id="gamifyPanel" class="box" style="margin:14px 0;padding:16px;border:1px solid rgba(34,197,94,.28);background:linear-gradient(135deg,#f0fdf4,#ffffff);color:#14532d;border-radius:20px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <div><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#16a34a">YOUR LEARNING JOURNEY</div><div style="font-size:22px;font-weight:900;margin-top:3px">Level <span id="gLevel">1</span> <span style="font-size:18px">🏆</span></div></div>
+  <div style="text-align:right"><div style="font-size:24px;font-weight:900;color:#15803d"><span id="gXP">0</span> XP</div><div style="font-size:12px;color:#64748b"><span id="gCoins">0</span> 🪙 coins</div></div>
+ </div>
+ <div style="height:11px;background:#dcfce7;border-radius:99px;overflow:hidden;margin:12px 0 5px"><div id="gXPBar" style="height:100%;width:0%;background:linear-gradient(90deg,#16a34a,#86efac);border-radius:99px;transition:width .3s"></div></div>
+ <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b"><span id="gXPProgress">0 / 500 XP</span><span id="gNextLevel">500 XP to Level 2</span></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+  <div style="background:#fff;border-radius:13px;padding:10px;text-align:center"><div style="font-size:21px">🔥</div><div id="gStreak" style="font-size:18px;font-weight:900;color:#166534">0</div><div style="font-size:11px;color:#64748b">Day streak</div></div>
+  <div style="background:#fff;border-radius:13px;padding:10px;text-align:center"><div style="font-size:21px">🎯</div><div id="gAccuracy" style="font-size:18px;font-weight:900;color:#166534">0%</div><div style="font-size:11px;color:#64748b">Accuracy</div></div>
+  <div style="background:#fff;border-radius:13px;padding:10px;text-align:center"><div style="font-size:21px">🏅</div><div id="gBadges" style="font-size:18px;font-weight:900;color:#166534">0</div><div style="font-size:11px;color:#64748b">Badges</div></div>
+ </div>
+ <div style="margin-top:14px;font-size:13px;font-weight:800;color:#166534">Your achievements</div>
+ <div id="gBadgeList" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><span style="font-size:12px;color:#64748b">Complete a quiz to earn your first badge.</span></div>
+ <div style="margin-top:14px;font-size:13px;font-weight:800;color:#166534">This week's activity</div>
+ <div id="gWeek" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px"></div>
+ <div style="margin-top:14px;font-size:13px;font-weight:800;color:#166534">XP leaderboard · This device</div>
+ <div id="gXPLeaders" style="margin-top:7px;font-size:12px;color:#475569">Complete a quiz to appear here.</div>
+ <div style="font-size:10px;color:#64748b;margin-top:6px">XP and streaks are saved on this device for each student profile. This XP leaderboard is device-local; the existing quiz leaderboard remains separate.</div>
+</div>
+<div class="learning-panel">
+  <div class="learning-head"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>Keep Leveling Up!</h2><p>Practice a little every day. Build your electronics skills.</p></div><div class="level-icon">⚡</div></div>
+  <div class="learning-stats">
+    <div class="stat-card"><span class="stat-icon">📚</span><strong id="dashChapters">18</strong><small>Chapters</small></div>
+    <div class="stat-card"><span class="stat-icon">🧠</span><strong id="dashQuestions">0</strong><small>Questions</small></div>
+    <div class="stat-card"><span class="stat-icon">🏆</span><strong id="dashAttempts">0</strong><small>Attempts</small></div>
+  </div>
+  <div class="daily-card"><div class="daily-symbol">🔧</div><div><strong>Today's Mission</strong><p>Choose a chapter and complete a practice round.</p></div><span class="mission-tag">START</span></div>
+  <div class="section-heading"><span>⚙️</span> Choose Your Chapter <small>Pick a topic to begin</small></div>
+</div><div class="box chapter-panel"><input type="text" id="iSearch" class="inp" placeholder="Search chapter (DSO, SMD, 8051, SMPS, UPS, LED)..."><div id="chGrid"></div></div><div class="supBox"><div class="supTag">CONTACT SUPPORT</div><div style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:4px">Need help or found an issue? Contact Support</div><div style="font-size:12px;color:#cbd5e1">Insta: <a href="https://www.instagram.com/sankethanchan22/" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:bold;text-decoration:none">@sankethanchan22</a> | Telegram: <a href="https://t.me/apextop_07" target="_blank" rel="noopener noreferrer" style="color:#22d3ee;font-weight:bold;text-decoration:none">@apextop_07</a></div></div></div><div id="vAdmin" class="hide"><div class="box"><button type="button" id="bAdmHome" class="btn2">&lt;- Back to App</button></div><div id="admLoginBox" class="box" style="max-width:420px;margin:20px auto"><div class="chN">Admin Panel</div><h2 style="font-size:20px;color:#38bdf8;margin:6px 0">Enter Pass</h2><p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Admin access only.</p><div id="admErr" class="err hide"></div><input type="password" id="iPin" class="inp" placeholder="Enter Pass" maxlength="30"><button type="button" id="bPinOk" class="btn" style="width:100%">Enter Pass</button></div><div id="admPanelBox" class="box hide"><div class="chN">Admin Control Panel</div><h2 style="font-size:20px;color:#fbbf24;margin:4px 0 12px">Update App, Cloud Sync &amp; Pass</h2><div id="admMsg" class="okmsg hide"></div><div id="admWarn" class="err hide"></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">0. Live App Cloud Sync (For All Mobiles)</div><p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Bin URL is pre-connected. Enter API Key if needed, then tap Save &amp; Push Cloud.</p><input type="text" id="iSyncUrl" class="inp" placeholder="Cloud JSON Endpoint URL (https://...)"><input type="text" id="iSyncKey" class="inp" placeholder="Optional API Key / X-Master-Key"><button type="button" id="bSaveSync" class="btn">Save &amp; Push Cloud</button><button type="button" id="bPullSync" class="btn2">Pull From Cloud</button></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">1. Change Admin Pass</div><input type="text" id="iNewPass" class="inp" placeholder="Enter new admin pass..." maxlength="30"><button type="button" id="bSavePass" class="btn">Update Pass</button></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">2. Update App Info &amp; Timer</div><input type="text" id="iAppTitle" class="inp" placeholder="App Title"><input type="text" id="iAppSub" class="inp" placeholder="App Subtitle"><input type="number" id="iSecPerQ" class="inp" placeholder="Seconds per question (e.g., 60)" min="10" max="600"><button type="button" id="bSaveAppCfg" class="btn">Save App Settings</button></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">3. Add New Chapter</div><input type="text" id="iNewChTitle" class="inp" placeholder="New chapter title..." maxlength="80"><button type="button" id="bAddCh" class="btn">Add Chapter</button></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">4. Add New Question to Chapter</div><select id="selTargetCh" class="inp"></select><input type="text" id="iNewQ" class="inp" placeholder="Question text..."><input type="text" id="iOptA" class="inp" placeholder="Option A"><input type="text" id="iOptB" class="inp" placeholder="Option B"><input type="text" id="iOptC" class="inp" placeholder="Option C"><input type="text" id="iOptD" class="inp" placeholder="Option D"><select id="selAnsIdx" class="inp"><option value="0">Correct Answer: Option A</option><option value="1">Correct Answer: Option B</option><option value="2">Correct Answer: Option C</option><option value="3">Correct Answer: Option D</option></select><button type="button" id="bAddQ" class="btn">Add Question</button></div><div class="box" style="background:#0f172a;margin-bottom:12px"><div class="chN" style="margin-bottom:6px">5. Sound MP3 &amp; Reset</div><div style="font-size:12px;color:#34d399;margin-bottom:4px">Right MP3: <strong id="lblOkMp3">Shabash Beta Bahut Badhiya Meme Template _ Kaleen Bhaiya(MP3_320K).mp3</strong></div><input type="file" id="fOkMp3" accept="audio/*" class="inp" style="padding:8px;font-size:12px"><div style="font-size:12px;color:#f87171;margin-bottom:4px">Wrong MP3: <strong id="lblBadMp3">ye le sound effects_ meme _shorts _viral _soundeffects(MP3_320K).mp3</strong></div><input type="file" id="fBadMp3" accept="audio/*" class="inp" style="padding:8px;font-size:12px"><button type="button" id="bTestOk" class="btn2">Test Right Sound</button><button type="button" id="bTestBad" class="btn2">Test Wrong Sound</button><button type="button" id="bResetAll" class="btnR">Reset Leaderboard &amp; Names</button><button type="button" id="bResetDef" class="btn2">Restore Default Questions</button><button type="button" id="bAdmLock" class="btn2">Lock Admin</button></div></div></div><div id="vQuiz" class="hide"><div class="box"><button type="button" id="bHome" class="btn2">&lt;- Chapters</button><button type="button" id="bSnd" class="btn2">Sound: ON</button><span id="lTimer" class="pill" style="color:#93c5fd">00:00</span><span id="lScore" class="pill" style="color:#6ee7b7">Score: 0</span></div><div class="box"><h2 id="lQTitle" style="font-size:18px;color:#38bdf8">Chapter</h2><div id="lQNum" class="chN" style="margin-top:8px">Q 1</div><div id="lQText" class="qT">Question</div><div id="oBox"></div><div id="lFb" style="font-weight:bold;margin:8px 0"></div><button type="button" id="bNext" class="btn hide">Next -&gt;</button></div></div><div id="vRes" class="hide"><div class="box" style="text-align:center"><div id="lResTag" class="chN">COMPLETED</div><h2 id="lResTitle" style="font-size:19px;margin:4px 0">Test</h2><div id="lResScore" style="font-size:36px;font-weight:bold;color:#22d3ee;margin:8px 0">0/0</div><div><span class="pill">Name: <strong id="lResName">-</strong></span><span class="pill">Accuracy: <strong id="lResPct">0%</strong></span><span class="pill">Time: <strong id="lResTime">00:00</strong></span>
+<div id="gResultReward" style="margin:14px auto;padding:13px;max-width:440px;border-radius:16px;background:linear-gradient(135deg,#dcfce7,#f0fdf4);color:#166534">
+ <div style="font-size:12px;font-weight:800;letter-spacing:.7px">QUIZ REWARDS</div>
+ <div style="font-size:25px;font-weight:900;margin:4px 0">+<span id="gEarnedXP">0</span> XP <span style="font-size:17px">✨</span></div>
+ <div style="font-size:13px">+<span id="gEarnedCoins">0</span> coins · Total <strong id="gTotalXP">0 XP</strong></div>
+ <div id="gNewBadges" style="font-size:12px;margin-top:6px"></div>
+</div></div><div style="margin-top:12px"><button type="button" id="bRetry" class="btn">Retry</button><button type="button" id="bResHome" class="btn2">Chapters</button><button type="button" id="bResNew" class="btn2">Next Student</button></div><div id="wBox" style="text-align:left;margin-top:14px"></div></div><div class="box"><h3 style="font-size:16px;color:#fbbf24;margin-bottom:4px">Updated Leaderboard</h3><div id="lResLbInfo" class="chM" style="margin-bottom:10px">0 attempts</div><div class="tbl"><table><thead><tr><th>#</th><th>Name</th><th>Test</th><th>Score</th><th>Acc</th><th>Time</th></tr></thead><tbody id="resLbBody"></tbody></table></div></div><div class="supBox"><div class="supTag">CONTACT SUPPORT</div><div style="font-size:12px;color:#cbd5e1">Developer Support • Insta: <strong style="color:#38bdf8">@sankethanchan22</strong> • Telegram: <strong style="color:#22d3ee">@apextop_07</strong></div></div></div><div id="vLb" class="hide"><div class="box"><button type="button" id="bLbHome" class="btn2">&lt;- Chapters</button><span class="pill">Students: <strong id="lbU">0</strong></span><span class="pill">Attempts: <strong id="lbA">0</strong></span></div><div class="box"><h2 style="font-size:18px;color:#fbbf24;margin-bottom:10px">All Leaderboard</h2><select id="sFilter" class="inp" style="max-width:340px"><option value="ALL">All Chapters &amp; Tests</option></select><div class="tbl"><table><thead><tr><th>#</th><th>Name</th><th>Test</th><th>Score</th><th>Acc</th><th>Time</th></tr></thead><tbody id="fullLbBody"></tbody></table></div></div></div></div><script>var DEFAULT_CHAPTERS=[{"id":1,"title":"Digital Storage Oscilloscope","questions":[{"q":"What is the full form of D.S.O?","opts":["Dual System Oscillator","Dual Storage Oscillator","Digital System Oscilloscope","Digital Storage D.S.O Oscilloscope"],"ans":3},{"q":"What type of wave form is available at pin number 2 of function generator IC 8038?","opts":["Sine wave","Square wave","Triangular wave","Modulated wave"],"ans":0},{"q":"What is the name of the circuit?","opts":["Astable multivibrator","Bistable multivibrator","RC coupled amplifier","Monostable multivibrator"],"ans":0},{"q":"Which function makes a stable waveform displayed on the DSO screen?","opts":["Auto set function","Triggering function","Saving a setup function","Recalling a setup function"],"ans":0},{"q":"Which acquisition mode is used by the DSO to sample the highest and lowest values of the input signal?","opts":["Auto mode","Sample mode","Average mode","Peak detect mode"],"ans":3},{"q":"What is the purpose of sampling in DSO operation?","opts":["Control time base signal","Convert analog signal to digital","Convert digital signal to analog","Visualize the signal DSO on screen."],"ans":1},{"q":"How the overall operation of DSO is controlled?","opts":["Using microprocessors","Using ICs and transistors","Using discrete components","Using diodes and DSO transistors"],"ans":0},{"q":"Which function is performed by the sample / Hold circuit along with the ADC in Digital Storage Oscilloscope?","opts":["Storage","Data display","Data acquisition","Upload to computer"],"ans":2},{"q":"What is the name of the circuit built with IC 8038?","opts":["Pulse generator","Sine wave generator","Square wave generator","Function generator IC"],"ans":3},{"q":"What is the name of the factory setup done to the Digital Storage Oscilloscope?","opts":["Normal setup","Factory setup","Default setup","Measurement setup"],"ans":2},{"q":"Which IC is used in the Astable multivibrator circuit?","opts":["IC 324","IC 555","IC 723","IC 741"],"ans":1},{"q":"Which type of waveform is available in pin number 3 of IC 8038 function generator?","opts":["Sine wave","Square wave","Triangle wave","Modulated wave IC"],"ans":2},{"q":"What is the advantage of the Digital Storage Oscilloscope?","opts":["Process signals in analog format","Make measurement of digital data","Stores digital data for later viewing","Electron beam moves across the screen"],"ans":2},{"q":"Which part of the DSO stores the processed data of input signal voltage?","opts":["Memory","Screen display","Analog to digital converter","Digital to analog DSO converter"],"ans":0},{"q":"What is the name of waveform displayed on the DSO screen?","opts":["DC waveform","Pulse waveform","Ringing waveform","Sawtooth waveform DSO"],"ans":2},{"q":"How the digital equipment works with the input voltage samples?","opts":["Constant output voltage","Continuously variable voltage","Continuously variable current","Convert it to Binary numbers"],"ans":3},{"q":"Which circuit is used in Digital Storage Oscilloscope (DSO) to convert the input sample voltage into digital information?","opts":["Rectifier circuit","Inverter circuit","Digital to Analog converter circuit","Analog to Digital converter circuit"],"ans":3},{"q":"Which type of waveform is available at pin number 9 of function generator IC 8038?","opts":["Sine wave","Square wave","Triangular wave","Modulated wave"],"ans":1}]},{"id":2,"title":"Basic SMD - I","questions":[{"q":"What is the type of SMD IC package?","opts":["PGA pack","TSOP pack","Flat pack","Quad flat pack"],"ans":0},{"q":"What is the acceptable resistance value limit for the ESD wrist strap?","opts":["1\u03a9","1 K \u03a9","1M\u03a9","10M\u03a9 ESD"],"ans":2},{"q":"What is the type of SMD IC package?","opts":["LCC","PLCC","MLCC","TSOP SMD"],"ans":0},{"q":"What is the power rating of soldering iron used in electrical and electronics work?","opts":["15 to 35 watts","40 to 65 watts","75 to 100 watts","85 to 135 watts"],"ans":0},{"q":"What is the full form of PGA used in SMD IC package?","opts":["Package Grid Array","Pin Grid Array","Perfect Grid Array","Popular Grid Array SMD"],"ans":1},{"q":"Which type of hot air pencil tip is used in SMD soldering?","opts":["Oval type","Round type","Angled type","Fine / jet type SMD"],"ans":2},{"q":"What is the range of temperature setting on soldering work station for soldering SMD ICs?","opts":["100\u00b0C to 200\u00b0C","200\u00b0C to 250\u00b0C","250\u00b0C to 280\u00b0C","280\u00b0C to 400\u00b0C"],"ans":2},{"q":"How does the desoldering braid removes the molten solder from the joint on the PCB?","opts":["By capillary action","By heating the joint","By hardening the solder","By increasing the temperature"],"ans":0},{"q":"Which method is effective to control ESD, during manufacturing the devices?","opts":["Use helmet","Use metal chain","Use ESD wrist strap","Use tables"],"ans":2},{"q":"Which technology is used to place the components directly on the printed circuit boards?","opts":["Solder Mount Technology","Surface Mount Technology","Safety Metaphor Technology","Silicon multiplayer Technology"],"ans":1},{"q":"What is the name of the device?","opts":["Microcontroller","Signal generator","SMD workstation","Insulation tester"],"ans":2},{"q":"What is the name of SMD tool?","opts":["90\u00b0 forming tool","Monocle magnifier","Heated tweezers","Soldering pumps SMD"],"ans":2},{"q":"Which type of leads constructed in SOIC package?","opts":["Padsin leads","Gull wing leads","Flat leads","Pitch ball leads SOIC"],"ans":1},{"q":"Which SMD IC needs lead forming equipment to cut and bent into gull wing type?","opts":["TSOP","FLAT Package","Pin grid array","Leaded chip carrier"],"ans":1},{"q":"Which is alternative to ceramic SMD IC packages?","opts":["Glass packages","Plastic packages","Metal packages","Fiber packages"],"ans":1},{"q":"What is the purpose of bumpered corners of Bumper Quad Flat Pack?","opts":["Prevent Vibration","Dissipate heat","Protects the IC leads","Gives mechanical strength"],"ans":2},{"q":"What is the full form of SOIC?","opts":["Surface Optimized Internal Circuits","Small Outline Integrated Circuits","Service Outline Internal Circuits","Solder Oriented SOIC Integrated Circuits"],"ans":1},{"q":"What is the name of the IC package?","opts":["CQFP","PQFP","BQFP","LQFP IC"],"ans":2},{"q":"What is the full form of SMT?","opts":["Specific Multipin Technology","Small Metalized Technology","Surface Mount Technology","Solder Mount SMT Technology"],"ans":2},{"q":"What is the use of Bench top Ionisers?","opts":["To control moisture in atmosphere","To control ESD in work environment","To control voltage","To eliminate molecules"],"ans":1},{"q":"What is called \u2018tinning\u2019 in soldering?","opts":["Clean the tip of the iron","Change the tip of the iron","Melt a little solder on the tip of the iron","Remove the tip of the iron"],"ans":2},{"q":"What is the name of the defect caused due to ESD event?","opts":["Mechanical defect","Dripping defect","Latent defect","Tombstone defect ESD"],"ans":2},{"q":"How to minimize the cause of ESD during the manufacturing of devices?","opts":["Used for heel groundings","Used ESD controlled footwear","Used normal footmat","Wear plastic dress material"],"ans":1},{"q":"What is the percentage of defect caused to devices due to ESD?","opts":["10 to 20","25 to 30","35 to 50","60 to 90 ESD"],"ans":3},{"q":"Which material is used to make conductive shoe covers to protect from static charges?","opts":["Fibre","Copper","Plastic","Polypropylene"],"ans":3},{"q":"What is the cause of \u2018Voiding\u2019 in SMT?","opts":["Damaged wiring","Damaged component","Damaged joint strength","Restricted voltage SMT level"],"ans":2}]},{"id":3,"title":"Basic SMD - II","questions":[{"q":"What is the composition of solder paste used for reflow soldering process?","opts":["Tin and Lead","Tin, Lead and flux","Powdered solder and flux","Rosin cored solder and flux"],"ans":2},{"q":"Which conformal coating material is used as two part thermosetting mixture?","opts":["Epoxy resin","Acrylic resin","Silicone resin","Polyurethane resin"],"ans":0},{"q":"Which material is used to make the drill bits for drilling PCB holes?","opts":["Stainless steel","High speed steel","High carbon steel","Solid coated PCB Tungsten carbide"],"ans":3},{"q":"What is the size of pad width for soldering resistors, capacitors and diodes on the PCB?","opts":["50 Thou","60 Thou","70 Thou","80 Thou PCB"],"ans":2},{"q":"Which colour of solder mask is used on PCBs?","opts":["Brown","Orange","Green","Violet (PCBs)"],"ans":2},{"q":"What is the shape of pad used to solder Dual In Line (DIL) components on PCB?","opts":["Oval","Round","Square","Rectangle PCB"],"ans":0},{"q":"Which method of conformal coating is used for epoxy coated on PCBs?","opts":["Solvent","Peeling off","Microblasting","Mechanical removal"],"ans":2},{"q":"Which conformal coating is easy to apply and remove with low moisture absorption?","opts":["Epoxy resin","Acrylic resin","Silicon resin","Poly para xylylene"],"ans":1},{"q":"Which protective chemical coating is applied on the PCB?","opts":["Shellac","PVC coating","Enamel varnish","Polymer film coating PCB"],"ans":3},{"q":"Which is the last zone on the reflow soldering?","opts":["Preheat zone","Reflow zone","Cooling zone","Thermal soak zone"],"ans":2},{"q":"Which is the second stage in the reflow soldering process?","opts":["Reflow zone","Cooling zone","Preheat zone","Thermal soak zone"],"ans":3},{"q":"Which zone is the lengthiest in the reflow soldering process?","opts":["Reflow zone","Cooling zone","Preheat zone","Thermal soak zone"],"ans":2},{"q":"What is the ramp-up rate of temperature in the preheat zone of reflow soldering process?","opts":["1\u00b0C to 3\u00b0C / sec","4\u00b0C to 5\u00b0C / sec","6\u00b0C to 10\u00b0C / sec","11\u00b0C to 20\u00b0C / sec"],"ans":0},{"q":"Which is the common method of attaching surface mount components to a printed circuit board?","opts":["Wave soldering","Manual soldering","Soldering station","Reflow soldering"],"ans":3},{"q":"What is the purpose of providing solder mask on the PCBs?","opts":["Easy soldering","Remove conformal coating","Provide conformal coating","Prevent solder bridges PCB"],"ans":3},{"q":"How the solder mask is removed on the PCB for replacement of components?","opts":["Microblasting","Grinding and scraping","Conformal coating peeled off","Photolithography"],"ans":3},{"q":"What is the range of peak temperature reached at reflow zone of reflow soldering process?","opts":["10\u00b0C to 15\u00b0C","20\u00b0C to 40\u00b0C","41\u00b0C to 60\u00b0C","61\u00b0C to 80\u00b0C"],"ans":1},{"q":"How the fine grain structure of soldered joint is achieved by using reflow soldering process?","opts":["Fast cooling rate","Slow cooling rate","Oven temperature change","Higher thermal soak time"],"ans":0},{"q":"What is the typical temperature range of cooling zone in flow soldering process?","opts":["5\u00b0 to 10\u00b0C","11\u00b0 to 15\u00b0C","16\u00b0 to 25\u00b0C","30\u00b0 to 100\u00b0C"],"ans":3},{"q":"Which fabrication technology is used for the assembly of the circuit board?","opts":["Microchip fabrication","Single layer fabrication","Double sided fabrication","Plated through hole fabrication"],"ans":0},{"q":"What is the name of technology used to mount components on multilayer PCBs?","opts":["Microblasting","Peeling technique","Joining technique","Plated through hole"],"ans":3},{"q":"Which type of coating process is used to apply para-xylylene as conformal coating on PCB?","opts":["Dipping","Brushing","Spraying","Chemical vapour PCB deposition"],"ans":3},{"q":"What is the effect on the solder paste, when the ramp-up rate exceeds the maximum slope in reflow soldering process?","opts":["Poor wetting","Fire and gases","Blow hole effect","Spattering effect"],"ans":3},{"q":"What is the effect on components, after the ramp-up rate exceeds the maximum slope in the heat zone of reflow soldering process?","opts":["Burnt","Cracking","No change","Desoldered -"],"ans":1},{"q":"At which zone the maximum allowable temperature of the reflow soldering process is reached?","opts":["Reflow","Cooling","Preheat","Thermal soak"],"ans":0},{"q":"What is the purpose of apply polymer coating on the PCB?","opts":["To improve circuit connectivity","To prevent corrosion","To prevent temperature","To prevent resistance PCB"],"ans":1},{"q":"What is the cooling rate suggested for reflow soldering process?","opts":["3\u00b0C/second","4\u00b0C/second","5\u00b0C/second","10\u00b0C/second"],"ans":1},{"q":"What is the effect on excessive intermetallic growth caused by wetting time above liquidus (TAL) in reflow soldering process?","opts":["Poor wetting","Flux oxidation","Joint brittleness","Solder spattering"],"ans":2},{"q":"What causes a decrease in flux cleaning action leads to poor wetting and defective solder joint in reflow soldering process?","opts":["Higher ramp-up rate","Longer preheat zone time","More thermal soak exposure","Insufficient time/temperature"],"ans":3},{"q":"How the damaged Vias in PTH circuit boards are repaired?","opts":["Replace PCB","Use jumpers","Use eyelets","Connectors PTH"],"ans":2}]},{"id":4,"title":"Protection Devices","questions":[{"q":"What is the current rating of cartridge fuse used for domestic wiring?","opts":["1250 Ampere","1350 Ampere","1450 Ampere","1550 Ampere"],"ans":0},{"q":"What is the current rating of rewirable fuse used for domestic wiring?","opts":["200 A","300 A","400 A","500 A"],"ans":0},{"q":"What is the name of the part marked as \u2018X\u2019 in the MCB?","opts":["Latch","Plunger","Solenoid","Contact MCB"],"ans":2},{"q":"What is the name of the relay used in electrical circuit?","opts":["Latching relay","Ferreed relay","Dry reed relay","Voltage sensing relay"],"ans":2},{"q":"What is the current rating of tinned copper wire 40 SWG used for rewirable fuse?","opts":["1.0 A","1.5 A","2.5 A","4.0 A"],"ans":1},{"q":"What is the name of the fuse cartridge part marked as \u2018X\u2019?","opts":["Heat contact","Fuse wire","Sand filling","Break indicator X"],"ans":3},{"q":"What is the full form of ELCB used in Electrical circuit?","opts":["Earth Lead Circuit Breakers","Electrical Live Contact Breakers","Equipment Load Circuit Breakers","Earth Leakage Circuit Breakers"],"ans":3},{"q":"What is the type of relay?","opts":["Thermal relay","Dry reed relay","Impulse relay","Latch relay"],"ans":2},{"q":"Which series MCB is used for protection of motor?","opts":["\u2018L\u2019 series MCBs","\u2018F\u2019 series MCBs","\u2018G\u2019 series MCBs","\u2018DC\u2019 series MCBs"],"ans":2},{"q":"What is the breaking capacitor of a DC series MCB?","opts":["6 KA","8 KA","10 KA","12 KA"],"ans":0},{"q":"What is the maximum voltage rating for \u2018DC\u2019 series MCBs?","opts":["110 VDC","220 VDC","415 VDC","' 440 VDC"],"ans":1},{"q":"What is the maximum current rating for 4 pole MCB?","opts":["50 A","60 A","70 A","80 A 4"],"ans":1},{"q":"What is the fusing factor of a rewirable fuse selected for over current protection in a circuit?","opts":["1.1","1.2","1.3","1.4"],"ans":3},{"q":"What is the name of the current interrupted by the circuit breaker?","opts":["Rated current","Residual current","Earth leakage current","Prospective fault current"],"ans":3},{"q":"Which relay has contact arrangement to break make or transfer contact combination?","opts":["Dry reed relay","Latching relay","Mercury wetted contact relay","Clapper type armature relay"],"ans":3},{"q":"Which relay functions whenever the current in the coil reaches on upper limit?","opts":["Latching relay","Under current relay","Current sensing relay","Voltage sensing relay"],"ans":2},{"q":"Which device is used in electrical installations to protect from electric shock?","opts":["MCB","MCCB","ELCB","Insulator"],"ans":2},{"q":"Which type of relay is used in voltage stabilizer?","opts":["Latching relay","Under current relay","Current sensing relay","Voltage sensing relay"],"ans":3},{"q":"What is the name of device?","opts":["Starter","Relay","Contactor","Switch"],"ans":2},{"q":"What is the maximum earth fault loop impedance if an ELCB with a rated tripping current of 30 mA?","opts":["900 \u03a9","1200 \u03a9","1666 \u03a9","2666 \u03a9 ?"],"ans":2},{"q":"What is the fusing current for a rewirable fuse?","opts":["1.2","1.5","2.2","1.4 to 1.7"],"ans":3},{"q":"Which parameter opens the fuse element under fault, without damaging the load?","opts":["Current rating","Voltage rating","Power rating","Rupturing capacity"],"ans":3},{"q":"Which relay is used for the time delay purpose?","opts":["Reed relay","Impulse relay","Thermal relay","Electromagnetic relay"],"ans":2},{"q":"Which relay is operating with very low power?","opts":["Reed relay","Impulse relay","Thermal relay","Electromagnetic relay"],"ans":0},{"q":"What is the current rating of cartridge fuse with brown colour code?","opts":["1A","2A","4A","5A"],"ans":2},{"q":"How much time is taken by overload relay to open motor contact at 500 percentage of full load current?","opts":["5 sec","10 sec","15 sec","20 sec"],"ans":1},{"q":"What is the type of miniature circuit breaker (MCB)?","opts":["2 pole MCB","3 pole MCB","4 pole MCB","Single pole MCB"],"ans":1},{"q":"Which device opens and closes an auxiliary circuit?","opts":["Fuse","Relay","Starter","Circuit breaker"],"ans":1},{"q":"What is the current rating of copper colour fuse cartridge?","opts":["25 Ampere","35 Ampere","50 Ampere","63 Ampere"],"ans":3},{"q":"Which function is performed by the isolator in an electrical circuit?","opts":["As a fuse","As a switch","Over loaded cut off","Earth leakage cut off"],"ans":1},{"q":"Which condition the MCB is breaking open of the electrical circuit?","opts":["Low current","High voltage","Short circuit","Earth leakage MCB"],"ans":2},{"q":"What is the trip for clearing short circuits in MCB combination circuit breaker?","opts":["1 milli second","3 milli second","4 milli second","5 milli second MCB"],"ans":1},{"q":"What is the cause of motor starts with chattering noise?","opts":["High voltage","No volt coil burnt","Control circuit of relay open","Dust between the contacts in electromagnet"],"ans":3},{"q":"Which formula is used to find the fusing factor?","opts":["Fusing factor = Minimum Fusing Current/Rated Current","Fusing factor = Rated Current/Minimum Fusing Current","Fusing factor = Minimum fusing current -Rated current","Fusing factor = Minimum fusing current + Rated current"],"ans":0},{"q":"What is the cause of humming noise from the starter?","opts":["Low voltage","Open no volt coil","Auxiliary contact not closing","Meeting on the no - volt coil"],"ans":0},{"q":"What is the factor for time taken a fuse to interrupt the circuit in the event of fault?","opts":["Power factor","Fusing factor","Cut off factor","Paralleling factor"],"ans":2},{"q":"What is the cause of failure of contactor due to too much heating of the no-volt coil?","opts":["Low voltage","Higher incoming supply","Control circuit of relay open","- Open in no-volt coil circuit"],"ans":1},{"q":"Why the AC relay connected to DC supply draw more current?","opts":["High voltage","High current","High resistance","Absence of inductive DC reactance"],"ans":3}]},{"id":5,"title":"Electrical Control Circuits","questions":[{"q":"Which single phase induction motor is rated for less than 1HP?","opts":["Commutator motor","Permanent capacitor motor","Split-phase induction motor","Fractional horse power motor"],"ans":3},{"q":"What is the name of the centrifugal switch part marked \u2018X\u2019?","opts":["Contacts","Governor","Insulator ring","Governor weight X'"],"ans":1},{"q":"What is the name of the torque speed characteristics curve of the motor?","opts":["Split phase motor","Permanent capacitor motor","Capacitor-start capacitor motor","Capacitor-start induction run motor"],"ans":0},{"q":"How many watts is equal to 1 Horse power (HP)?","opts":["726 watts","746 watts","756 watts","786 watts 1 ?"],"ans":1},{"q":"Which type of switch is used in the capacitor start, induction run motor?","opts":["SPST switch","Rotary switch","Centrifugal switch","Push button switch"],"ans":2},{"q":"Which motor is characterised by low rotor circuit resistance and reactance?","opts":["Class - A","Class - B","Class - C","Class - D"],"ans":0},{"q":"What is the class of squirrel cage induction motor according to the starting characteristics?","opts":["Class - A","Class - B","Class - C","Class - D"],"ans":1},{"q":"How much starting torque is achieved by the Class-D type squirrel cage motor?","opts":["200%","300%","500%","600%"],"ans":1},{"q":"How the centrifugal switch is connected in a capacitor start, induction-run motor?","opts":["Across the starting winding","Across the running winding","Series with the starting winding","Series with the running winding"],"ans":2},{"q":"What is the starting torque of Class-C type squirrel cage motor in the rated speed?","opts":["200%","300%","500%","600%"],"ans":0},{"q":"What is the purpose of capacitor used in the single phase motor?","opts":["To split current","To split voltage","To split phase","To split resistance"],"ans":2},{"q":"Which induction motor is preferred for constant speed with high efficiency performance?","opts":["Slip ring Induction motor","Split phase Induction motor","Shaded pole Induction motor","Squirrel cage Induction motor"],"ans":3},{"q":"What is the name of the permanent capacitor motor part marked \u2018X\u2019?","opts":["Main winding","Series winding","Shunt winding","Auxiliary winding X'"],"ans":3},{"q":"Which test is conducted through the circuit?","opts":["Capacity test on Capacitor","Charge test on Capacitor","Discharge test on Capacitor","Insulation test on Capacitor"],"ans":1},{"q":"What is determined by the way of connecting main winding and auxiliary winding in a split-phase motor?","opts":["Torque created","Coil resistance","Direction of rotation","Maximum flux produced"],"ans":2},{"q":"Why the main and starting windings of split- phase motor connected across the supply only at the time of starting?","opts":["Minimise current flow","Decrease the magnetic flux","Combine the magnetic flux","Produce rotating magnetic field"],"ans":3},{"q":"Which synchronous speed of the motor, the starting winding is opened by the centrifugal switch?","opts":["30 to 45%","50 to 70%","75 to 80%","81 to 90%"],"ans":2},{"q":"How the overload relay in a manual D.O.L starter is activated during heavy load current?","opts":["Manual switch off","Electromagnetic relay is off","Short circuit relay is on","Bimetallic strip get heated up"],"ans":3},{"q":"Which force is used capacitor-start, induction-run motor to disconnect the starting winding?","opts":["Centripetal force","Centrifugal force","Gravitational force","Electromagnetic force"],"ans":1},{"q":"What is the full load current of a 10 HP, three phase, 415 V squirrel-cage motor?","opts":["5A","10A","15A","20A 10"],"ans":2},{"q":"Which test is conducted through the circuit?","opts":["Capacity test on capacitor","Discharge test on capacitor","Charge test on capacitor","Insulation test on capacitor"],"ans":0},{"q":"Which class of squirrel case induction motor is taking normal starting torque and used for general purpose?","opts":["Class - A","Class - B","Class - C","Class - D"],"ans":1},{"q":"What is the synchronous speed (Ns) of a 3phase induction motor with 8 poles working at 50 Hz?","opts":["600 rpm","750 rpm","900 rpm","1200 rpm 50"],"ans":1},{"q":"What is the result on the split-phase motor by changing the main winding terminals?","opts":["Speed increases","Speed decreases","No change in rotation","Direction of rotation reversed"],"ans":3},{"q":"Why squirrel cage induction motor is preferred for efficient performance?","opts":["Increased torque","Decreased torque","Variable speed","Constant speed"],"ans":3},{"q":"Which motors are used on loads having high inertia and long acceleration period?","opts":["Commutator motor","Split-phase motor","Star-delta motor","Resistance start- () induction run motor"],"ans":2}]},{"id":6,"title":"Electronic Cables and Connectors","questions":[{"q":"What is the size of thinnet type coaxial cable used in network installations?","opts":["0.15 inch","0.25 inch","0.35 inch","0.45 inch"],"ans":1},{"q":"What is the distributed capacitance value between the core and screen of coaxial cable per meter?","opts":["120 pF","220 pF","320 pF","420 pF"],"ans":2},{"q":"What is the data transmission speed of USB 3.0 for interfacing computers?","opts":["225 Mbps","625 Mbps","725 Mbps","825 Mbps"],"ans":1},{"q":"What is the full form of DVI?","opts":["Digital Video Interface","Digital Visual Interface","Digital Versatile Interface","Digital Vector Interface DVI"],"ans":1},{"q":"What is the maximum data transfer speed of coaxial cable?","opts":["5 Mbps","8 Mbps","10 Mbps","12 Mbps"],"ans":2},{"q":"What is the audible frequency range in communication?","opts":["20 Hz to 20 KHz","30 KHz to 400 KHz","452 KHz to 455 KHz","550 KHz to 1600 KHz"],"ans":0},{"q":"What is the full form of abbreviation PTZ cable used in security camera?","opts":["Purpose Technique Zoom","Phase Terminal Zoom","Pan Tilt Zoom","Pattern Type Zoom"],"ans":2},{"q":"What is the name of cable?","opts":["Audio cable","PTZ combo cable","Micro phase cable","2 core power CCTV cable"],"ans":1},{"q":"Which purpose BNC connector with 75 Ohms is used?","opts":["Roof top to TV receivers","Low power RF equipments","Carry video Signals","Interconnect the 75 cables"],"ans":0},{"q":"What is the data transmission speed of category 4 twisted pair Network cables?","opts":["14 Mbps","15 Mbps","16 Mbps","17 Mbps"],"ans":2},{"q":"Which types of cables are used for balanced signal circuits?","opts":["Double core screened cables","Single core screened cables","Flat ribbon cable","Twisted pair cable"],"ans":0},{"q":"What is the purpose of heavy-duty audio cable four core individually screened 7x0.2mm?","opts":["For microphone use","For line amplifiers","For data transmission","For main line usage"],"ans":2},{"q":"Which cable supports the data, power and video signals in security camera application?","opts":["RG 8","RG 59","PTZ combo cable","RG 400"],"ans":2},{"q":"Which type of RF cable is used for higher power applications?","opts":["RG 8","RG 60","RG 174","RG 213"],"ans":0},{"q":"Which cable is used for lower power application?","opts":["RG 60","RG 58","RG 213","RG 174"],"ans":1},{"q":"What is the purpose of screen wire used in audio cables?","opts":["To increase the quality","Reject unwanted signal","To increase the flexibility","To provide mechanical strength"],"ans":1},{"q":"What is the use of F-connector?","opts":["Telephone circuits","Power supply circuits","Cable TV circuits","Audio circuits only F-"],"ans":2},{"q":"What is the advantage of twisted copper wire in single transmission?","opts":["Reduces cross talk","Increase cross talk","Carry wideband signal","Increase signal emissions"],"ans":0},{"q":"What is the purpose of shielded wire used in audio signal cable?","opts":["Mechanical strength","Grounds interference signal","Increase frequency response","Improve noise signal"],"ans":1},{"q":"Which connector is used specifically to provide DC power connection to devices?","opts":["F-connector","TRS connector","XLR connector","Barrel connector"],"ans":3},{"q":"Which part of the signal cable is crimped to the outer conductor of F-connector?","opts":["Central conductor","Outer insulation","Inner insulation","Shield of the cable"],"ans":3},{"q":"How many channels of uncompressed PCM audio signals are carried by the S/PDIF cable?","opts":["Two","Four","Six","Eight"],"ans":0},{"q":"Which cable is used in S/PDIF interconnecting home theatre and digital audio systems?","opts":["Coaxial cable","Fiber optic cable","Multi core cable","Multi strand cable"],"ans":1},{"q":"Which purpose the two core individually screened heavy duty cables are used?","opts":["Micro phones","Audio consoles","Data transmission","Program amplifiers"],"ans":2},{"q":"What is the characteristics impedance of RG 6U cable used for long line cable TV transmission?","opts":["25\u03a9","50\u03a9","75\u03a9","100\u03a9 RG"],"ans":2},{"q":"What is the maximum length of UTP cable used from node to Hub connection?","opts":["15 meters","25 meters","50 meters","100 meters UTP"],"ans":3},{"q":"Which speed of maximum data signal is carried by the CAT-6 twisted pair network cable?","opts":["250 MHz","550 MHz","650 MHz","750 MHz CAT-6"],"ans":1},{"q":"What is the full form of HDMI?","opts":["High Digital Multimedia Input","Hybrid Digital Multifunction Interface","High Definition Multimedia Interface","Hybrid Design HDMI Multifunction Interconnect"],"ans":2},{"q":"Which tool is used to connect the cable ends to lug terminals for firm contact and avoid breaking of leads?","opts":["Wire stripper","Crimping tool","Soldering iron","Flat nose pliers"],"ans":1},{"q":"Which type of cable is used in satellite receiver?","opts":["RG 6","RG 9","RG 59","CT 100"],"ans":2},{"q":"What is the characteristics impedance 0 (Z ) of BNC connector?","opts":["25\u03a9","30\u03a9","60\u03a9","75\u03a9 BNC"],"ans":3},{"q":"Which connector is used on unbalanced audio cables?","opts":["RCA plug","BNC plug","F - connector","TRS connector"],"ans":0},{"q":"What is the effect of mismatch in characteristic impedance (Z ) with 50\u2126 to 0 75\u2126 coaxial cable?","opts":["No video signal","RF circuit fails","Heating of components","Coaxial cable burnt 50\u03a9"],"ans":2},{"q":"Why the cotton braid is provided in between the leads and shield of audio cables?","opts":["Mechanical strength","Protection from weather","Flexibility to the cable","Prevent unwanted interference signal"],"ans":2},{"q":"Why more number of strands and thicker gauge wire is used for high power amplifier to connect another location?","opts":["To increase power","To avoid line loss","Reject unwanted signals","To increase signal strength"],"ans":1},{"q":"What is the effect of using bare coaxial cables without end connectors?","opts":["Current increase","Voltage reduce","Mismatch the loads","Wire resistance increase"],"ans":2}]},{"id":7,"title":"Communication Electronics","questions":[{"q":"What is the range of frequency for short wave (SW) band?","opts":["550 KHz to 1650 KHz","3 MHz to 30 MHz","30 MHz to 100 MHz","200 MHz to 300 MHz"],"ans":1},{"q":"What is the name of block diagram?","opts":["TRF receiver","FM receiver","Satellite receiver","Superheterodyne receiver"],"ans":0},{"q":"What is fidelity of receiver circuits?","opts":["Generated automatic gain","Stability of amplifier","Accuracy of reproduction","Mixing complicated signals"],"ans":2},{"q":"What is the name of the section marked \u2018X\u2019 in the digital communication system?","opts":["Amplifier","Modulator","Rectifier","Multiplexer"],"ans":1},{"q":"What is the name of the signal used in digital modulation?","opts":["ASK signal","PSK signal","FSK signal","QAM signal"],"ans":1},{"q":"What is the range of frequency for Medium Wave (MW) in AM broadcasting?","opts":["20 Hz to 20 KHz","452 Hz to 456 KHz","530 Hz to 1650 KHz","3 MHz to 26 MHz AM"],"ans":2},{"q":"What is the speed of light?","opts":["3 x 10 3 meters per second","3 x 10 6 meters per second","3 x 10 8 meters per second","3 x 10 10 meters per second"],"ans":2},{"q":"What is the function of analog multiplier IC AD 633?","opts":["Generate FM signal","Generate AM signal","Demodulate AM signal","Demodulate FM signal"],"ans":1},{"q":"Which antenna is used for Medium Wave band in AM receiver?","opts":["Loop antenna","Wire antenna","Telescopic antenna","Ferrite rod antenna AM"],"ans":3},{"q":"Which types of modulation techniques is used to produce the wave form?","opts":["PSK","ASK","FSK","QAM"],"ans":2},{"q":"What is the name of radio receiver?","opts":["FM receiver","TRF receiver","Reflectional receiver","Superheterodyne receiver"],"ans":2},{"q":"What is the modulation index of the Amplitude modulated waveform?","opts":["0.5","5","10","50"],"ans":0},{"q":"What is the function of capacitor (C) in the envelope detector circuit?","opts":["Detects the signal","Stores the signal","Opposes the signal","Grounds the signal"],"ans":1},{"q":"Which circuit is used to process the demodulation of Amplitude modulated signal?","opts":["Ratio detector","Slope detector","Envelope detector","Quadrature detector"],"ans":2},{"q":"Which type of FM detector concept produces the frequency response characteristics curve?","opts":["Ratio detector","Foster-seeley FM detector","FM slope detector","Quadrature FM detector"],"ans":2},{"q":"Which instrument is necessary to align the FM detector in receiver circuit?","opts":["Ammeter","Voltmeter","Distortion Analyser","Ohmmeter"],"ans":2},{"q":"Which type of modulation uses the signal super imposed over the carrier waves?","opts":["Amplitude modulation","Frequency modulation","Phase modulation","Voice modulation"],"ans":0},{"q":"Which modulation method is used in binary phase shift keying applications?","opts":["Pulse Position Modulation","Pulse Amplitude Modulation","Amplitude Modulation","Phase Modulation"],"ans":3},{"q":"What is the expansion of AFC?","opts":["Automatic Function Control","Automatic Frequency Control","Automatic Filter Control","Automatic Format AFC Control"],"ans":1},{"q":"What is the range of frequency for FM broadcasting?","opts":["3 MHz to 26 MHz","30 MHz to 75 MHz","88 MHz to 108 MHz","530 KHz to 1650 KHz FM"],"ans":2},{"q":"Which amplifier is first matches the output impedance of the carrier oscillator with the input impedance?","opts":["Buffer amplifier","Power amplifier","Audio amplifier","Video amplifier"],"ans":0},{"q":"Which type of antenna is used for point-to- point communication of radio waves?","opts":["Parabolic antenna","Omnidirectional","Dipole antenna","Yagi antenna"],"ans":0},{"q":"Why the modulation index is kept within limits in amplitude modulated signal transmission?","opts":["Reduce distortion","Improve signal strength","Reduce fidelity of the signal","Increase signal coverage area"],"ans":0},{"q":"What is the effect of increasing the modulation depth to 100% in Amplitude modulation process?","opts":["No modulation","Over modulation","Low-level modulation","Reduce distortion and interference 100%"],"ans":1},{"q":"How the image frequency is prevented in radio receiver circuits?","opts":["Envelope Detector","More IF amplifiers","Low noise audio amplifier","Highly selective RF amplifier"],"ans":3},{"q":"How the over modulation of carrier signal is prevented by the broadcast station?","opts":["Cut lower side band","Limit upper side band","Limiter circuits provided","Use manual audio gain control"],"ans":2},{"q":"What is the effect on the AM transmitter output if the modulation index value exceeds unity?","opts":["Output increases","Weak signal","No signal output","Produces erroneous distortion AM"],"ans":3}]},{"id":8,"title":"Microcontroller (8051)","questions":[{"q":"Which pin is marked as the master reset (RST) function in microcontroller IC 8051?","opts":["Pin No. 9","Pin No. 20","Pin No. 30","Pin No. 40"],"ans":0},{"q":"What is the name of device marked \u2018X\u2019?","opts":["Computer","Microcontroller","Microprocessor","Traffic light control X'"],"ans":1},{"q":"Which circuit uses microcontroller?","opts":["Computer","Multimeter","Microprocessor","Embedded system"],"ans":3},{"q":"Which is developed to overcome the drawback of the microprocessor?","opts":["JFET","MOSFET","IGBT","Microcontroller"],"ans":3},{"q":"Expand the abbreviation CISC used in microcontroller?","opts":["Complete Instruction Set Computer","Compact Instruction Set Computer","Complex Integer Set Computer","Complex Instruction Set Computer CISC"],"ans":3},{"q":"Which electronic component is connected in pin number 18 and 19 of the IC 8051 microcontroller?","opts":["Sensor","Crystal","Resistor","Zener diode IC"],"ans":1},{"q":"How many bits are numbered from OOH to 7FH for general-purpose addressable locations in 8051 microcontroller?","opts":["32 bits","64 bits","128 bits","256 bits 8051"],"ans":2},{"q":"Which instruction set, the accumulator specific instructions are grouped?","opts":["Logic","Arithmetic","Data transfer","Control transfer"],"ans":2},{"q":"How many instructions available in the microcontroller family instruction set?","opts":["17","45","49","111"],"ans":3},{"q":"How the logic operations performed by the MCS 51 family microcontroller?","opts":["Bit operand","Opcode format","Function mnemonic","Bits and Byte MCS operands"],"ans":3},{"q":"What is the Vcc supply pin number for the microcontroller IC 8051?","opts":["21","30","38","40 Vcc"],"ans":3},{"q":"What is the use of microcontroller?","opts":["Small systems","Large and complex system","General purpose systems","Automatically controlled devices"],"ans":3},{"q":"What is produced by the DC motor, interfaced with 8051 microcontroller?","opts":["Heat","Torque","AC current","Electric field 8051"],"ans":1},{"q":"What is the bit length of upcounting timers in 8051 microcontroller?","opts":["8 Bits","16 Bits","32 Bits","64 Bits 8051"],"ans":1},{"q":"What is the name of the section that counts a predefined number of processor clock pulses, to generate a programmable delay?","opts":["Timer","Counter","Clock signal","Clock generate"],"ans":0},{"q":"Which section in IC 8051 is running on external clock source?","opts":["Timer","Counter","Clock signal","Clock generate"],"ans":1},{"q":"What is the maximum delay possible using a single 8051-microcontroller timer running at 12 MHz frequency?","opts":["8192 \u00b5S","16384 \u00b5S","32768 \u00b5S","65536 \u00b5S 12"],"ans":3},{"q":"Which is the timer input frequency for the 8051 microcontroller running at 12 MHz?","opts":["1 MHz","2 MHz","3 MHz","4 MHz 12"],"ans":0},{"q":"What is the purpose of using divide by 12 network in 8051 microcontroller oscillator output to feed the timer?","opts":["Clock signal","Amplifier input signal","Loading initial value","Special function register"],"ans":0},{"q":"How the longer delays in basic program using timer in 8051 microcontroller is implemented?","opts":["Modify component values","Change microcontroller","Rewrite the program","Looping number of 8051 times"],"ans":3},{"q":"What is the minimum delay possible using a single 8051 microcontroller timer running at 12 MHz frequency?","opts":["1 \u00b5S","5 \u00b5S","10 \u00b5S","100 \u00b5S 12"],"ans":0},{"q":"Which chip is versatile to use from simple consumer electronics to high-end applications?","opts":["Chip on board","Logic gate ICs","Microprocessors","Microcontrollers"],"ans":3},{"q":"What is the full form of SFR used in microcontroller?","opts":["Serial Function Register","Safety Function Relay","Special Function Register","System Function Register"],"ans":2},{"q":"Which lens is fitted on the yellow light to produce green light in the traffic light control interfaced with the 8051 microcontroller?","opts":["Red lens","Blue lens","Green lens","Orange lens 8051"],"ans":1},{"q":"Which device protects the microcontroller from high current drawn by DC motor circuit interfaced with it?","opts":["Fuse","Over load relay","Opto isolator","Miniature circuit breaker"],"ans":2}]},{"id":9,"title":"Sensors, Transducers and Application","questions":[{"q":"What is the name of the device?","opts":["Thermistor","Strain gauge","Inductive transducer","Temperature detector"],"ans":1},{"q":"What is the name of device used to convert a physical quantity into its corresponding electrical signal?","opts":["Amplifier","Transducer","Oscillator","Modulator"],"ans":1},{"q":"What is the full form of RTD used as a sensor?","opts":["Remote Transistor Detector","Repulsion Type Detector","Reluctance Transmitter Detector","Resistance Temperature Detector"],"ans":3},{"q":"What is the maximum temperature of platinum RTD device?","opts":["500\u00b0C","650\u00b0C","800\u00b0C","950\u00b0C"],"ans":1},{"q":"What is the range of temperature measurement using thermocouples?","opts":["4\u00b0 to 100\u00b0C","101\u00b0 to 250\u00b0C","270\u00b0 to 3000\u00b0C","3001\u00b0 to 3500\u00b0C thermocouples"],"ans":2},{"q":"Which sensor detect the presence of objects without any physical contact?","opts":["LVDT","Load cell","Strain gauge","Proximity sensor"],"ans":3},{"q":"Which device is used to convert force into electrical signal?","opts":["Load cell","Thermistor","Thermocouple","- Photoelectric sensor"],"ans":0},{"q":"Which sensor is suitable for process temperature measurement of steel?","opts":["Thermistor","Strain gauge","Thermocouple","Capacitive transducer"],"ans":2},{"q":"Which test is conducted through the circuit diagram?","opts":["Sound control test","Speed control test","Temperature control test","Light level control test"],"ans":2},{"q":"What is the use of resistance hygrometer?","opts":["To measure light intensity","To measure humidity","To measure temperature","To measure pressure"],"ans":1},{"q":"What is the application of strain gauge?","opts":["Temperature measurement","Pressure and displacement","Radiation measurement","Compression and tension measurement"],"ans":3},{"q":"What is the application of LVDT?","opts":["To reduce temperature","To measure displacement","To measure residual stress","To measure speed LVDT"],"ans":1},{"q":"Which is functioning as the active type transducer?","opts":["Thermocouple","Potentiometer","Dielectric gauge","Variable capacitance pressure gauge"],"ans":0},{"q":"Which working principle is used in the proximity sensor?","opts":["High voltage source","Low temperature source","Low frequency signal","Electromagnetic field"],"ans":3},{"q":"What is the application of thermistor in sensing circuit?","opts":["To measure displacement","To measure pressure","To measure temperature","To measure light intensity"],"ans":2},{"q":"Which signal is used by the passive transducer to produce output signal?","opts":["Magnetic signal","Excitation signal","Self-generating signal","Light radiation signal"],"ans":1},{"q":"Which type of sensor gives quick and precise measurements?","opts":["Load cell","Electrical strain gauge","Mechanical strain gauge","Hydraulic strain gauge"],"ans":0},{"q":"Which type of strain gauge is the most sensitive and reliable?","opts":["Hydraulic","Mechanical","Piezoelectric","Electrical resistance"],"ans":2},{"q":"Which measurement is carried out by this test?","opts":["Vibration measurement","Temperature measurement","Strain measurement","Displacement measurement"],"ans":2},{"q":"What is the function of resistance strain gauge?","opts":["Measurement of power","Measurement of torque","Measurement of voltage","Measurement of ampere"],"ans":1},{"q":"Which component is used as the transducer in the measurement of displacement?","opts":["Resistor","Inductor","Capacitor","Quartz crystal"],"ans":1},{"q":"What is the use of load cell?","opts":["Converts force into linear movement","Converts force into optical light rays","Converts force into mechanical vibration","Converts force into electrical signal"],"ans":3},{"q":"How the increase in temperature affects the resistance value of the positive temperature coefficient (PTC) component?","opts":["Resistance value decreases","Resistance value increases","Resistance value remains the same","Resistance value becomes infinity (PTC)"],"ans":1}]},{"id":10,"title":"Fiber Optical Communication","questions":[{"q":"What is the standard range of optical fiber cable diameter in mm?","opts":["0.01 mm to 0.1 mm","0.1 mm to 0.2 mm","0.25 mm to 0.5 mm","0.5 mm to 1.5 mm mm"],"ans":2},{"q":"What is the full form of PPM?","opts":["Push Pull Modulation","Post Phase Modulation","Para Phase Modulation","Pulse Position PPM Modulation"],"ans":3},{"q":"What is the wavelength of visible light spectrum?","opts":["200 to 250 nano meter","250 to 380 nano meter","380 to 750 nano meter","750 to 980 nano meter"],"ans":2},{"q":"What is the core diameter size of single mode optical fiber?","opts":["3.25 X 10\u00b3 inches","3.5 X 10 -4 inches","3.5 X 10 -6 inches","3.8 X 10 -3 inches"],"ans":1},{"q":"What is the name of part marked \u2018X\u2019 in the multi mode optical fiber cable?","opts":["Core","Cladding","Buffer jacket","Strength member"],"ans":0},{"q":"What is the full form of OTDR?","opts":["Optical Time Domain Resolves","Optical Time Domain Reflectometer","Optical Time Domain Reflector","Optical Time Domain OTDR Refractor"],"ans":1},{"q":"Which colour is coated on the outer jacket of fiber optic cable to identify the single mode application?","opts":["Red","Orange","Yellow","Dark brown"],"ans":2},{"q":"What is the frequency of sine wave signal taken from function generator to use OFC trainer kit?","opts":["1 KHz","10 KHz","100 KHz","1 MHz OFC"],"ans":0},{"q":"What is the name of the bouncing back effect of light rays from a shiny surface?","opts":["Converging","Diverging","Reflection","Refraction"],"ans":2},{"q":"Which parameter makes the fiber optic communication is the perfect choice for transmitting broad band signals?","opts":["Lower line loss","Wider bandwidth","Low maintenance","Environment immunity"],"ans":1},{"q":"What is the refractive index of vacuum?","opts":["1","Less than 1","Greater than 1","Infinity"],"ans":0},{"q":"What is the basis for the selection of LED or LASER diode as the light source in optical fiber communication?","opts":["Amplitude","Frequency","Application","Operating temperature"],"ans":2},{"q":"Which electronic device is used to convert the signal at receiving terminal of fiber optic communication channel?","opts":["Opto coupler","Opto isolator","Photo detector","Light emitting diode"],"ans":2},{"q":"Which light source is used to convert the electrical signal in the fiber optic communication?","opts":["Opto coupler","Photo diode","Photo transistor","Light emitting diode"],"ans":3},{"q":"Which method is used to transmit information by means of light pulses?","opts":["Radio wave communication","Copper wire communication","Microwave communication","Fiber optic communication"],"ans":3},{"q":"What is the name of optical fiber cable part marked \u2018X\u2019?","opts":["Core","Cladding","Buffer jacket","Strength member"],"ans":2},{"q":"Which type of optical fiber is used to carry telephone and television signals?","opts":["Single mode fiber","Multi mode fiber","Step index fiber","Graded index fiber"],"ans":0},{"q":"Which equipment is necessary for the optical fiber cable servicing?","opts":["Connectors","OFC couplers","Fusion splicer","Multiplexing circuits"],"ans":2},{"q":"Which mode the signal wave travels through the optical fiber?","opts":["Transverse mode","Length wise mode","Straight on mode","Unrestricted mode"],"ans":0},{"q":"Which optical fibre is best suited for local area network applications?","opts":["Single mode fiber","Multi mode fiber","Step index fiber","Graded index fiber"],"ans":3},{"q":"What type of joining technique is used for fiber optic cables?","opts":["Fusion techniques","Epoxy techniques","Welding techniques","Soldering techniques"],"ans":0},{"q":"Which circuit is used for the wave guide dispersion?","opts":["Sweep circuit","Oscillator circuit","Optical fiber circuit","Demodulator circuit"],"ans":2},{"q":"Which device is used as the light source for long distance and high data rate applications in fiber optic communication?","opts":["PIN diode","Photo diode","Laser diode","Light emitting diode"],"ans":2},{"q":"Which device is used as the light source for short distance and low data rate applications in fiber optic communication?","opts":["Tunnel diode","Photo diode","Schottky diode","Light emitting diode"],"ans":3},{"q":"Which technology has replaced the copper wire in the core communication networks?","opts":["Satellite communication","Radio wave communication","Micro wave communication","Optical fiber communication"],"ans":3},{"q":"What is the effect on the angle of incidence of light is made greater than the critical angle?","opts":["Light stops","Reflection occurs","Refraction occurs","Light passes directly"],"ans":1},{"q":"What is the name of the loss occurring due to the bend of finite radius in the optical fiber cable?","opts":["Luminance loss","Dispersion loss","Hysteresis loss","Radiative loss"],"ans":3},{"q":"Which loss is related to the fiber material used for optical communication?","opts":["Absorption","Dispersion","Hysteresis loss","Radiative loss"],"ans":0}]},{"id":11,"title":"Digital Panel Meter","questions":[{"q":"What is the count range of 3 digit DPM?","opts":["0 - 100","0 - 999","0 - 1999","0 - 9999 3"],"ans":1},{"q":"What is the name of digital electronic device marked \u2018x\u2019?","opts":["Amplifier","Oscillator","Modulator","Multiplexer"],"ans":3},{"q":"How many input lines are available in BCD to 7 segment decoder IC?","opts":["Six","Four","Three","Eight BCD ?"],"ans":1},{"q":"Which type of seven segment display all the 8 anodes are left free?","opts":["Common base type","Common anode type","Common emitter type","Common cathode type"],"ans":3},{"q":"How the scaling down of the input is arranged in the Digital Panel Meter?","opts":["Voltage divider used","Regulator circuit used","Low pass filter circuit used","Frequency selective filter circuit used"],"ans":0},{"q":"What is the function of the block marked \u2018X\u2019 in data selector circuit?","opts":["Amplifier","Modulator","Multiplexer","Demultiplexer"],"ans":3},{"q":"Which signal format is used in Digital Panel Meter to display the input information?","opts":["Alpha format","Analog format","Numeric format","Alphanumeric format"],"ans":3},{"q":"What is the function of the 7 segment LED display system part marked \u2018X\u2019?","opts":["Driver","Counter","Flip flop","Oscillator LED"],"ans":0},{"q":"Which IC is used on the BCD to 7 segment decoder in the display circuit?","opts":["IC 7404","IC 7448","IC 7106","IC 7107"],"ans":1},{"q":"What is the function of transistor in the seven segment display circuit?","opts":["Regulate the voltage","Decode input signal","Amplify input current","Convert binary into decimal format"],"ans":2},{"q":"Which device converts one type of digital format into another digital format?","opts":["Display decoder","Display driver","Driver transistor","Seven segment display"],"ans":0},{"q":"How the sliding of the text is moved vertically on the desktop computer monitor display?","opts":["By computer instructions","Connecting potentiometer","Scrolling wheel in the mouse","Microprocessor based system"],"ans":2},{"q":"Which stage provides the required current to display the LED type seven segment display device?","opts":["Driver","Decoder","Multiplexer","Demultiplexer"],"ans":0},{"q":"How the pin number of seven segment display device is marked?","opts":["Numbers","Alphabets","ASCII codes","Alpha numeric codes"],"ans":1},{"q":"Which combination of segments are switched ON to display the digit 6 by the seven segment display?","opts":["a, b, c, d and g","a, b, d, e and g","a, c, d, f and g","a, c, d, e, f and g"],"ans":3},{"q":"How the seven segment display glows to display the decimal numbers 0 to 9?","opts":["Forward biasing of segments","Reverse biasing of segments","Switch ON anode supply","Switch ON cathode supply"],"ans":0},{"q":"What is the function of the resistor connected in the Digital Panel Meter circuit?","opts":["Shunt resistor","Multiplier resistor","Voltage divider resistor","Current limiting resistor"],"ans":2},{"q":"What is the battery voltage rating of Digital Panel Meter marked \u2018X\u2019?","opts":["3 VDC","6 VDC","9 VDC","12 VDC"],"ans":2},{"q":"Which IC is used in the LCD digital panel meter?","opts":["LM 2576","LM 2621","ICL 7106","MC 34063A"],"ans":2},{"q":"Which type of seven segment display anodes of all the segments are connected together?","opts":["Common Base type","Common Anode type","Common Cathode type","Common Emitter type"],"ans":1},{"q":"What is the voltage drop across the shunt resistor for full scale range in 0 to -1A Digital Panel Meter?","opts":["50 millivolt","100 millivolt","200 millivolt","500 millivolt 0"],"ans":2},{"q":"What is the required current to glow the LED in each segment of seven segment display device?","opts":["10 mA","20 mA","50 mA","80 mA"],"ans":1},{"q":"Which IC is used to convert 4 bit binary coded decimal into 8 bit seven segment data?","opts":["IC 7400","IC 7404","IC 7448","IC 7408 4"],"ans":2},{"q":"Which mode is selected for operation to enable the read/write pin of LCD module kept at high level?","opts":["Read mode","Write mode","Store mode","Display mode"],"ans":0},{"q":"Which connection makes the individual segment in a common anode type 7 segment display illuminated?","opts":["Connect +5 VDC","Connect +12 VDC","Connect -12 VDC","Connect to logic zero"],"ans":3},{"q":"Which meter measures all input voltages scaled down in discrete steps to match the full count range?","opts":["Analog multimeter","Digital panel meter","Moving iron meter","Thermocouple meter"],"ans":1},{"q":"How many output lines are available in BCD to 7 segment decoder IC?","opts":["Six","Four","Three","Eight BCD"],"ans":3},{"q":"What causes the change in light angle passing through the molecules of liquid crystal display?","opts":["Ambient light","Electric current","Change in temperature","Acoustic pressure variations"],"ans":1}]},{"id":12,"title":"SMPS and Inverter","questions":[{"q":"What is the working principle of constant voltage transformer (CVT)?","opts":["Ferro resonance","Ferro magnetism","Servo mechanism","Electro mechanism"],"ans":0},{"q":"Which type of circuit function is used in the SMPS?","opts":["Flyback converter","Forward converter","DC to AC converter","AC to DC converter"],"ans":3},{"q":"Which mode of operation, the transformer is connected?","opts":["Low cut off mode","High cut off mode","Buck operation mode","Boost operation mode"],"ans":3},{"q":"Which part of the computer is connected by the 20/24 ATX connector from the SMPS unit?","opts":["Mother board","Hard disc drive","CPU cooler fan","DVD ROM / writer ATX"],"ans":0},{"q":"Which type of voltage stabilizer is in the block diagram?","opts":["Servo type","Manual type","Constant voltage type","Automatic control type"],"ans":3},{"q":"What is the name of the forward converter type SMPS?","opts":["Boost converter","Flyback converter","Isolation converter","DC to DC buck converter"],"ans":3},{"q":"Which electric component maintains constant output voltage in the power supply section marked \u2018X\u2019?","opts":["Rheostat","Transistor","Zener diode","Potentiometer 'X'"],"ans":2},{"q":"What is the name of the static device that converts fixed DC input voltage into variable DC output?","opts":["DC chopper","Buck converter","Boost converter","AC link chopper"],"ans":0},{"q":"What is the output pin number of switching regulator IC LM 2576?","opts":["Pin No.2","Pin No.3","Pin No.4","Pin No.5"],"ans":0},{"q":"What is the operating frequency of linear power supply?","opts":["20 Hz to 25 Hz","50 Hz to 60 Hz","5 KHz to 10 KHz","15 KHz to 1 MHz"],"ans":1},{"q":"What is the working voltage range of input AC supply specified for SMPS?","opts":["110 VAC to 150 VAC","170 VAC to 240 VAC","90 VAC to 270 VAC","220 VAC to 440 VAC SMPS"],"ans":2},{"q":"What is the full form of CVT?","opts":["Complex Virtual Technology","Constant Voltage Transformer","Composite Video Transmission","Complementary CVT Voltage Terminal"],"ans":1},{"q":"Which type of transformer is used in the DC to AC converter?","opts":["Auto transformer","Step up transformer","Isolation transformer","Step down transformer DC"],"ans":3},{"q":"What is the type of converter?","opts":["Fly back converter","DC to AC converter","AC to DC converter","Forward type converter"],"ans":0},{"q":"What is the frequency range of switching circuit in SMPS?","opts":["10 Hz to 15 KHz","15 KHz to 1 MHz","1 MHz to 3 MHz","3 MHz to 30 MHz SMPS"],"ans":1},{"q":"Which IC is used in the Pulse Width Modulation circuit of computer SMPS?","opts":["TL 494","NE 555","UA 741","LM 2576"],"ans":0},{"q":"What is the efficiency of linear power supply?","opts":["30% - 40%","40% - 50%","50% - 60%","60% - 75%"],"ans":0},{"q":"Which power device is used for switching purpose in computer SMPS?","opts":["SCR","IGBT","MOSFET","Transistor"],"ans":2},{"q":"What is the name of servo voltage stabilizer part marked \u2018X\u2019?","opts":["Servo motor","Motor power control","Isolation transformer","Toroidal auto transformer"],"ans":3},{"q":"Which type of operation is performed by the circuit?","opts":["Linear regulation","Boost operation","Fly wheel operation","Buck boost operation"],"ans":2},{"q":"Which mode of operation the transformer is connected?","opts":["Buck operation","Boost operation","Low cut off mode","High cut off mode"],"ans":0},{"q":"What is the function of the transistor marked \u2018X\u2019 in the buck converter circuit?","opts":["Clipping","Clamping","Chopping","Switching"],"ans":3},{"q":"What is the function of electronic circuit part marked \u2018X\u2019?","opts":["Sensor","Comparator","Servo amplifier","Buck boost x' transformer"],"ans":3},{"q":"What type of transformer is used in automatic voltage stabilizer?","opts":["Auto transformer","Step up transformer","Isolation transformer","Step down transformer"],"ans":0},{"q":"What is the function of series regulator IC 2576 pin No4?","opts":["Control","AC input","Feed back","Frequency output"],"ans":2},{"q":"What is the function of the circuit?","opts":["Sine wave inverter","Servo voltage stabilizer","Grid tied charge system","Switched mode power supply"],"ans":1},{"q":"Which type of connector is used to supply power from SMPS to the computer mother board?","opts":["SATA connector","Peripheral connector","20/24 Molex connector","PCI express connector SMPS"],"ans":2},{"q":"Which circuit is used in SMPS for voltage regulation?","opts":["Clipping","Clamping","Switching","Amplification"],"ans":2},{"q":"What is the switching frequency of SMPS used in computer?","opts":["5 KHz","10 KHz","15 KHz","20 KHz"],"ans":3},{"q":"What is the resultant output voltage of the circuit?","opts":["Inverted output","Regulated output","Adjustable output","Unregulated output"],"ans":1},{"q":"Which circuit is provided in control section of SMPS to drive the power switching transistor?","opts":["Input filter circuit","Opto isolator circuit","Rectifier and filter circuit","Pulse width modulator circuit SMPS"],"ans":3},{"q":"Which type of core is used in the SMPS transformer?","opts":["Air core","Solid iron core","Ferrite ceramic core","Laminated magnetic SMPS core"],"ans":2},{"q":"What is the function of opto-coupler in SMPS circuit?","opts":["Controls the pulse width","Isolate the output section","Generates switching pulses","Stops RF interference SMPS signals"],"ans":1},{"q":"Which transformer has common winding for both primary and secondary?","opts":["Auto transformer","Step up transformer","Step down transformer","Tapped primary transformer"],"ans":0},{"q":"What is the continuous speed adjustment of output voltage correction in servo voltage stabilizers?","opts":["5 to 10V per second","10 to 15V per second","15 to 20V per second","20 to 40V per second"],"ans":3},{"q":"Which section in SMPS adjust the duty cycle of switching to keep the output voltage constant?","opts":["Power section","Output section","Protection circuit","Pulse width modulator SMPS controller"],"ans":3},{"q":"What is the purpose of the Metal Oxide Varistor connected across the AC supply terminals of SMPS?","opts":["Regulates output","Prevent overload","Prevent surge voltage","Prevent low input SMPS voltage"],"ans":2}]},{"id":13,"title":"UPS","questions":[{"q":"What is the full form of UPS?","opts":["Unlimited Power Supply","Uninterrupted Power Supply","Uprooted Power Supply","Utility Power Supply UPS"],"ans":1},{"q":"What is the name of the OFF line UPS section marked \u2019X\u2019 ?","opts":["Digital Controller","Battery Charger","Load relay","Voltage regulator OFF"],"ans":1},{"q":"Which type of mounting method is used in battery installation?","opts":["Tier mounting","Rack mounting","Shaft mounting","Cabinet mounting"],"ans":0},{"q":"What is the type of UPS?","opts":["ON line UPS","OFF line UPS","Industrial type UPS","Line interactive UPS"],"ans":3},{"q":"What is the name of the electronic circuit?","opts":["Amplifier","Battery charger","Multiplexer","Full adder"],"ans":1},{"q":"What is the range of specific gravity of lead acid battery, under discharged condition?","opts":["1.11 to 1.14","1.14 to 1.17","1.17 to 1.26","1.26 to 1.28"],"ans":0},{"q":"What is the name of the instrument used for electrical insulation measurements?","opts":["Megger","Ammeter","Voltmeter","Energy meter"],"ans":0},{"q":"Which IC is used in the battery charging circuit of ON-Line UPS?","opts":["LM 317","TL 494","NE 555","UA 741 ON-"],"ans":0},{"q":"Which method of earth resistance measurement is experimented?","opts":["Two point method","Four point method","Three point method","Single point method"],"ans":2},{"q":"What is the ambient temperature maintained to extend the life of UPS?","opts":["10\u00ba C to 15\u00ba C","15\u00ba C to 25\u00ba C","25\u00baC to 30\u00ba C","30\u00baC to 35\u00ba C UPS"],"ans":1},{"q":"How batteries are rated?","opts":["Volt","Efficiency","Ampere hour","Wattage hour"],"ans":2},{"q":"Which technique is achieved by switching of the choppers in battery charging circuit?","opts":["Constant voltage","Constant current","Constant frequency","Constant power"],"ans":1},{"q":"What is the function of the circuit?","opts":["Skin effect","Overload protection","Alarm circuit","Low voltage cut off"],"ans":1},{"q":"Which is equal to the ratio of the real power to the apparent power?","opts":["Load factor","Power factor","Utility factor","Optimize factor"],"ans":1},{"q":"Which type of battery mounting method is used for battery installation?","opts":["Tier mounting","Shelf mounting","Cabinet mounting","Table mounting"],"ans":1},{"q":"Which type of operation is done by the battery charger circuit?","opts":["Fast charging","Flash charging","Trickle charging","WiFi charging"],"ans":2},{"q":"What is the function of preset R in the 5 circuit?","opts":["Prevents power disturbances","Provides correct charging current for battery","Provides correct charging voltage for battery","Reduces the battery voltage"],"ans":2},{"q":"Which test is conducted through the experiment?","opts":["Measure soil ratio","Measure soil resistivity","Measure earth vibration","Measure earth resistance"],"ans":3},{"q":"Which action causes damage to the battery?","opts":["Over charging","Trickle charging","Electrolyte level higher","Constant voltage charging"],"ans":0}]},{"id":14,"title":"Solar Power (Renewable Energy System)","questions":[{"q":"Which type of conversion process takes place through the circuit?","opts":["Chemical energy into electrical energy","Solar energy into electrical energy","Wind energy into electrical energy","Tidal energy into electrical energy"],"ans":1},{"q":"Which material converts the light energy into electricity?","opts":["LED","Converter","Solar cells","Photo diode"],"ans":2},{"q":"Which type of energy generation produces air pollution?","opts":["Wind energy","Hydel power","Conventional energy","Non- conventional energy"],"ans":2},{"q":"What is the full form of TFSC?","opts":["Thin Film Solar Cell","Thick Film Solar Cell","Thermal Fast Switching Cell","Twisted Film Silicon TFSC Cell"],"ans":0},{"q":"Which PV cells are the most common in use for solar electric system?","opts":["Indium PV cells","Germanium PV cells","Phosphorus PV cells","Crystalline silicon PV cells"],"ans":3},{"q":"What is the name of the block marked \u2018X\u2019 in the grid tied system?","opts":["Silicon","Geothermal","Amorphous","Utility supply"],"ans":3},{"q":"What is the name of the SPV system?","opts":["Hybrid system","Standalone system","Interactive system","Grid connected SPV system"],"ans":3},{"q":"Which formula is used to find the size of PV module in Watt-peak (W )? P","opts":["Daily energy Consumptio Efficiency \uf02d Insulation","n Daily energy Consumptio Insulation \uf0b4 Efficiency","n Insulation\uf0b4 Efficiency Daily energy Consumptio","- Daily energy Consumptio n n Efficiency \uf02b Insulation"],"ans":1},{"q":"What is the name of the device marked \u2018X\u2019?","opts":["Loads","Battery","Inverter","Charge controller \u2019X\u2019"],"ans":3},{"q":"What is the full form of MPPT?","opts":["Maximum Power Point Tracking","Maximum Pulse Point Tracking","Maximum Proper Polarity Tracking","Maximum Power MPPT Protection Tracking"],"ans":0},{"q":"What is the type of Solar Photo Voltaic (SPV) electric system?","opts":["Hybrid system","Biohybrid system","Standalone system","Grid connected system"],"ans":2},{"q":"What is the name of the solar electric system block marked \u2019X\u2019?","opts":["Cell","Array","Board","Module X'"],"ans":1},{"q":"Which energy is converted from sunlight by the photovoltaic material?","opts":["Kinetic energy","Thermal energy","Electrical energy","Mechanical energy"],"ans":2},{"q":"What is the advantage of solar electric system?","opts":["Uses lot of space","Simple circuit design","Renewable energy source","Produces harmonic distortions"],"ans":2},{"q":"What is the purpose of making hybrid solar panels from a mix of amorphous and mono crystalline cells?","opts":["Withstand heat","Long life","Produce more voltage","Generate maximum efficiency"],"ans":3},{"q":"Which material is coated as a thin layer on the PV cells to reduce surface reflection?","opts":["Silicon dioxide","Silicon monoxide","Gallium phosphide","Gallium Indium Nitride"],"ans":1},{"q":"What is the standard test conditions for the sizing of PV module?","opts":["500 watts per square meter","1000 watts per square meter","2000 watts per square meter","4000 watts per PV square meter"],"ans":1},{"q":"Which type of voltage is available across the output terminals of the circuit?","opts":["Inverted output","Rectified output","Regulated output","Converted output"],"ans":2},{"q":"What is the drawback of off-gird system in solar electric power?","opts":["Uses a lot of space","System to work optimally","Lack of storage unit","Various losses associated"],"ans":2},{"q":"Which system is designed to operate in parallel and interconnected with the electric utility grid?","opts":["Off- grid system","Grid tied system","Specific load system","Higher capacity utility system"],"ans":1},{"q":"Which device limits the voltage and charging of battery in solar electric system?","opts":["Inverter","Regulator","Multiplexer","Charge controller"],"ans":3},{"q":"What is the function of the block marked \u2018X\u2019 in the grid connected system?","opts":["MPPT","Battery","DC Load","AC Load"],"ans":0},{"q":"What is the type of solar photovoltaic (SPV) electric system?","opts":["Hybrid system","Biohybrid system","Standalone system","Grid connected system"],"ans":0},{"q":"What is the purpose of photovoltaic cell?","opts":["Generate voltage from tidal power","Generate voltage from sunlight","Generate voltage from dynamo","Generate voltage from wind power"],"ans":1},{"q":"What is the function of the part marked \u2018X\u2019 in the electric system?","opts":["Battery","Solar panels","Charge controller","Comparator"],"ans":1},{"q":"What is the efficiency of monocrystalline?","opts":["Low","High","100%","Medium"],"ans":1}]},{"id":15,"title":"Cell Phones","questions":[{"q":"What is the full form of IMEI?","opts":["International Mobile Enhanced Identity","Integrated Mobile Equipment Identity","International Mobile Equipment Identity","International IMEI Message Enhanced Identity"],"ans":2},{"q":"What is the full form of FDD?","opts":["Frequency Data Duplexing","Frequency Division Duplexing","Frequency Digital Duplexing","Frequency Delay FDD Duplexing"],"ans":1},{"q":"What is the full form of EMS?","opts":["Enhanced Message Service","Enhanced Mobile Service","Enhanced Modular Service","Enhanced EMS Multimedia Service"],"ans":0},{"q":"What is the full form of NSS used in GSM architecture?","opts":["Network Station Subsystem","Network Switching Subsystem","Network Support Subsystem","Network Service GSM Subsystem"],"ans":1},{"q":"Which video format is used in Multimedia?","opts":["MP3","WAV","JPEG","MPEG-1"],"ans":3},{"q":"What is the advantage of CDMA communication system?","opts":["Less secrecy","Most accessible","Improved call quality","Multiple frequency CDMA band"],"ans":2},{"q":"Which section converts the narrowband signal into wideband signal in CDMA mobile communication?","opts":["Antenna","Spreader","Code generator","Vocoder CDMA"],"ans":1},{"q":"Which method is used to reduce the effects of burst error in CDMA system?","opts":["Interleaving method","Interlacing method","Interconnecting method","Inter looping method CDMA"],"ans":0},{"q":"Which feature supports audio messages from callers in cell phone communication?","opts":["Voice record","Voice mail","Voice dial","Caller id"],"ans":1},{"q":"Which circuit uses frequency hopping technique?","opts":["Satellite","Military","Aeronautical","Oceanography"],"ans":1},{"q":"What is the purpose of encoder in CDMA system?","opts":["To reduce bandwidth","To manage RF transmission","To build redundancy into the signal","To manage the CDMA switching function"],"ans":2},{"q":"Which system supports the maintenance of GSM network?","opts":["Base station subsystem","Network switching system","Operational support system","Mobile telephone switching system"],"ans":2},{"q":"How the geographical area under one base station with a single transmitter and receiver is referred?","opts":["Cell","Cluster","Cell site","Honey comb"],"ans":0},{"q":"What is represented by the third group of codes in the IMEI number GG-000033-792410- 8 used in cell phones?","opts":["Counter code","Serial number","Model number","Network code 000033-792410-8"],"ans":1},{"q":"What is the full form of LTE used in mobile communication?","opts":["Long Term Evolution","Level Test Equipment","Low Transmission Equipment","Layer Terminology Enhancement"],"ans":0},{"q":"What is the temperature setting in soldering station to service the water damaged mobile phone?","opts":["150\u00b0 C","250\u00b0 C","350\u00b0 C","450\u00b0 C"],"ans":1},{"q":"Which lock prevents the operation of mobile phone by the user?","opts":["SIM lock","IMEI lock","Keypad lock","Software lock"],"ans":2},{"q":"Which code is marked by the first two digit in the IMEI number of cell phone?","opts":["Serial code","Model code","Country code","Network code"],"ans":2},{"q":"Which device is used to correct the corrupted software in cell phone?","opts":["Universal file storage","Utility function storage","Universal flash storage","Unlocking flash storage"],"ans":2},{"q":"What is the purpose of IMEI number in cell phone?","opts":["Access network","Protect data security","Recognize the memory","Identify the specific device"],"ans":3},{"q":"Which technology allows compatible devices to access data from the computer network?","opts":["IR Technology","Wireless fidelity","Global positioning","PowerPoint tracking"],"ans":1},{"q":"Which frequency band is licence free for bluetooth and Wi-Fi users?","opts":["1.2 GHz","2.4 GHz","4.3 GHz","5.1 GHz"],"ans":1},{"q":"What is the name of one or more solar panels put together on a rack facing the sun in solar electric system?","opts":["Cells","Module","Arrays","Photovoltaic module"],"ans":2},{"q":"Which wireless technology link is used for mobile phone data transfer?","opts":["Barcode","Bluetooth","Infrared rays","Mobile virtual network"],"ans":1},{"q":"Which device safeguards from electrical shock in the event of short circuit?","opts":["Pre amplifier","Surge protector","Solar resistant","Charge controller"],"ans":1}]},{"id":16,"title":"LED Lights","questions":[{"q":"Which bulb changes the colour due to age and ambient temperature?","opts":["LED Bulb","Fluorescent lamp","Incandescent lamp","Sodium vapour lamp"],"ans":0},{"q":"What is the range of power density of LED?","opts":["2 200 W /cm","2 300 W /cm","2 400 W /cm","2 LED 500 W /cm"],"ans":1},{"q":"What is the rate of light transmission of acrylic diffuser plate?","opts":["82%","88%","92%","98%"],"ans":2},{"q":"Which IC is marked \u2018x\u2019 in LED driver circuit?","opts":["IC 741","IC 555","LM 723","LM 317 LED"],"ans":1},{"q":"Which factor increase the performance of LED light?","opts":["Ferroresonance","Customization","Utility factor","Thermal management"],"ans":3},{"q":"What is the full form of COB?","opts":["Chip on Board","Circuit on Board","Connection on Board","Capacitor on Board COB"],"ans":0},{"q":"What is the name of the component marked \u2018x\u2019 in the LED circuit?","opts":["SMD stack","PTC component","Non polar capacitor","Electrolytic capacitor LED"],"ans":2},{"q":"What is the range of current rating for LED?","opts":["1mA to 2mA","2mA to 20mA","20mA to 30mA","30mA to 40mA LED"],"ans":1},{"q":"What is the range of rated voltage for LED?","opts":["0.5 to 1.6 VDC","1.6 to 4.2 VDC","4.2 to 5.6 VDC","5.6 to 6.8 VDC LED"],"ans":1},{"q":"Which semiconductor material is used to produce the blue colour LED?","opts":["Gallium nitride","Silicon carbide","Gallium phosphide","Gallium Arsenide"],"ans":1},{"q":"What is the specification of LED light?","opts":["S/N ratio","Amplification factor","Power rating","Resonance frequency LED"],"ans":2},{"q":"Which function is performed by the transistor in the LED light circuit?","opts":["Mixer","Driver","Inverter","Chopper LED"],"ans":1},{"q":"What is the function of the non-polar capacitor in the LED circuit?","opts":["Stops RF interference","Smoothens DC supply","Couples DC supply","Couples AC supply LED"],"ans":3},{"q":"Which circuit is used to supply rated low voltage DC and protect the LED light from fluctuations?","opts":["Rectifier circuit","Regulator circuit","Driver circuit","Over load protection - circuit"],"ans":2},{"q":"What is the advantage of LED?","opts":["Short life spans","Flickering effect","High voltage operation","Low power LED consumption"],"ans":3},{"q":"What is the purpose of 82 \u2126, resistors in the circuit?","opts":["Provide efficiency","Reverse current flow","Increase light intensity","Limiting the load 82 current"],"ans":3},{"q":"How to improve the lifespan of high power LEDs?","opts":["Reduce the conduction time","Remove excess heat from light","Dissipate some amount of energy","Increase the size ? and shape of light"],"ans":1},{"q":"What is termed as group of LEDs connected in circuits?","opts":["Driving","Stacking","Combination","Multiplexing"],"ans":1},{"q":"Which component operates at low temperature?","opts":["LED Light","Incandescent lamp","Fluorescent lamp","Sodium vapour lamp"],"ans":0},{"q":"What is the meaning of directional light source?","opts":["Emit light to long distance","Emit light in a specific direction","Emit light in a reverse direction","Emit light to all the direction"],"ans":1},{"q":"Which colour light is emitted by the LED using gallium indium nitride with wavelength of 450 nanometer?","opts":["Red","Blue","Green","White 450"],"ans":3},{"q":"Which colour is produced by the semiconductor material Aluminium Gallium Phosphide (AlGaP) in LED?","opts":["Red","Blue","Green","Yellow LED"],"ans":2},{"q":"What is the value of series resistor (R ) s connected to limit the load current to 10mA?","opts":["120 \u2126","130 \u2126","140 \u2126","150 \u2126 10mA"],"ans":2},{"q":"What is the switching speed of LED light to reach full brightness, compared to other light sources?","opts":["10 times faster","50 times faster","100 times faster","150 times faster"],"ans":2},{"q":"What is the condition for glowing LED?","opts":["Forward biased","Reverse biased","Zener breakdown","Avalanche LED breakdown"],"ans":0},{"q":"What is the efficiency level of incandescent lamp?","opts":["5%","9%","12%","15%"],"ans":1},{"q":"What is the function of the NTC component used in the LED light control?","opts":["Reduce noise","Decreases voltage","Limits surge current","Controls temperature LED"],"ans":2},{"q":"How much power is consumed by a high power LED?","opts":["100 milliwatt","150 milliwatt","250 milliwatt","350 milliwatt"],"ans":3},{"q":"Which electronic component is used to convert current into light, with forward biased condition?","opts":["FET","LED","CFT","UJT"],"ans":1},{"q":"What is the name of the diode used in emergency light to prevent the reverse flow of battery charge?","opts":["Tunnel diode","Zener diode","Varactor indicator","Free wheeling diode"],"ans":3}]},{"id":17,"title":"LCD TV","questions":[{"q":"What is the characteristic of transmitting antenna in TV broadcasting?","opts":["Minimise distortion","Detect video signal","Converts picture into image","Radiates TV electromagnetic waves"],"ans":3},{"q":"What is the full form of PAL?","opts":["Peak Alternating Line","Pulse Alternating Line","Phase Alternating Line","Primary Alternating Line PAL"],"ans":2},{"q":"Which parameter is related to power loss in electronic circuit?","opts":["Modulation","Attenuation","Decoupling","Amplification"],"ans":1},{"q":"What is the full form of NTSC?","opts":["National Television Selection Committee","National Television Service Committee","National Television System Committee","National Television NTSC Section Committee"],"ans":2},{"q":"What is the name of LED monitor part marked \u2018X\u2019?","opts":["Colour filter","Horizontal filter","Vertical filter","Crystal molecule LED"],"ans":3},{"q":"What is the full form of HPT?","opts":["High Power Transformer","High Power Terminal","High Power Transmitter","High Power Transistor HPT"],"ans":2},{"q":"Which term is related to the information about hue and saturation of a colour?","opts":["Luminance","Chrominance","Resonance","Ferroresonance"],"ans":1},{"q":"What is the function of the block diagram?","opts":["Satellite link system","FM transmission system","B/W TV broadcasting system","Colour TV broadcasting system"],"ans":2},{"q":"What is the disadvantage of TN display?","opts":["Ghosting effects","Wide viewing angle","Faster battery drain","Low quality colour TN reproduction"],"ans":3},{"q":"What is the bandwidth used for TV transmission in India?","opts":["5 MHz","6 MHz","7 MHz","8 MHz"],"ans":2},{"q":"What is the range of frequencies covered under S-Band used for TV signal transmission?","opts":["41 MHz to 68 MHz","88 MHz to 104 MHz","104 MHz to 174 MHz","174 MHz to 230 MHz TV"],"ans":2},{"q":"Which signal is processed from R-Y and B-Y signals in colour TV receiver?","opts":["Luminance signal","Chrominance signal","Equalising pulse signal","Composite video signal"],"ans":1},{"q":"Which function is performed by the section marked \u2018X\u2019 in the TV receiver?","opts":["RF amplifier","VIF section","FM detector","Sync and scanning"],"ans":3},{"q":"What is the inter carrier signal in PAL system for TV transmission?","opts":["2.5 MHz","3.5 MHz","4.5 MHz","5.5 MHz TV"],"ans":3},{"q":"What is the function of tuner in TV receiver?","opts":["Allows ghost image signal","Allows adjacent channel signal","Select the desired channel signal","Modulated RF signal TV with audio signal"],"ans":2},{"q":"What is the name of the dismantled LCD monitor display part marked \u2018X\u2019?","opts":["Fresnel lens","Light filter plates","Colour filter plates","Polarised glass plates"],"ans":3},{"q":"What is the sub carrier frequency used in PAL standard for modulating colour difference signals?","opts":["2.30 MHz","3.58 MHz","4.43 MHz","5.50 MHz PAL"],"ans":2},{"q":"Which is represented by saturation in colour TV signal characteristics?","opts":["Purity of a colour","Amount of light intensity","Seven colours of rainbow","Frequency and amplitude"],"ans":0},{"q":"What is the function of the block marked \u2018X\u2019 in the TV receiver?","opts":["Video section","Sound section","Filter section","Tuner section TV"],"ans":1},{"q":"How many odd fields are scanned in one second by the vertical sweep circuit in TV receiver?","opts":["25","50","625","15625 TV"],"ans":0},{"q":"Which transmission technique produces the waveform with lower side band suppressed for the carrier of TV signal?","opts":["SSB transmission","DSB transmission","Vestigial side band transmission","Frequency shift keying transmission"],"ans":2},{"q":"Which scanning method is used in TV receiver with 625 lines?","opts":["Interlaced scanning","Document scanning","Ultrasound scanning","Progressive scanning 625"],"ans":0},{"q":"What is included in chrominance signal?","opts":["Inter carrier signal","Luminance signal","Colour information","Composite video signal"],"ans":2},{"q":"Which In- plane switching technology is used in LCD panels for improved contrast ratio?","opts":["Super TFT","Super IPS","Enhanced IPS","Horizontal IPS"],"ans":3},{"q":"What is the ratio of primary colours mixing to produce luminance (Y) signal?","opts":["15% Red + 25% Green + 60% Blue","20% Red + 30% Green + 50% Blue","30% Red + 59% Green + 11% Blue","40% Red + 45% Green + 15% Blue"],"ans":2},{"q":"What is the bandwidth for SECAM system based on 625 lines?","opts":["7 MHz","9 MHz","10 MHz","12 MHz 625"],"ans":1},{"q":"What is the full form of LPT?","opts":["Low Process Transmission","Low Power Transmission","Low Power Television","Low Profile Telecasting LPT"],"ans":1},{"q":"What is the bandwidth of PAL- D system of TV transmission?","opts":["5 MHz","6 MHz","7 MHz","8 MHz TV"],"ans":2},{"q":"Which colour is produced by the additive mixing process of Red with Green in colour TV?","opts":["Cyan","White","Yellow","Magenta"],"ans":2},{"q":"How much service area is covered by a low power TV signal transmitter?","opts":["10 Km radius","20 Km radius","25 Km radius","50 Km radius"],"ans":1}]},{"id":18,"title":"LED TV","questions":[{"q":"What is the input frequency range of the set-top box used for cable TV application?","opts":["47 MHz to 86 MHz","88 MHz to108 MHz","110 MHz to 862 MHz","880 MHz to 2150 MHz"],"ans":2},{"q":"Which material is used as cathode in OLED?","opts":["Calcium","Zinc oxide","Selenium sulphide","Indium tin oxide OLED"],"ans":0},{"q":"What is the limitation of OLED used in TV display?","opts":["Short life span","Slow response time","Narrow viewing angle","High power TV consumption"],"ans":0},{"q":"Which material is used as anode in OLED TV display?","opts":["Aluminium oxide","Indium tin oxide","Calcium oxide","Zinc oxide OLED"],"ans":1},{"q":"Which layer is negatively charged in OLED TV display?","opts":["Thermal layer","Control layer","Emissive layer","Conductive layer OLED"],"ans":2},{"q":"Which layer is positively charged in OLED TV display?","opts":["Thermal layer","Control layer","Emissive layer","Conductive layer OLED"],"ans":3},{"q":"What is the full form of HDMI?","opts":["High Digital Media Interface","High Definition Multimedia Interface","High Display Multimedia Interface","Horizontal Display HDMI Multimedia Interface"],"ans":1},{"q":"Which cable is used to connect LED TV and media device?","opts":["USB Cable","RCA Cable","HDMI Cable","Optical Cable LED"],"ans":2},{"q":"What is the name of the connector part marked \u2018X\u2019?","opts":["DVI connector","DB9 connector","HDMI connector","15 pin VGA male X' connector"],"ans":3},{"q":"What is the name of the adapter used to interconnect a computer system?","opts":["VGA adapter","DVI to RCA adapter","DVI to HDMI adapter","DVI to VGA/D-sub adapter"],"ans":2},{"q":"How many bits are used for coding to generate 64 functions in the IR remote control system?","opts":["4 bits","6 bits","8 bits","16 bits IR"],"ans":1},{"q":"Why aluminium is used as lamp body?","opts":["Block AC","Produces heat","Dissipate heat","Eliminate loss"],"ans":2},{"q":"Which microwave repeater station consists of large number of transponders and repeaters?","opts":["Satellite","Telephone exchange","Transmitter","Earth station"],"ans":0},{"q":"What is the wavelength of Infra Red light rays produced by the IR LED?","opts":["450 to 500 nanometer","550 to 570 nanometer","585 to 595 nanometer","850 to 940 IR nanometer"],"ans":3},{"q":"What is the full form of OLED? Organic","opts":["Light Emitting Diode","Organic Layer Enabled Diode","Organic Level Enhanced Diode","Organic layer OLED Enhanced Diode"],"ans":0},{"q":"What is the function of the circuit?","opts":["FM receiver","AM transmitter","Infrared receiver","Infrared transmitter"],"ans":3},{"q":"What is the name of the block marked \u2018X\u2019 in the infrared remote control receiver?","opts":["Sensor","Inverter","Microchip","Regulator"],"ans":3},{"q":"Which principle is used in IR remote control?","opts":["RF waves","Blue tooth signals","Photoelectric effect","Magnetic flux linkage IR"],"ans":2},{"q":"What is the name of the block diagram?","opts":["DVD player","Set top box","Colour transmitter","LCD television receiver"],"ans":1},{"q":"Which type of flip flop is used in the Infrared remote control receiver circuit block marked \u2018X\u2019?","opts":["T flip flop","D flip flop","JK flip flop","Bistable flip flop"],"ans":3},{"q":"Which type of connector is used for PCI express audio- video card in the computer?","opts":["4 pin connector","6 pin connector","12 pin connector","15 pin connector"],"ans":1},{"q":"What is the function of the block marked \u2018X\u2019 in the remote control transmitter?","opts":["Filter","Detector","Amplifier","Oscillator"],"ans":3},{"q":"Which fault frequently occurs in the IR type remote control unit?","opts":["Defective IR LED","Broken circuit board","Corroded battery contact","Wrong positioning IR of device"],"ans":2},{"q":"Which section receives the signal from the dish antenna?","opts":["Encoder","Modulator","Multiplexer","Low Noise Block"],"ans":3}]}];var KN="em_s11_n",KL="em_s11_l",KC="em_s11_c",KP="em_s11_p",KS="em_s11_u",KK="em_s11_k";var CHAPTERS=[];var mN=[],mL=[];var cfg={title:"18 Chapters Practice App",sub:"Full questions with countdown timer, sound effects, and leaderboard.",secPerQ:60};var adminPass="0707";var syncUrl="";var syncKey="";var admUnlocked=false;function loadAll(){try{var c=localStorage.getItem(KC);if(c){var pc=JSON.parse(c);if(pc.chapters&&pc.chapters.length)CHAPTERS=pc.chapters;if(pc.cfg)cfg=pc.cfg;}}catch(e){}if(!CHAPTERS||!CHAPTERS.length)CHAPTERS=DEFAULT_CHAPTERS.slice();try{var n=localStorage.getItem(KN);if(n)mN=JSON.parse(n);}catch(e){}try{var l=localStorage.getItem(KL);if(l)mL=JSON.parse(l);}catch(e){}try{var p=localStorage.getItem(KP);if(p)adminPass=String(p);}catch(e){}try{var u=localStorage.getItem(KS);if(u!==null&&u!=="")syncUrl=String(u);}catch(e){}try{var k=localStorage.getItem(KK);if(k)syncKey=String(k);}catch(e){}}function saveAll(){try{localStorage.setItem(KC,JSON.stringify({chapters:CHAPTERS,cfg:cfg}));}catch(e){}try{localStorage.setItem(KN,JSON.stringify(mN));}catch(e){}try{localStorage.setItem(KL,JSON.stringify(mL));}catch(e){}try{localStorage.setItem(KP,String(adminPass));}catch(e){}try{localStorage.setItem(KS,String(syncUrl));}catch(e){}try{localStorage.setItem(KK,String(syncKey));}catch(e){}pushCloudSilent();}function buildHeaders(){var h={"Content-Type":"application/json"};if(syncKey){h["X-Master-Key"]=syncKey;h["X-Access-Key"]=syncKey;}return h;}function getPayload(){return {chapters:CHAPTERS,cfg:cfg,names:mN,lb:mL,updatedAt:Date.now()};}function mergeRemoteData(data){if(!data||typeof data!=="object")return;var d=data.record||data;if(d.chapters&&d.chapters.length)CHAPTERS=d.chapters;if(d.cfg&&d.cfg.title)cfg=d.cfg;if(d.names&&d.names.length){for(var i=0;i<d.names.length;i++)if(mN.indexOf(d.names[i])===-1)mN.push(d.names[i]);}if(d.lb&&d.lb.length){var seen={};for(var j=0;j<mL.length;j++){var r=mL[j];seen[(r.name||"")+"|"+(r.test||"")+"|"+(r.score||0)+"|"+(r.used||0)]=1;}for(var k=0;k<d.lb.length;k++){var x=d.lb[k];var key=(x.name||"")+"|"+(x.test||"")+"|"+(x.score||0)+"|"+(x.used||0);if(!seen[key]){mL.push(x);seen[key]=1;}}}try{localStorage.setItem(KC,JSON.stringify({chapters:CHAPTERS,cfg:cfg}));}catch(e){}try{localStorage.setItem(KN,JSON.stringify(mN));}catch(e){}try{localStorage.setItem(KL,JSON.stringify(mL));}catch(e){}}function pushCloudSilent(){/* Offline-first: never upload user data automatically. */}function pullCloud(cb){if(!syncUrl||typeof fetch!=="function"||("onLine" in navigator&&!navigator.onLine)){if(cb)cb(false);return;}fetch(syncUrl,{method:"GET",headers:buildHeaders(),cache:"no-store"}).then(function(res){return res.json();}).then(function(data){mergeRemoteData(data);refreshHeaderStats();fillF();drawCh();if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}var user="",qs=[],title="",idx=0,sc=0,wr=[],th=null,tLim=0,tLeft=0,snd=true,memeMode=false;var AUDIO_POOLS={
+ intro:["audio_1.mp3"],
+ chapter:["audio_2.mp3"],
+ right:["audio_3.mp3"],
+ wrong:["audio_4.mp3","audio_5.mp3","audio_6.mp3","audio_7.mp3"],
+ low:["audio_8.mp3","audio_9.mp3","audio_10.mp3"],
+ high:["audio_11.mp3","audio_12.mp3"]
+};
+var activeAudio=null,lastPick={},aOk=null,aBad=null;
+function stopA(){try{if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;activeAudio=null;}if(aOk){aOk.pause();aOk.currentTime=0;}if(aBad){aBad.pause();aBad.currentTime=0;}}catch(e){}}
+function playPool(name,volume){if(!snd)return;var pool=(memeMode&&["right","wrong","low","high"].indexOf(name)!==-1)?(AUDIO_POOLS.right||[]).concat(AUDIO_POOLS.wrong||[],AUDIO_POOLS.low||[],AUDIO_POOLS.high||[]):(AUDIO_POOLS[name]||[]);if(!pool.length)return;stopA();var n=Math.floor(Math.random()*pool.length);if(pool.length>1&&lastPick[name]===n)n=(n+1+Math.floor(Math.random()*(pool.length-1)))%pool.length;lastPick[name]=n;try{var a=new Audio(pool[n]);activeAudio=a;a.volume=typeof volume==='number'?volume:0.85;a.play().catch(function(){});}catch(e){}}
+function playA(correct){playPool(correct?'right':'wrong',0.85);}
+var introStarted=false;
+function startIntro(){if(introStarted)return;introStarted=true;playPool('intro',0.95);var a=activeAudio;if(a){setTimeout(function(){try{if(activeAudio===a)a.volume=0.32;}catch(e){}},1800);}}
+document.addEventListener('click',startIntro,true);
+function showPartyPopper(){var box=document.getElementById("partyFx");if(!box)return;box.innerHTML="";box.className="go";for(var i=0;i<65;i++){var bit=document.createElement("i");bit.style.left=(Math.random()*100)+"%";bit.style.background=["#f43f5e","#f59e0b","#22c55e","#38bdf8","#a78bfa","#f472b6"][i%6];bit.style.setProperty("--dx",((Math.random()*220)-110)+"px");bit.style.animationDelay=(Math.random()*0.45)+"s";box.appendChild(bit);}setTimeout(function(){box.className="";box.innerHTML="";},2700);}
+function fT(s){var v=Math.max(0,Math.floor(s)),m=Math.floor(v/60),r=v%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}function scr(id){var arr=["vName","vHome","vAdmin","vQuiz","vRes","vLb"];for(var i=0;i<arr.length;i++){var el=document.getElementById(arr[i]);if(!el)continue;el.className=(arr[i]===id)?"box":"box hide";}}function refreshHeaderStats(){var sumQ=0;for(var i=0;i<CHAPTERS.length;i++)sumQ+=CHAPTERS[i].questions.length;var eCh=document.getElementById("sCh"),eQ=document.getElementById("sQ"),eAtt=document.getElementById("sAtt"),eCAtt=document.getElementById("cAtt"),ePl=document.getElementById("cPlayers"),eSb=document.getElementById("lSyncBadge");if(eCh)eCh.textContent=String(CHAPTERS.length);if(eQ)eQ.textContent=String(sumQ);if(eAtt)eAtt.textContent=String(mL.length);if(eCAtt)eCAtt.textContent=String(mL.length);var u=[];for(var a=0;a<mN.length;a++)if(u.indexOf(mN[a])===-1)u.push(mN[a]);for(var b=0;b<mL.length;b++)if(u.indexOf(mL[b].name)===-1)u.push(mL[b].name);if(ePl)ePl.textContent=String(u.length);if(eSb)eSb.textContent="Mode: Offline • Manual updates only";var hT=document.getElementById("lHeroTitle"),hS=document.getElementById("lHeroSub");if(hT)hT.textContent=cfg.title;if(hS)hS.textContent=cfg.sub;}function regN(){var inp=document.getElementById("iName"),err=document.getElementById("nErr"),v=inp?inp.value.replace(/^\s+|\s+$/g,""):"";if(!v.length){err.textContent="Please enter a name.";err.className="err";return;}if(mN.indexOf(v)===-1)mN.push(v);user=v;try{localStorage.setItem("EMQ_ONCE_NAME_V1",user);}catch(e){}saveAll();err.className="err hide";inp.value="";document.getElementById("lUser").textContent=user;refreshHeaderStats();drawCh();scr("vHome");}function drawCh(){var s=document.getElementById("iSearch"),q=s?s.value.toLowerCase():"",g=document.getElementById("chGrid");g.innerHTML="";for(var i=0;i<CHAPTERS.length;i++){var c=CHAPTERS[i];if(q&&c.title.toLowerCase().indexOf(q)===-1&&("chapter "+c.id).indexOf(q)===-1)continue;var d=document.createElement("div");d.className="ch";d.setAttribute("data-id",String(c.id));d.onclick=function(){openCh(Number(this.getAttribute("data-id")));};var nn=(c.id<10?"0":"")+c.id;d.innerHTML="<div class=\"chN\">Chapter "+nn+"</div><div class=\"chT\">"+c.title+"</div><div class=\"chM\">"+c.questions.length+" Questions</div>";g.appendChild(d);}}function openCh(id){playPool("chapter",0.9);var f=null;for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id){f=CHAPTERS[i];break;}if(!f)return;title="Ch "+((f.id<10?"0":"")+f.id)+": "+f.title;qs=f.questions.slice();runQ();}function openM(n){var all=[];for(var i=0;i<CHAPTERS.length;i++)for(var j=0;j<CHAPTERS[i].questions.length;j++)all.push(CHAPTERS[i].questions[j]);for(var k=all.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=all[k];all[k]=all[r];all[r]=tmp;}title="Random Mock ("+n+" Qs)";qs=all.slice(0,n);runQ();}function clrT(){if(th){clearInterval(th);th=null;}}function showT(){var e=document.getElementById("lTimer");if(e)e.textContent="Time: "+fT(tLeft);}function runQ(){idx=0;sc=0;wr=[];scr("vQuiz");document.getElementById("lQTitle").textContent=title;clrT();var perQ=Number(cfg.secPerQ)||60;tLim=qs.length*perQ;tLeft=tLim;showT();th=setInterval(function(){tLeft--;showT();if(tLeft<=0){clrT();endQ(true);}},1000);showQ();}function showQ(){var item=qs[idx];document.getElementById("lScore").textContent="Score: "+sc;document.getElementById("lQNum").textContent="Question "+(idx+1)+" / "+qs.length;document.getElementById("lQText").textContent=item.q;document.getElementById("lFb").textContent="";var nx=document.getElementById("bNext");nx.textContent=(idx===qs.length-1)?"Finish":"Next ->";nx.className="btn hide";var box=document.getElementById("oBox");box.innerHTML="";var ab=["A","B","C","D"];for(var i=0;i<item.opts.length;i++){var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("data-o",String(i));b.onclick=function(){pickO(Number(this.getAttribute("data-o")),this);};b.textContent=ab[i]+". "+item.opts[i];box.appendChild(b);}}function pickO(o,el){var item=qs[idx],bs=document.getElementById("oBox").getElementsByTagName("button");for(var i=0;i<bs.length;i++)bs[i].disabled=true;var fb=document.getElementById("lFb");if(o===item.ans){el.className="opt ok";sc++;fb.textContent="Correct!";fb.style.color="#34d399";playA(true);}else{el.className="opt bad";if(bs[item.ans])bs[item.ans].className="opt ok";fb.textContent="Wrong!";fb.style.color="#f87171";playA(false);wr.push({q:item.q,m:item.opts[o],r:item.opts[item.ans]});}document.getElementById("lScore").textContent="Score: "+sc;document.getElementById("bNext").className="btn";}function sortL(a){return a.slice().sort(function(x,y){if(y.pct!==x.pct)return y.pct-x.pct;if(y.score!==x.score)return y.score-x.score;return x.used-y.used;});}function mkR(a,mx){var s=sortL(a).slice(0,mx);if(!s.length)return"<tr><td colspan=\"6\">No attempts yet.</td></tr>";var h="";for(var i=0;i<s.length;i++){var r=s[i];h+="<tr><td>#"+(i+1)+"</td><td><strong>"+r.name+"</strong></td><td>"+r.test+"</td><td><strong>"+r.score+"/"+r.total+"</strong></td><td>"+r.pct+"%</td><td>"+fT(r.used)+"</td></tr>";}return h;}function endQ(to){clrT();stopA();var used=Math.max(1,tLim-Math.max(0,tLeft)),pct=Math.round((sc/qs.length)*100);if(pct<30){playPool("low",0.9);}else if(pct>80){playPool("high",0.9);showPartyPopper();}mL.push({name:user,test:title,score:sc,total:qs.length,pct:pct,used:used});saveAll();refreshHeaderStats();scr("vRes");document.getElementById("lResTag").textContent=to?"TIME OVER":"COMPLETED";document.getElementById("lResTitle").textContent=title;document.getElementById("lResScore").textContent=sc+" / "+qs.length;document.getElementById("lResName").textContent=user;document.getElementById("lResPct").textContent=pct+"%";document.getElementById("lResTime").textContent=fT(used);var u={},uc=0;for(var i=0;i<mL.length;i++){var k=String(mL[i].name).toLowerCase();if(!u[k]){u[k]=1;uc++;}}document.getElementById("lResLbInfo").textContent="Students: "+uc+" | Attempts: "+mL.length;document.getElementById("resLbBody").innerHTML=mkR(mL,15);var wb=document.getElementById("wBox");wb.innerHTML="";if(wr.length){wb.innerHTML="<div class=\"chN\" style=\"margin-bottom:6px\">Wrong Answers ("+wr.length+")</div>";for(var j=0;j<wr.length;j++){var w=wr[j];wb.innerHTML+="<div class=\"wbox\"><div><strong>"+w.q+"</strong></div><div style=\"color:#f87171\">Your: "+w.m+"</div><div style=\"color:#34d399\">Answer: "+w.r+"</div></div>";}}}function fillF(){var s=document.getElementById("sFilter");if(!s)return;var h="<option value=\"ALL\">All Chapters & Tests</option><option value=\"Random Mock (50 Qs)\">Random Mock (50 Qs)</option><option value=\"Random Mock (25 Qs)\">Random Mock (25 Qs)</option>";for(var i=0;i<CHAPTERS.length;i++){var c=CHAPTERS[i],l="Ch "+((c.id<10?"0":"")+c.id)+": "+c.title;h+="<option value=\""+l+"\">"+l+"</option>";}s.innerHTML=h;}function fillAdminChSelect(){var s=document.getElementById("selTargetCh");if(!s)return;var h="";for(var i=0;i<CHAPTERS.length;i++){var c=CHAPTERS[i];h+="<option value=\""+c.id+"\">Ch "+((c.id<10?"0":"")+c.id)+": "+c.title+"</option>";}s.innerHTML=h;}function syncAdminInputs(){document.getElementById("iSyncUrl").value=syncUrl;document.getElementById("iSyncKey").value=syncKey;document.getElementById("iAppTitle").value=cfg.title;document.getElementById("iAppSub").value=cfg.sub;document.getElementById("iSecPerQ").value=String(cfg.secPerQ||60);fillAdminChSelect();}function showLb(){scr("vLb");var f=document.getElementById("sFilter").value,rows=[];for(var i=0;i<mL.length;i++)if(f==="ALL"||mL[i].test===f)rows.push(mL[i]);var u={},uc=0;for(var j=0;j<mL.length;j++){var k=String(mL[j].name).toLowerCase();if(!u[k]){u[k]=1;uc++;}}document.getElementById("lbU").textContent=String(uc);document.getElementById("lbA").textContent=String(mL.length);document.getElementById("fullLbBody").innerHTML=mkR(rows,100);}function goH(){clrT();stopA();refreshHeaderStats();fillF();drawCh();scr("vHome");}function goN(){clrT();stopA();if(user){document.getElementById("lUser").textContent=user;refreshHeaderStats();drawCh();scr("vHome");}else{document.getElementById("nErr").className="err hide";scr("vName");}}function openAdm(){clrT();stopA();scr("vAdmin");document.getElementById("admErr").className="err hide";document.getElementById("admMsg").className="okmsg hide";document.getElementById("admWarn").className="err hide";if(admUnlocked){document.getElementById("admLoginBox").className="box hide";document.getElementById("admPanelBox").className="box";syncAdminInputs();}else{document.getElementById("admLoginBox").className="box";document.getElementById("admPanelBox").className="box hide";document.getElementById("iPin").value="";}}function unlockAdm(){var p=document.getElementById("iPin").value;if(p===adminPass){admUnlocked=true;document.getElementById("iPin").value="";document.getElementById("admErr").className="err hide";document.getElementById("admLoginBox").className="box hide";document.getElementById("admPanelBox").className="box";syncAdminInputs();}else{var e=document.getElementById("admErr");e.textContent="Wrong Pass!";e.className="err";}}function admOk(txt){document.getElementById("admWarn").className="err hide";var m=document.getElementById("admMsg");m.textContent=txt;m.className="okmsg";}function admBad(txt){document.getElementById("admMsg").className="okmsg hide";var w=document.getElementById("admWarn");w.textContent=txt;w.className="err";}loadAll();refreshHeaderStats();fillF();drawCh();/* Offline-first: updates are checked only when the user taps Check Online Updates. */document.getElementById("bSyncNow").onclick=function(){if(!syncUrl){alert("Set Cloud JSON Endpoint URL in Admin panel first.");return;}pullCloud(function(ok){alert(ok?"Synced latest updates from cloud!":"Could not reach cloud URL (check API Key if bin is private).");});};document.getElementById("bSaveSync").onclick=function(){if(!admUnlocked)return;syncUrl=document.getElementById("iSyncUrl").value.replace(/^\s+|\s+$/g,"");syncKey=document.getElementById("iSyncKey").value.replace(/^\s+|\s+$/g,"");saveAll();refreshHeaderStats();admOk(syncUrl?"Update source saved. App data stays offline.":"Offline mode enabled. Online updates disabled.");};document.getElementById("bPullSync").onclick=function(){if(!admUnlocked)return;pullCloud(function(ok){if(ok)admOk("Pulled latest data from cloud!");else admBad("Failed to pull from cloud URL (check API Key if private).");});};document.getElementById("bAdminOpen").onclick=openAdm;document.getElementById("bAdmHome").onclick=goH;document.getElementById("bPinOk").onclick=unlockAdm;document.getElementById("iPin").onkeydown=function(e){if(e&&e.keyCode===13)unlockAdm();};document.getElementById("bAdmLock").onclick=function(){admUnlocked=false;openAdm();};document.getElementById("bSavePass").onclick=function(){if(!admUnlocked)return;var np=document.getElementById("iNewPass").value.replace(/^\s+|\s+$/g,"");if(np.length<2){admBad("Enter at least 2 characters for new pass.");return;}adminPass=np;saveAll();document.getElementById("iNewPass").value="";admOk("Admin pass updated!");};document.getElementById("bSaveAppCfg").onclick=function(){if(!admUnlocked)return;var t=document.getElementById("iAppTitle").value.replace(/^\s+|\s+$/g,"");var s=document.getElementById("iAppSub").value.replace(/^\s+|\s+$/g,"");var sec=Number(document.getElementById("iSecPerQ").value)||60;if(t)cfg.title=t;if(s)cfg.sub=s;cfg.secPerQ=Math.max(10,Math.min(600,sec));saveAll();refreshHeaderStats();admOk("App settings and timer saved!");};document.getElementById("bAddCh").onclick=function(){if(!admUnlocked)return;var ct=document.getElementById("iNewChTitle").value.replace(/^\s+|\s+$/g,"");if(!ct){admBad("Enter new chapter title.");return;}var maxId=0;for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id>maxId)maxId=CHAPTERS[i].id;CHAPTERS.push({id:maxId+1,title:ct,questions:[]});saveAll();refreshHeaderStats();fillF();fillAdminChSelect();document.getElementById("iNewChTitle").value="";admOk("Added Chapter "+(maxId+1)+": "+ct);};document.getElementById("bAddQ").onclick=function(){if(!admUnlocked)return;var cid=Number(document.getElementById("selTargetCh").value);var qt=document.getElementById("iNewQ").value.replace(/^\s+|\s+$/g,"");var oa=document.getElementById("iOptA").value.replace(/^\s+|\s+$/g,"");var ob=document.getElementById("iOptB").value.replace(/^\s+|\s+$/g,"");var oc=document.getElementById("iOptC").value.replace(/^\s+|\s+$/g,"");var od=document.getElementById("iOptD").value.replace(/^\s+|\s+$/g,"");var ans=Number(document.getElementById("selAnsIdx").value);if(!qt||!oa||!ob||!oc||!od){admBad("Fill question and all 4 options.");return;}var chObj=null;for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===cid){chObj=CHAPTERS[i];break;}if(!chObj){admBad("Chapter not found.");return;}chObj.questions.push({q:qt,opts:[oa,ob,oc,od],ans:ans});saveAll();refreshHeaderStats();document.getElementById("iNewQ").value="";document.getElementById("iOptA").value="";document.getElementById("iOptB").value="";document.getElementById("iOptC").value="";document.getElementById("iOptD").value="";admOk("Question added to "+chObj.title+"!");};document.getElementById("fOkMp3").onchange=function(e){if(!admUnlocked)return;var f=e&&e.target&&e.target.files&&e.target.files[0];if(!f)return;aOk=new Audio(URL.createObjectURL(f));aOk.preload="auto";document.getElementById("lblOkMp3").textContent=f.name;admOk("Right MP3 set to: "+f.name);};document.getElementById("fBadMp3").onchange=function(e){if(!admUnlocked)return;var f=e&&e.target&&e.target.files&&e.target.files[0];if(!f)return;aBad=new Audio(URL.createObjectURL(f));aBad.preload="auto";document.getElementById("lblBadMp3").textContent=f.name;admOk("Wrong MP3 set to: "+f.name);};document.getElementById("bTestOk").onclick=function(){if(!admUnlocked)return;stopA();try{aOk.currentTime=0;aOk.play().catch(function(){});}catch(e){}}; document.getElementById("bTestBad").onclick=function(){if(!admUnlocked)return;stopA();try{aBad.currentTime=0;aBad.play().catch(function(){});}catch(e){}}; document.getElementById("bResetAll").onclick=function(){if(!admUnlocked)return;if(confirm("Clear all leaderboard scores and names?")){mN=[];mL=[];saveAll();refreshHeaderStats();admOk("Leaderboard and names cleared.");}};document.getElementById("bResetDef").onclick=function(){if(!admUnlocked)return;if(confirm("Restore default chapters and questions?")){CHAPTERS=DEFAULT_CHAPTERS.slice();saveAll();refreshHeaderStats();fillF();fillAdminChSelect();admOk("Default questions restored.");}};document.getElementById("bEnter").onclick=regN;document.getElementById("iName").onkeydown=function(e){if(e&&e.keyCode===13)regN();};document.getElementById("bLb").onclick=showLb;document.getElementById("bNew").onclick=goN;document.getElementById("bM50").onclick=function(){openM(50);};document.getElementById("bM25").onclick=function(){openM(25);};document.getElementById("iSearch").onkeyup=drawCh;document.getElementById("bHome").onclick=goH;document.getElementById("bSnd").onclick=function(){var t=document.getElementById("emqSoundToggle");if(t)t.click();};document.getElementById("bNext").onclick=function(){stopA();idx++;if(idx<qs.length)showQ();else endQ(false);};document.getElementById("bRetry").onclick=runQ;document.getElementById("bResHome").onclick=goH;document.getElementById("bResNew").onclick=goN;document.getElementById("bLbHome").onclick=goH;document.getElementById("sFilter").onchange=showLb;var savedDeviceName="";try{savedDeviceName=localStorage.getItem("EMQ_ONCE_NAME_V1")||"";}catch(e){}if(savedDeviceName){user=savedDeviceName;document.getElementById("lUser").textContent=user;drawCh();scr("vHome");}else{scr("vName");}var changeNameBtn=document.getElementById("bNew");if(changeNameBtn)changeNameBtn.style.display="none";</script><script id="dashboard-counter-sync">
+(function(){
+ function syncDashboard(){
+  var pairs=[["sCh","dashChapters"],["sQ","dashQuestions"],["sAtt","dashAttempts"]];
+  pairs.forEach(function(p){var a=document.getElementById(p[0]),b=document.getElementById(p[1]);if(a&&b&&b.textContent!==a.textContent)b.textContent=a.textContent;});
+ }
+ syncDashboard();
+ var target=document.getElementById("vHome");
+ if(target&&window.MutationObserver){new MutationObserver(syncDashboard).observe(target,{childList:true,subtree:true,characterData:true});}
+ setInterval(syncDashboard,1200);
+})();
+</script>
+<script id="gamification-system">
+(function(){
+ "use strict";
+ var currentCorrectStreak=0, quizCorrectStreakBest=0, lastReward={xp:0,coins:0,newBadges:[]};
+ var BADGES=[
+  {id:"first",name:"First Quiz",icon:"🎯",desc:"Complete your first quiz"},
+  {id:"perfect",name:"Perfect 10",icon:"💯",desc:"Get 100% in a quiz"},
+  {id:"streak5",name:"Combo Master",icon:"⚡",desc:"Get 5 correct answers in a row"},
+  {id:"chapter",name:"Chapter Master",icon:"📘",desc:"Complete a chapter quiz"},
+  {id:"tests5",name:"Dedicated Learner",icon:"🔥",desc:"Complete 5 quizzes"},
+  {id:"expert",name:"Electronics Expert",icon:"🏆",desc:"Reach Level 10"}
+ ];
+ function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ function profileKey(){return "EMQ_GAMIFY_V1_"+String(window.user||(document.getElementById("lUser")||{}).textContent||"student").trim().toLowerCase();}
+ function blank(){return {xp:0,coins:0,attempts:0,correct:0,total:0,streak:0,lastDay:"",days:[],badges:[]};}
+ function getData(){var d=blank();try{var x=JSON.parse(localStorage.getItem(profileKey())||"null");if(x&&typeof x==="object")d=Object.assign(d,x);}catch(e){}return d;}
+ function putData(d){try{localStorage.setItem(profileKey(),JSON.stringify(d));}catch(e){}}
+ function levelFor(xp){return Math.floor(Math.max(0,xp)/500)+1;}
+ function badgeHtml(b){return '<span title="'+b.desc+'" style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #bbf7d0;border-radius:99px;padding:6px 9px;font-size:11px;color:#166534;font-weight:700">'+b.icon+' '+b.name+'</span>';}
+ function render(){
+  var d=getData(),level=levelFor(d.xp),base=(level-1)*500,inside=d.xp-base,pct=Math.min(100,inside/500*100);
+  function put(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+  put("gLevel",level);put("gXP",d.xp);put("gCoins",d.coins);put("gStreak",d.streak);put("gAccuracy",d.total?Math.round(d.correct/d.total*100)+"%":"0%");put("gBadges",d.badges.length);
+  var bar=document.getElementById("gXPBar");if(bar)bar.style.width=pct+"%";
+  put("gXPProgress",inside+" / 500 XP");put("gNextLevel",(500-inside)+" XP to Level "+(level+1));
+  var badges=document.getElementById("gBadgeList");if(badges){badges.innerHTML="";if(!d.badges.length)badges.innerHTML='<span style="font-size:12px;color:#64748b">Complete a quiz to earn your first badge.</span>';d.badges.forEach(function(id){var b=BADGES.find(function(x){return x.id===id;});if(b)badges.innerHTML+=badgeHtml(b);});}
+  var leaders=document.getElementById("gXPLeaders");if(leaders){var all=[];try{for(var z=0;z<localStorage.length;z++){var key=localStorage.key(z);if(key&&key.indexOf("EMQ_GAMIFY_V1_")===0){var v=JSON.parse(localStorage.getItem(key)||"{}");all.push({name:key.substring("EMQ_GAMIFY_V1_".length),xp:Number(v.xp)||0});}}}catch(e){}all.sort(function(a,b){return b.xp-a.xp;});leaders.innerHTML=all.length?all.slice(0,5).map(function(x,i){return '<div style="display:flex;justify-content:space-between;padding:5px 8px;margin:4px 0;background:#fff;border-radius:9px"><span>'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'🏅')+' '+x.name+'</span><strong>'+x.xp+' XP</strong></div>';}).join(""):'Complete a quiz to appear here.';}
+  var week=document.getElementById("gWeek");if(week){week.innerHTML="";var names=["S","M","T","W","T","F","S"],now=new Date();for(var i=6;i>=0;i--){var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),key=dateKey(dt),active=d.days.indexOf(key)!==-1;week.innerHTML+='<div style="background:'+(active?'#16a34a':'#dcfce7')+';color:'+(active?'#fff':'#166534')+';border-radius:10px;text-align:center;padding:7px 2px;font-size:11px;font-weight:800">'+names[dt.getDay()]+'<div style="font-size:15px;margin-top:3px">'+(active?'✓':'·')+'</div></div>';}}
+ }
+ function unlock(d,id,newly){if(d.badges.indexOf(id)===-1){d.badges.push(id);var b=BADGES.find(function(x){return x.id===id;});if(b)newly.push(b);}}
+ function awardQuiz(wasTimeout){
+  var d=getData(),total=Array.isArray(window.qs)?window.qs.length:0,correct=Number(window.sc)||0;
+  if(!total)return;
+  var pct=Math.round(correct/total*100),earned=correct*10,coins=correct,bonus=0,newBadges=[];
+  if(quizCorrectStreakBest>=5){earned+=20;bonus+=20;}
+  earned+=50; // completed quiz bonus
+  if(pct===100){earned+=100;bonus+=100;unlock(d,"perfect",newBadges);}
+  if(String(window.title||"").indexOf("Ch ")===0){earned+=100;coins+=10;unlock(d,"chapter",newBadges);}
+  if(d.attempts===0)unlock(d,"first",newBadges);
+  if(quizCorrectStreakBest>=5)unlock(d,"streak5",newBadges);
+  d.attempts++;d.correct+=correct;d.total+=total;d.xp+=earned;d.coins+=coins;
+  var today=todayKey(),yesterday=dateKey(new Date(Date.now()-86400000));
+  if(d.lastDay!==today){d.streak=(d.lastDay===yesterday)?d.streak+1:1;d.lastDay=today;}
+  if(d.days.indexOf(today)===-1)d.days.push(today);
+  d.days=d.days.slice(-30);
+  if(d.attempts>=5)unlock(d,"tests5",newBadges);
+  if(levelFor(d.xp)>=10)unlock(d,"expert",newBadges);
+  putData(d);lastReward={xp:earned,coins:coins,newBadges:newBadges};
+  var a=document.getElementById("gEarnedXP"),b=document.getElementById("gEarnedCoins"),c=document.getElementById("gTotalXP"),n=document.getElementById("gNewBadges");
+  if(a)a.textContent=earned;if(b)b.textContent=coins;if(c)c.textContent=d.xp+" XP";
+  if(n)n.textContent=newBadges.length?"Unlocked: "+newBadges.map(function(x){return x.icon+" "+x.name;}).join(" · "):"Keep learning to unlock your next badge!";
+  render();
+ }
+ var oldPick=window.pickO;
+ if(typeof oldPick==="function")window.pickO=function(o,el){
+  var before=Number(window.sc)||0;oldPick(o,el);var after=Number(window.sc)||0;
+  if(after>before){currentCorrectStreak++;quizCorrectStreakBest=Math.max(quizCorrectStreakBest,currentCorrectStreak);}
+  else currentCorrectStreak=0;
+ };
+ var oldRun=window.runQ;
+ if(typeof oldRun==="function")window.runQ=function(){currentCorrectStreak=0;quizCorrectStreakBest=0;lastReward={xp:0,coins:0,newBadges:[]};oldRun();};
+ var oldEnd=window.endQ;
+ if(typeof oldEnd==="function")window.endQ=function(to){oldEnd(to);awardQuiz(!!to);};
+ var oldRefresh=window.refreshHeaderStats;
+ if(typeof oldRefresh==="function")window.refreshHeaderStats=function(){oldRefresh();render();};
+ var oldReg=window.regN;
+ if(typeof oldReg==="function")window.regN=function(){oldReg();render();};
+ document.addEventListener("DOMContentLoaded",render);
+ render();
+ window.refreshGamification=render;
+})();
+</script>
+<script id="emq-meme-converter-controller">
+(function(){
+ 'use strict';
+ var soundBtn=document.getElementById('emqSoundToggle');
+ var convertBtn=document.getElementById('emqMemeConvert');
+ if(!soundBtn||!convertBtn)return;
+ function sync(){
+   soundBtn.textContent=snd?'🔊 Sound ON':'🔇 Muted';
+   convertBtn.classList.toggle('show',!snd);
+   convertBtn.classList.toggle('active',!!memeMode);
+   convertBtn.textContent=memeMode?'😂 Meme Mode ON · Restore':'😂 Convert to Meme Sounds';
+   var legacy=document.getElementById('bSnd');
+   if(legacy)legacy.textContent=snd?'Sound: ON':'Sound: OFF';
+ }
+ soundBtn.addEventListener('click',function(){
+   if(snd){snd=false;stopA();}else{snd=true;memeMode=false;}
+   sync();
+ });
+ convertBtn.addEventListener('click',function(){
+   if(!memeMode){memeMode=true;snd=true;playPool('right',0.88);}else{memeMode=false;snd=true;}
+   sync();
+ });
+ sync();
+})();
+</script><script id="android-navigation-back-fix">
+(function(){
+ 'use strict';
+ var original=window.scr; if(typeof original!=="function"||window.__emqBackFixInstalled)return;
+ window.__emqBackFixInstalled=true; var views=['vName','vHome','vAdmin','vQuiz','vRes','vLb'];
+ function currentView(){for(var i=0;i<views.length;i++){var e=document.getElementById(views[i]);if(e&&!e.classList.contains('hide'))return views[i];}return 'vHome';}
+ var current=currentView(); try{history.replaceState({emqView:current},'',location.href);}catch(e){}
+ var busy=false; window.scr=function(next){if(views.indexOf(next)<0)return original.apply(this,arguments);if(!busy&&next!==current){try{history.pushState({emqView:next},'',location.href);}catch(e){}}current=next;return original.apply(this,arguments);};
+ window.addEventListener('popstate',function(ev){var v=ev.state&&ev.state.emqView;if(views.indexOf(v)>=0){busy=true;current=v;try{original(v);}finally{busy=false;}}});
+})();
+</script>
+
+<script id="emq-reliable-controls-fix">
+(function(){
+ 'use strict';
+ // Keep all core features local. Cloud updates are opt-in and disabled until configured.
+ try{window.syncUrl='';}catch(e){}
+ function byId(id){return document.getElementById(id);}
+ function safeRun(fn){try{if(typeof fn==='function')fn();}catch(e){console.error('App action failed:',e);}}
+ // Expose registration explicitly for WebView environments.
+ if(typeof regN==='function')window.regN=regN;
+ var enter=byId('bEnter'),name=byId('iName');
+ function submitName(){var value=name?String(name.value||'').trim():'';var err=byId('nErr');if(!value){if(err){err.textContent='Please enter your name.';err.className='err';}return;}
+   try{if(typeof window.regN==='function'){window.regN();}else{window.user=value;try{localStorage.setItem('EMQ_ONCE_NAME_V1',value);}catch(e){}var label=byId('lUser');if(label)label.textContent=value;if(typeof window.refreshHeaderStats==='function')window.refreshHeaderStats();if(typeof window.drawCh==='function')window.drawCh();if(typeof window.scr==='function')window.scr('vHome');}}catch(e){console.error(e);if(err){err.textContent='Could not start. Please try again.';err.className='err';}}
+ }
+ if(enter){enter.onclick=submitName;enter.addEventListener('touchend',function(e){e.preventDefault();submitName();},{passive:false});}
+ if(name){name.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();submitName();}});}
+ // Rebind navigation/action controls explicitly so they remain responsive in Android WebViews.
+ var actions={
+  bLb:function(){if(typeof showLb==='function')showLb();},
+  bNew:function(){if(typeof goN==='function')goN();},
+  bM50:function(){if(typeof openM==='function')openM(50);},
+  bM25:function(){if(typeof openM==='function')openM(25);},
+  bAdminOpen:function(){if(typeof openAdm==='function')openAdm();},
+  bAdmHome:function(){if(typeof goH==='function')goH();},
+  bPinOk:function(){if(typeof unlockAdm==='function')unlockAdm();},
+  bAdmLock:function(){if(typeof openAdm==='function'){window.admUnlocked=false;openAdm();}},
+  bHome:function(){if(typeof goH==='function')goH();},
+  bNext:function(){if(typeof stopA==='function')stopA();window.idx=(Number(window.idx)||0)+1;if(window.idx<(window.qs||[]).length){if(typeof showQ==='function')showQ();}else if(typeof endQ==='function')endQ(false);},
+  bRetry:function(){if(typeof runQ==='function')runQ();},
+  bResHome:function(){if(typeof goH==='function')goH();},
+  bResNew:function(){if(typeof goN==='function')goN();},
+  bLbHome:function(){if(typeof goH==='function')goH();}
+ };
+ Object.keys(actions).forEach(function(id){var el=byId(id);if(el){el.onclick=function(){safeRun(actions[id]);};}});
+ var search=byId('iSearch');if(search)search.addEventListener('input',function(){safeRun(window.drawCh);});
+ var filter=byId('sFilter');if(filter)filter.addEventListener('change',function(){safeRun(window.showLb);});
+ var check=byId('bSyncNow');if(check){check.textContent='Check Online Updates';check.onclick=function(){if(!navigator.onLine){alert('Offline mode: all study features work without internet.');return;}if(!window.syncUrl){alert('No online update source is configured. The app is working offline.');return;}if(typeof window.pullCloud==='function')window.pullCloud(function(ok){alert(ok?'Updates checked.':'Could not check updates.');});};}
+ var badge=byId('lSyncBadge');if(badge)badge.textContent='Mode: Offline Ready';
+ // Restore a previously registered learner without asking again.
+ var saved='';try{saved=localStorage.getItem('EMQ_ONCE_NAME_V1')||'';}catch(e){}
+ if(saved){window.user=saved;var label=byId('lUser');if(label)label.textContent=saved;safeRun(window.refreshHeaderStats);safeRun(window.drawCh);if(typeof window.scr==='function')window.scr('vHome');}
+})();
+</script>
+
+<script id="emq-entry-final-fix">
+(function(){
+ 'use strict';
+ function byId(id){return document.getElementById(id);}
+ function showHome(){
+   try{if(typeof window.refreshHeaderStats==='function')window.refreshHeaderStats();}catch(e){}
+   try{if(typeof window.drawCh==='function')window.drawCh();}catch(e){}
+   try{if(typeof window.scr==='function')window.scr('vHome');}
+   catch(e){var n=byId('vName'),h=byId('vHome');if(n)n.className='box hide';if(h)h.className='box';}
+   var n=byId('vName'),h=byId('vHome');if(n&&h){n.classList.add('hide');h.classList.remove('hide');}
+ }
+ function enterApp(){
+   var input=byId('iName'),err=byId('nErr');
+   var value=input?String(input.value||'').trim():'';
+   if(!value){if(err){err.textContent='Please enter your name.';err.className='err';}if(input)input.focus();return false;}
+   window.user=value;
+   try{localStorage.setItem('EMQ_ONCE_NAME_V1',value);}catch(e){}
+   try{if(Array.isArray(window.mN)&&window.mN.indexOf(value)<0)window.mN.push(value);}catch(e){}
+   var label=byId('lUser');if(label)label.textContent=value;
+   if(err)err.className='err hide';
+   showHome();
+   return false;
+ }
+ var btn=byId('bEnter'),input=byId('iName');
+ if(btn){btn.onclick=enterApp;btn.addEventListener('click',function(e){e.preventDefault();enterApp();},true);}
+ if(input){input.onkeydown=function(e){e=e||window.event;if(e.key==='Enter'||e.keyCode===13){if(e.preventDefault)e.preventDefault();enterApp();return false;}};}
+ try{window.syncUrl='';}catch(e){}
+ var badge=byId('lSyncBadge');if(badge)badge.textContent='Mode: Offline Ready';
+})();
+</script>
+
+<style id="emq-lifeline-style">
+#bLife50{background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#fff!important;border:0!important;border-radius:11px!important;padding:8px 12px!important;font-size:12px!important;font-weight:800!important;cursor:pointer;margin:3px}
+#bLife50:disabled{opacity:.45!important;cursor:not-allowed!important;background:#94a3b8!important}
+.opt.elim{opacity:.25!important;text-decoration:line-through!important;pointer-events:none!important}
+</style>
+<script id="emq-lifeline-5050">
+(function(){
+ 'use strict';
+ var COST=30, TIME_PENALTY=15, usedInQuiz=0, usedOnQ=false;
+ function pKey(){return "EMQ_GAMIFY_V1_"+String(window.user||(document.getElementById("lUser")||{}).textContent||"student").trim().toLowerCase();}
+ function getCoins(){try{var d=JSON.parse(localStorage.getItem(pKey())||"{}");return Number(d.coins)||0;}catch(e){return 0;}}
+ function spendCoins(n){try{var d=JSON.parse(localStorage.getItem(pKey())||"{}");if((Number(d.coins)||0)<n)return false;d.coins=(Number(d.coins)||0)-n;localStorage.setItem(pKey(),JSON.stringify(d));if(typeof window.refreshGamification==="function")window.refreshGamification();return true;}catch(e){return false;}}
+ function ensureBtn(){
+   var bar=document.querySelector("#vQuiz .box");
+   if(!bar||document.getElementById("bLife50"))return document.getElementById("bLife50");
+   var b=document.createElement("button");
+   b.type="button"; b.id="bLife50";
+   b.onclick=useLifeline;
+   bar.appendChild(b);
+   return b;
+ }
+ function updateBtn(){
+   var b=ensureBtn(); if(!b)return;
+   var c=getCoins();
+   if(usedInQuiz>=1){
+     b.textContent="⚡ 50-50 Used (0 left)";
+     b.disabled=true;
+   }else if(usedOnQ){
+     b.textContent="⚡ 50-50 (Wait)";
+     b.disabled=true;
+   }else if(c<COST){
+     b.textContent="🔒 50-50 ("+c+"/"+COST+" 🪙)";
+     b.disabled=true;
+   }else{
+     b.textContent="⚡ 50-50 (-"+COST+"🪙 -"+TIME_PENALTY+"s)";
+     b.disabled=false;
+   }
+ }
+ function useLifeline(){
+   if(usedInQuiz>=1||usedOnQ)return;
+   var q=window.qs&&window.qs[window.idx];
+   if(!q)return;
+   var box=document.getElementById("oBox");
+   if(!box)return;
+   var btns=Array.prototype.slice.call(box.getElementsByTagName("button"));
+   if(!btns.length||btns[0].disabled)return;
+   if(getCoins()<COST){alert("Need "+COST+" coins to use 50-50 Lifeline!");updateBtn();return;}
+   if(!spendCoins(COST))return;
+   usedInQuiz++; usedOnQ=true;
+   if(typeof window.tLeft==="number"){
+     window.tLeft=Math.max(5, window.tLeft-TIME_PENALTY);
+     if(typeof window.showT==="function")window.showT();
+   }
+   var wrongs=btns.filter(function(bt){return Number(bt.getAttribute("data-o"))!==q.ans;});
+   for(var i=wrongs.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1)),t=wrongs[i];wrongs[i]=wrongs[r];wrongs[r]=t;}
+   wrongs.slice(0,2).forEach(function(bt){bt.disabled=true;bt.className+=" elim";});
+   var fb=document.getElementById("lFb");
+   if(fb){fb.textContent="⚡ 50-50 Activated! -"+COST+" Coins & -"+TIME_PENALTY+"s";fb.style.color="#d97706";}
+   updateBtn();
+ }
+ var oRun=window.runQ;
+ if(typeof oRun==="function")window.runQ=function(){usedInQuiz=0;usedOnQ=false;oRun();updateBtn();};
+ var oShow=window.showQ;
+ if(typeof oShow==="function")window.showQ=function(){usedOnQ=false;oShow();updateBtn();};
+ var oPick=window.pickO;
+ if(typeof oPick==="function")window.pickO=function(o,el){usedOnQ=true;oPick(o,el);updateBtn();};
+ updateBtn();
+})();
+</script>
+
+<style id="emq-all-features-style">
+#emqDarkToggle{background:#1e293b;color:#f8fafc}
+body.emq-dark,body.emq-dark html{background:#0b1120!important;color:#f1f5f9!important}
+body.emq-dark .box,body.emq-dark .ch,body.emq-dark .supBox,body.emq-dark .learning-head,body.emq-dark .stat-card{background:#131c31!important;color:#f1f5f9!important;border-color:#243352!important;box-shadow:none!important}
+body.emq-dark #gamifyPanel{background:linear-gradient(135deg,#0f291e,#131c31)!important;color:#e2e8f0!important;border-color:#1e3a2f!important}
+body.emq-dark #gamifyPanel div[style*="background:#fff"]{background:#0f172a!important;color:#f1f5f9!important}
+body.emq-dark .daily-card{background:#0f291e!important;border-color:#1e3a2f!important}
+body.emq-dark .daily-card strong{color:#4ade80!important}
+body.emq-dark .daily-card p,body.emq-dark .learning-head p,body.emq-dark .chM,body.emq-dark .stat-card small{color:#94a3b8!important}
+body.emq-dark .learning-head h2,body.emq-dark .section-heading,body.emq-dark .chT,body.emq-dark .qT,body.emq-dark table{color:#f8fafc!important}
+body.emq-dark .opt{background:#0f172a!important;color:#f1f5f9!important;border-color:#243352!important}
+body.emq-dark .opt.ok{background:#064e3b!important;border-color:#10b981!important;color:#d1fae5!important}
+body.emq-dark .opt.bad{background:#450a0a!important;border-color:#ef4444!important;color:#fee2e2!important}
+body.emq-dark .inp{background:#0b1120!important;color:#fff!important;border-color:#334155!important}
+body.emq-dark .emq-sound-dock{background:rgba(15,23,42,.95)!important;border-color:#334155!important}
+body.emq-dark #emqDarkToggle{background:#f8fafc!important;color:#0f172a!important}
+#bSurvival{background:linear-gradient(135deg,#ef4444,#b91c1c)!important;color:#fff!important;border:0!important}
+#bMistakes{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important;border:0!important}
+#bShareScore{background:linear-gradient(135deg,#0ea5e9,#0284c7)!important;color:#fff!important;border:0!important}
+</style>
+<script id="emq-all-features-pack">
+(function(){
+ 'use strict';
+ var M_KEY="EMQ_MISTAKES_V1", S_KEY="EMQ_SURVIVAL_BEST_V1", D_KEY="EMQ_DARK_V1";
+ var isSurvival=false, isMistakeMode=false;
+
+ // 1. DARK MODE TOGGLE
+ var dock=document.getElementById("emqSoundDock");
+ if(dock&&!document.getElementById("emqDarkToggle")){
+   var db=document.createElement("button");
+   db.type="button"; db.id="emqDarkToggle";
+   function applyDark(on){
+     document.body.classList.toggle("emq-dark",!!on);
+     db.textContent=on?"☀️ Light":"🌙 Dark";
+     try{localStorage.setItem(D_KEY,on?"1":"0");}catch(e){}
+   }
+   db.onclick=function(){applyDark(!document.body.classList.contains("emq-dark"));};
+   dock.insertBefore(db,dock.firstChild);
+   try{applyDark(localStorage.getItem(D_KEY)==="1");}catch(e){applyDark(false);}
+ }
+
+ // 2. MISTAKE BANK HELPERS
+ function getMistakes(){try{var a=JSON.parse(localStorage.getItem(M_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+ function saveMistakes(a){try{localStorage.setItem(M_KEY,JSON.stringify(a));}catch(e){}}
+ function addMistake(item){
+   if(!item||!item.q)return;
+   var list=getMistakes();
+   if(!list.some(function(x){return x.q===item.q;})){list.push(item);saveMistakes(list);}
+ }
+ function removeMistake(qText){
+   var list=getMistakes().filter(function(x){return x.q!==qText;});
+   saveMistakes(list);
+ }
+
+ // 3. HERO BUTTONS (SURVIVAL MODE & MISTAKE BANK)
+ var m50=document.getElementById("bM50");
+ var heroBtns=m50?m50.parentElement:null;
+ if(heroBtns&&!document.getElementById("bSurvival")){
+   var sb=document.createElement("button");
+   sb.type="button"; sb.id="bSurvival"; sb.className="btn";
+   sb.onclick=function(){
+     var all=[];
+     for(var i=0;i<CHAPTERS.length;i++)for(var j=0;j<CHAPTERS[i].questions.length;j++)all.push(CHAPTERS[i].questions[j]);
+     for(var k=all.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=all[k];all[k]=all[r];all[r]=t;}
+     isSurvival=true; isMistakeMode=false;
+     window.title="Survival Mode (Sudden Death)";
+     window.qs=all;
+     window.runQ();
+   };
+   heroBtns.appendChild(sb);
+
+   var mb=document.createElement("button");
+   mb.type="button"; mb.id="bMistakes"; mb.className="btn";
+   mb.onclick=function(){
+     var list=getMistakes();
+     if(!list.length){alert("No mistakes saved yet! Wrong answers from quizzes are automatically added here.");return;}
+     isSurvival=false; isMistakeMode=true;
+     window.title="Mistake Bank Revision";
+     window.qs=list.slice();
+     window.runQ();
+   };
+   heroBtns.appendChild(mb);
+ }
+
+ function updateHeroBadges(){
+   var sb=document.getElementById("bSurvival");
+   if(sb){
+     var best=0; try{best=Number(localStorage.getItem(S_KEY))||0;}catch(e){}
+     sb.textContent="⚡ Survival Mode"+(best?" (Best: "+best+")":"");
+   }
+   var mb=document.getElementById("bMistakes");
+   if(mb){
+     var cnt=getMistakes().length;
+     mb.textContent="🧠 Revise Mistakes ("+cnt+")";
+   }
+ }
+
+ // 4. SHARE SCORE BUTTON ON RESULT SCREEN
+ var bRetry=document.getElementById("bRetry");
+ var resBtns=bRetry?bRetry.parentElement:null;
+ if(resBtns&&!document.getElementById("bShareScore")){
+   var sh=document.createElement("button");
+   sh.type="button"; sh.id="bShareScore"; sh.className="btn";
+   sh.textContent="📲 Share Score";
+   sh.onclick=function(){
+     var scoreTxt=(document.getElementById("lResScore")||{}).textContent||"";
+     var pctTxt=(document.getElementById("lResPct")||{}).textContent||"";
+     var testTxt=(document.getElementById("lResTitle")||{}).textContent||"Quiz";
+     var lvlTxt=(document.getElementById("gLevel")||{}).textContent||"1";
+     var msg="⚡ I scored "+pctTxt+" ("+scoreTxt+") in "+testTxt+"!\n🏆 Level "+lvlTxt+" • ITI EM 2nd Year Quiz\nCan you beat my score?";
+     if(navigator.share){
+       navigator.share({title:"ITI EM 2nd Year Quiz Score",text:msg}).catch(function(){});
+     }else{window.emqCopyText(msg,"Score copied! Paste it on WhatsApp or Telegram.");}
+   };
+   resBtns.appendChild(sh);
+ }
+
+ // HOOK INTO QUIZ FLOW
+ var oOpenCh=window.openCh;
+ if(typeof oOpenCh==="function")window.openCh=function(id){isSurvival=false;isMistakeMode=false;oOpenCh(id);};
+ var oOpenM=window.openM;
+ if(typeof oOpenM==="function")window.openM=function(n){isSurvival=false;isMistakeMode=false;oOpenM(n);};
+
+ var oPick=window.pickO;
+ if(typeof oPick==="function")window.pickO=function(o,el){
+   var item=window.qs&&window.qs[window.idx];
+   var before=Number(window.sc)||0;
+   oPick(o,el);
+   var after=Number(window.sc)||0;
+   var correct=(after>before);
+   if(correct){
+     if(isMistakeMode&&item)removeMistake(item.q);
+   }else{
+     if(item)addMistake(item);
+     if(isSurvival){
+       var best=0; try{best=Number(localStorage.getItem(S_KEY))||0;}catch(e){}
+       if(after>best){try{localStorage.setItem(S_KEY,String(after));}catch(e){}}
+       var fb=document.getElementById("lFb");
+       if(fb){fb.textContent="💀 Game Over! Survival Streak: "+after;fb.style.color="#ef4444";}
+       var nx=document.getElementById("bNext");
+       if(nx)nx.textContent="See Survival Result ->";
+       window.qs=window.qs.slice(0,window.idx+1);
+     }
+   }
+   updateHeroBadges();
+ };
+
+ var oGoH=window.goH;
+ if(typeof oGoH==="function")window.goH=function(){isSurvival=false;isMistakeMode=false;oGoH();updateHeroBadges();};
+ var oRefresh=window.refreshHeaderStats;
+ if(typeof oRefresh==="function")window.refreshHeaderStats=function(){oRefresh();updateHeroBadges();};
+
+ updateHeroBadges();
+})();
+</script>
+
+<style id="emq-custom-modal-style">
+#emqModalBg{position:fixed;inset:0;background:rgba(10,18,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:999999;display:none;align-items:center;justify-content:center;padding:18px;animation:emqFade .18s ease}
+#emqModalBg.show{display:flex}
+#emqModalCard{width:100%;max-width:340px;background:#ffffff;color:#14251b;border:1px solid #dce9df;border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.28);animation:emqPop .2s ease}
+#emqModalIcon{width:54px;height:54px;margin:0 auto 12px;border-radius:16px;background:#e8f8ed;display:grid;place-items:center;font-size:26px}
+#emqModalTitle{font-size:17px;font-weight:900;margin-bottom:6px;color:#14251b}
+#emqModalMsg{font-size:13.5px;line-height:1.5;color:#526359;margin-bottom:18px;white-space:pre-line}
+#emqModalBtn{width:100%;background:linear-gradient(135deg,#22b653,#159947);color:#fff;border:0;border-radius:13px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(34,182,83,.28)}
+#emqModalBtn:active{transform:scale(.98)}
+body.emq-dark #emqModalCard{background:#131c31;color:#f1f5f9;border-color:#243352}
+body.emq-dark #emqModalIcon{background:#0f291e}
+body.emq-dark #emqModalTitle{color:#f8fafc}
+body.emq-dark #emqModalMsg{color:#94a3b8}
+@keyframes emqFade{from{opacity:0}to{opacity:1}}
+@keyframes emqPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+<div id="emqModalBg" role="dialog" aria-modal="true">
+  <div id="emqModalCard">
+    <div id="emqModalIcon">⚡</div>
+    <div id="emqModalTitle">Notice</div>
+    <div id="emqModalMsg"></div>
+    <button type="button" id="emqModalBtn">Got it</button>
+  </div>
+</div>
+<script id="emq-custom-modal-script">
+(function(){
+ 'use strict';
+ var bg=document.getElementById("emqModalBg");
+ var icon=document.getElementById("emqModalIcon");
+ var title=document.getElementById("emqModalTitle");
+ var msg=document.getElementById("emqModalMsg");
+ var btn=document.getElementById("emqModalBtn");
+ if(!bg||!msg||!btn)return;
+
+ function closeModal(){bg.classList.remove("show");}
+ btn.onclick=closeModal;
+ bg.addEventListener("click",function(e){if(e.target===bg)closeModal();});
+
+ window.alert=function(text){
+   var t=String(text||"");
+   var ic="⚡", hd="Notice";
+   if(/mistake/i.test(t)){ic="🧠";hd="Mistake Bank";}
+   else if(/coin|50-50/i.test(t)){ic="🪙";hd="50-50 Lifeline";}
+   else if(/share|copied/i.test(t)){ic="📲";hd="Score Shared";}
+   else if(/offline|cloud|update/i.test(t)){ic="🌐";hd="App Updates";}
+   icon.textContent=ic;
+   title.textContent=hd;
+   msg.textContent=t;
+   bg.classList.add("show");
+ };
+})();
+</script>
+
+<style id="emq-mega-pack-style">
+#bBlitz{background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important;border:0!important}
+#bSavedQ{background:linear-gradient(135deg,#eab308,#ca8a04)!important;color:#fff!important;border:0!important}
+#bNotes{background:linear-gradient(135deg,#06b6d4,#0891b2)!important;color:#fff!important;border:0!important}
+#bShop{background:linear-gradient(135deg,#ec4899,#db2777)!important;color:#fff!important;border:0!important}
+#bBookmark{background:#fef9c3!important;color:#854d0e!important;border:1px solid #fde047!important;border-radius:11px!important;padding:8px 12px!important;font-size:12px!important;font-weight:800!important;cursor:pointer;margin:3px}
+#bBookmark.saved{background:#eab308!important;color:#fff!important;border-color:#ca8a04!important}
+.ch-prog-wrap{margin-top:8px}
+.ch-prog-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#159947;margin-bottom:4px}
+.ch-prog-bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.ch-prog-fill{height:100%;background:linear-gradient(90deg,#22b653,#159947);border-radius:99px}
+body.emq-dark .ch-prog-bar{background:#1e293b}
+body.emq-dark .ch-prog-top{color:#4ade80}
+.emq-sheet-bg{position:fixed;inset:0;background:rgba(10,18,30,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:999998;display:none;align-items:center;justify-content:center;padding:14px}
+.emq-sheet-bg.show{display:flex}
+.emq-sheet{width:100%;max-width:460px;max-height:84vh;display:flex;flex-direction:column;background:#fff;color:#14251b;border:1px solid #dce9df;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.emq-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.emq-sheet-head h3{font-size:18px;font-weight:900;margin:0}
+.emq-sheet-close{background:#f1f5f9;color:#334155;border:0;border-radius:10px;padding:6px 11px;font-weight:800;cursor:pointer}
+.emq-sheet-body{overflow-y:auto;padding-right:2px}
+.note-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:13px;padding:10px 12px;margin-bottom:8px}
+.note-item strong{color:#159947;font-size:13px;display:block}
+.note-item span{font-size:12.5px;color:#475569}
+.theme-card{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:9px}
+.theme-swatch{width:34px;height:34px;border-radius:10px;margin-right:10px;flex-shrink:0}
+.theme-info{display:flex;align-items:center}
+body.emq-dark .emq-sheet{background:#131c31;color:#f1f5f9;border-color:#243352}
+body.emq-dark .emq-sheet-close{background:#1e293b;color:#f1f5f9}
+body.emq-dark .note-item,body.emq-dark .theme-card{background:#0f172a;border-color:#243352}
+body.emq-dark .note-item span{color:#94a3b8}
+/* UNLOCKABLE THEMES */
+body.theme-blue .hero{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important}
+body.theme-blue .btn{background:#2563eb!important}
+body.theme-blue .hero .btn{background:#fff!important;color:#1d4ed8!important}
+body.theme-purple .hero{background:linear-gradient(135deg,#9333ea,#6b21a8)!important}
+body.theme-purple .btn{background:#9333ea!important}
+body.theme-purple .hero .btn{background:#fff!important;color:#6b21a8!important}
+body.theme-gold .hero{background:linear-gradient(135deg,#d97706,#b45309)!important}
+body.theme-gold .btn{background:#d97706!important}
+body.theme-gold .hero .btn{background:#fff!important;color:#b45309!important}
+body.theme-red .hero{background:linear-gradient(135deg,#e11d48,#9f1239)!important}
+body.theme-red .btn{background:#e11d48!important}
+body.theme-red .hero .btn{background:#fff!important;color:#9f1239!important}
+</style>
+
+<div id="emqNotesBg" class="emq-sheet-bg">
+  <div class="emq-sheet">
+    <div class="emq-sheet-head"><h3>📖 Quick Notes (133 Full Forms)</h3><button type="button" class="emq-sheet-close" id="bCloseNotes">✕</button></div>
+    <input type="text" id="iNoteSearch" class="inp" placeholder="Search full forms or values (DSO, SMD, SMPS)..." style="margin-bottom:10px">
+    <div id="emqNotesList" class="emq-sheet-body"></div>
+  </div>
+</div>
+
+<div id="emqShopBg" class="emq-sheet-bg">
+  <div class="emq-sheet">
+    <div class="emq-sheet-head"><h3>🎨 Coin Theme Shop</h3><button type="button" class="emq-sheet-close" id="bCloseShop">✕</button></div>
+    <div id="emqShopCoins" style="font-size:13px;font-weight:800;margin-bottom:10px;color:#d97706">Your Balance: 0 🪙</div>
+    <div id="emqShopList" class="emq-sheet-body"></div>
+  </div>
+</div>
+
+<script id="emq-mega-pack-v2">
+(function(){
+ 'use strict';
+ var BM_KEY="EMQ_BOOKMARKS_V1", MA_KEY="EMQ_CH_MASTERY_V1", BL_KEY="EMQ_BLITZ_BEST_V1";
+ var TH_OWN_KEY="EMQ_THEMES_OWNED_V1", TH_ACT_KEY="EMQ_THEME_ACTIVE_V1";
+ var isBlitz=false;
+
+ function pKey(){return "EMQ_GAMIFY_V1_"+String(window.user||(document.getElementById("lUser")||{}).textContent||"student").trim().toLowerCase();}
+ function getCoins(){try{var d=JSON.parse(localStorage.getItem(pKey())||"{}");return Number(d.coins)||0;}catch(e){return 0;}}
+ function spendCoins(n){try{var d=JSON.parse(localStorage.getItem(pKey())||"{}");if((Number(d.coins)||0)<n)return false;d.coins=(Number(d.coins)||0)-n;localStorage.setItem(pKey(),JSON.stringify(d));if(typeof window.refreshGamification==="function")window.refreshGamification();return true;}catch(e){return false;}}
+
+ // 1. QUICK NOTES DATA
+ var NOTES=[["DSO", "Digital Storage Oscilloscope — stores digital waveform data for later viewing."], ["CRO", "Cathode Ray Oscilloscope — displays analog electrical waveforms."], ["CRT", "Cathode Ray Tube — vacuum tube used in older oscilloscopes and TVs."], ["ADC", "Analog to Digital Converter — converts analog signal to digital."], ["DAC", "Digital to Analog Converter — converts digital signal to analog."], ["DPM", "Digital Panel Meter — displays voltage/current digitally (3-digit: 0-999)."], ["DMM", "Digital Multimeter — measures voltage, current, and resistance."], ["AWG", "Arbitrary Waveform Generator / American Wire Gauge."], ["SMT", "Surface Mount Technology — mounting components directly on PCB surface."], ["SMD", "Surface Mount Device — leadless or short-lead electronic components."], ["ESD", "Electrostatic Discharge — wrist strap acceptable limit is 1 MΩ."], ["PCB", "Printed Circuit Board — supports and connects electronic components."], ["PTH / THT", "Plated Through-Hole / Through-Hole Technology."], ["BGA", "Ball Grid Array — IC package with solder balls underneath."], ["PGA", "Pin Grid Array — IC package with pins arranged in a grid."], ["QFP", "Quad Flat Package — SMD IC with pins on all four sides."], ["QFN", "Quad Flat No-leads — leadless SMD IC package."], ["SOIC", "Small Outline Integrated Circuit — compact SMD IC package."], ["SOP / TSOP", "Small Outline Package / Thin Small Outline Package."], ["PLCC", "Plastic Leaded Chip Carrier — J-lead SMD IC package."], ["DIP", "Dual In-line Package — standard through-hole IC package."], ["SOT", "Small Outline Transistor — SMD package for transistors and diodes."], ["MELF", "Metal Electrode Leadless Face — cylindrical SMD resistor/diode."], ["IPA", "Isopropyl Alcohol — used for cleaning PCB flux residue."], ["RoHS", "Restriction of Hazardous Substances — lead-free solder standard."], ["MCB", "Miniature Circuit Breaker — protects against overload and short circuit."], ["MCCB", "Moulded Case Circuit Breaker — high-current circuit breaker."], ["ELCB", "Earth Leakage Circuit Breaker — protects humans from electric shock."], ["RCCB", "Residual Current Circuit Breaker — detects earth leakage current."], ["RCBO", "Residual Current Breaker with Overcurrent protection."], ["HRC", "High Rupturing Capacity (Fuse) — handles heavy short-circuit currents."], ["DOL", "Direct On Line (Starter) — used for starting small induction motors."], ["OLR", "Over Load Relay — protects motors from overheating/overcurrent."], ["NVC", "No Volt Coil — disconnects motor if power supply fails."], ["NO / NC", "Normally Open / Normally Closed (Switch or Relay contacts)."], ["HP", "Horse Power — 1 HP = 746 Watts (British) / 735.5 Watts (Metric)."], ["HDMI", "High Definition Multimedia Interface — carries digital audio & video."], ["DVI", "Digital Visual Interface — video display interface."], ["VGA", "Video Graphics Array — 15-pin analog video connector."], ["RCA", "Radio Corporation of America — standard audio/video phono connector."], ["BNC", "Bayonet Neill-Concelman — RF and oscilloscope coaxial connector."], ["USB", "Universal Serial Bus — standard data and power interface."], ["UTP / STP", "Unshielded Twisted Pair / Shielded Twisted Pair (LAN cables)."], ["RJ45 / RJ11", "Registered Jack 45 (Ethernet LAN) / Registered Jack 11 (Telephone)."], ["PTZ", "Pan Tilt Zoom — camera control cable carrying data, power & video."], ["LAN / WAN", "Local Area Network / Wide Area Network."], ["NIC", "Network Interface Card — connects a computer to a network."], ["IP / MAC", "Internet Protocol / Media Access Control address."], ["OS / BIOS", "Operating System / Basic Input Output System."], ["SMPS (PC)", "Switched Mode Power Supply — ATX 20/24-pin PC power supply."], ["HDD / SSD", "Hard Disk Drive / Solid State Drive."], ["RAM / ROM", "Random Access Memory / Read Only Memory."], ["SDRAM", "Synchronous Dynamic Random Access Memory."], ["EEPROM", "Electrically Erasable Programmable Read-Only Memory."], ["AM / FM", "Amplitude Modulation / Frequency Modulation (FM band: 88–108 MHz)."], ["PM", "Phase Modulation — carrier phase varies with message signal."], ["RF / IF", "Radio Frequency / Intermediate Frequency (AM IF: 455 kHz, FM IF: 10.7 MHz)."], ["AF", "Audio Frequency — audible range 20 Hz to 20 kHz."], ["AGC", "Automatic Gain Control — maintains constant receiver output."], ["AFC", "Automatic Frequency Control — keeps local oscillator tuned."], ["SSB / DSB", "Single Side Band / Double Side Band."], ["ASK / FSK / PSK", "Amplitude / Frequency / Phase Shift Keying (Digital Modulation)."], ["PCM", "Pulse Code Modulation — sampling, quantization, and encoding."], ["PAM / PWM / PPM", "Pulse Amplitude / Pulse Width / Pulse Position Modulation."], ["FDM / TDM", "Frequency Division Multiplexing / Time Division Multiplexing."], ["SNR", "Signal to Noise Ratio — measures signal quality."], ["VHF / UHF", "Very High Frequency (30–300 MHz) / Ultra High Frequency (300 MHz–3 GHz)."], ["MCU", "Microcontroller Unit — CPU, RAM, ROM & I/O on a single chip."], ["CPU / ALU", "Central Processing Unit / Arithmetic Logic Unit."], ["CISC / RISC", "Complex Instruction Set Computer / Reduced Instruction Set Computer."], ["SFR", "Special Function Register — controls 8051 internal peripherals."], ["RST", "Reset — Pin 9 on 8051 Microcontroller (Master Reset)."], ["ALE", "Address Latch Enable — separates lower address and data bus in 8051."], ["PSEN", "Program Store Enable — reads external program memory in 8051."], ["EA", "External Access — selects internal or external ROM in 8051."], ["DPTR", "Data Pointer — 16-bit register in 8051 (DPH & DPL)."], ["PSW", "Program Status Word — flag register in 8051."], ["UART", "Universal Asynchronous Receiver Transmitter — serial communication."], ["SPI / I2C", "Serial Peripheral Interface / Inter-Integrated Circuit."], ["RTD", "Resistance Temperature Detector — Platinum RTD measures up to 650°C."], ["LVDT", "Linear Variable Differential Transformer — measures linear displacement."], ["NTC / PTC", "Negative Temperature Coefficient / Positive Temperature Coefficient (Thermistors)."], ["LDR", "Light Dependent Resistor — resistance decreases as light increases."], ["PIR", "Passive Infrared Sensor — detects human motion via heat."], ["PLC", "Programmable Logic Controller — industrial automation controller."], ["OFC", "Optical Fiber Cable — transmits data as light pulses."], ["OTDR", "Optical Time Domain Reflectometer — detects faults/losses in fiber."], ["TIR", "Total Internal Reflection — working principle of optical fiber."], ["LED / LASER", "Light Emitting Diode / Light Amplification by Stimulated Emission of Radiation."], ["PIN / APD", "Positive-Intrinsic-Negative / Avalanche Photodiode (Optical detectors)."], ["WDM", "Wavelength Division Multiplexing — multiple light wavelengths in one fiber."], ["SMF / MMF", "Single Mode Fiber / Multi Mode Fiber."], ["SMPS", "Switched Mode Power Supply — Input: 90V–270V AC, Switching: 15 kHz–1 MHz."], ["UPS", "Uninterruptible Power Supply — Ambient temp: 15°C to 25°C."], ["CVT", "Constant Voltage Transformer — works on Ferro-resonance."], ["AVR", "Automatic Voltage Regulator — stabilizes output voltage."], ["PWM", "Pulse Width Modulation — controls inverter/SMPS output voltage."], ["IGBT", "Insulated Gate Bipolar Transistor — high-power switching device."], ["MOSFET", "Metal Oxide Semiconductor Field Effect Transistor."], ["SCR", "Silicon Controlled Rectifier — power control thyristor."], ["PV", "Photovoltaic — converts sunlight directly into DC electricity."], ["MPPT", "Maximum Power Point Tracking — extracts maximum power from solar panel."], ["TFSC", "Thin Film Solar Cell — lightweight flexible solar cell."], ["Ah", "Ampere-Hour — measures battery storage capacity."], ["IMEI", "International Mobile Equipment Identity — unique 15-digit phone ID."], ["SIM", "Subscriber Identity Module — stores user network identity."], ["GSM", "Global System for Mobile Communications."], ["CDMA", "Code Division Multiple Access."], ["GPRS / EDGE", "General Packet Radio Service / Enhanced Data Rates for GSM Evolution."], ["LTE / VoLTE", "Long Term Evolution (4G) / Voice over LTE."], ["BTS / BSC", "Base Transceiver Station / Base Station Controller."], ["MSC", "Mobile Switching Center — routes mobile calls and SMS."], ["GPS", "Global Positioning System — satellite navigation."], ["LED", "Light Emitting Diode — typical forward current 2 mA to 20 mA."], ["COB", "Chip On Board — high-density LED lighting package."], ["CFL / CCFL", "Compact Fluorescent Lamp / Cold Cathode Fluorescent Lamp (LCD backlight)."], ["LCD", "Liquid Crystal Display — uses liquid crystals and backlight."], ["OLED", "Organic Light Emitting Diode — self-emissive display (no backlight)."], ["TFT", "Thin Film Transistor — active matrix LCD panel."], ["IPS", "In-Plane Switching — LCD panel with wide viewing angles."], ["PDP", "Plasma Display Panel — gas-discharge flat display."], ["LVDS", "Low Voltage Differential Signaling — connects TV mainboard to T-CON."], ["T-CON", "Timing Controller — drives horizontal & vertical signals to LCD panel."], ["OSD", "On Screen Display — TV settings menu shown on screen."], ["PAL", "Phase Alternating Line — TV standard in India (Sub-carrier: 4.43 MHz)."], ["NTSC", "National Television System Committee — TV standard in USA/Japan."], ["SECAM", "Sequential Color with Memory — TV standard in France/Russia."], ["STB", "Set Top Box — decodes digital cable/DTH TV signals."], ["DTH", "Direct To Home — satellite TV broadcasting."], ["IR", "Infrared — used in TV remote controls."], ["CCTV", "Closed Circuit Television — video surveillance system."], ["TVL", "Television Lines — analog camera/TV horizontal resolution."], ["TMDS", "Transition Minimized Differential Signaling — used in HDMI/DVI."]];
+ var notesBg=document.getElementById("emqNotesBg");
+ var notesList=document.getElementById("emqNotesList");
+ var noteSearch=document.getElementById("iNoteSearch");
+ function renderNotes(){
+   var q=(noteSearch?noteSearch.value:"").toLowerCase();
+   notesList.innerHTML=NOTES.filter(function(x){return !q||x[0].toLowerCase().indexOf(q)!==-1||x[1].toLowerCase().indexOf(q)!==-1;})
+     .map(function(x){return '<div class="note-item"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>';}).join("")||'<div style="text-align:center;padding:16px;color:#94a3b8">No matching notes found.</div>';
+ }
+ if(noteSearch)noteSearch.addEventListener("input",renderNotes);
+ document.getElementById("bCloseNotes").onclick=function(){notesBg.classList.remove("show");};
+ notesBg.addEventListener("click",function(e){if(e.target===notesBg)notesBg.classList.remove("show");});
+
+ // 2. COIN THEME SHOP
+ var THEMES=[
+  {id:"default",name:"Emerald Green (Default)",cost:0,grad:"linear-gradient(135deg,#22b653,#119447)"},
+  {id:"blue",name:"Cyber Blue",cost:40,grad:"linear-gradient(135deg,#2563eb,#1d4ed8)"},
+  {id:"purple",name:"Royal Purple",cost:60,grad:"linear-gradient(135deg,#9333ea,#6b21a8)"},
+  {id:"gold",name:"Gold Pro",cost:100,grad:"linear-gradient(135deg,#d97706,#b45309)"},
+  {id:"red",name:"Crimson Neon",cost:120,grad:"linear-gradient(135deg,#e11d48,#9f1239)"}
+ ];
+ function getOwned(){try{var a=JSON.parse(localStorage.getItem(TH_OWN_KEY)||'["default"]');return Array.isArray(a)?a:["default"];}catch(e){return["default"];}}
+ function saveOwned(a){try{localStorage.setItem(TH_OWN_KEY,JSON.stringify(a));}catch(e){}}
+ function applyTheme(id){
+   THEMES.forEach(function(t){if(t.id!=="default")document.body.classList.remove("theme-"+t.id);});
+   if(id&&id!=="default")document.body.classList.add("theme-"+id);
+   try{localStorage.setItem(TH_ACT_KEY,id||"default");}catch(e){}
+ }
+ var shopBg=document.getElementById("emqShopBg");
+ var shopList=document.getElementById("emqShopList");
+ var shopCoins=document.getElementById("emqShopCoins");
+ function renderShop(){
+   var bal=getCoins(), owned=getOwned(), active="default";
+   try{active=localStorage.getItem(TH_ACT_KEY)||"default";}catch(e){}
+   shopCoins.textContent="Your Balance: "+bal+" 🪙";
+   shopList.innerHTML="";
+   THEMES.forEach(function(t){
+     var isOwn=owned.indexOf(t.id)!==-1, isAct=(active===t.id);
+     var row=document.createElement("div"); row.className="theme-card";
+     row.innerHTML='<div class="theme-info"><div class="theme-swatch" style="background:'+t.grad+'"></div><div><div style="font-weight:800;font-size:13.5px">'+t.name+'</div><div style="font-size:11.5px;color:#64748b">'+(t.cost===0?"Free":t.cost+" 🪙 Coins")+'</div></div></div>';
+     var btn=document.createElement("button"); btn.type="button"; btn.className="btn"; btn.style.padding="8px 12px"; btn.style.fontSize="12px";
+     if(isAct){btn.textContent="✓ Active";btn.disabled=true;btn.style.opacity="0.6";}
+     else if(isOwn){btn.textContent="Apply";btn.onclick=function(){applyTheme(t.id);renderShop();};}
+     else{
+       btn.textContent="Unlock ("+t.cost+"🪙)";
+       btn.onclick=function(){
+         if(getCoins()<t.cost){alert("You need "+t.cost+" coins to unlock "+t.name+"! Keep practicing quizzes to earn more coins.");return;}
+         if(spendCoins(t.cost)){owned.push(t.id);saveOwned(owned);applyTheme(t.id);renderShop();alert(t.name+" unlocked and applied!");}
+       };
+     }
+     row.appendChild(btn);
+     shopList.appendChild(row);
+   });
+ }
+ document.getElementById("bCloseShop").onclick=function(){shopBg.classList.remove("show");};
+ shopBg.addEventListener("click",function(e){if(e.target===shopBg)shopBg.classList.remove("show");});
+ try{applyTheme(localStorage.getItem(TH_ACT_KEY)||"default");}catch(e){}
+
+ // 3. BOOKMARKS HELPERS
+ function getBookmarks(){try{var a=JSON.parse(localStorage.getItem(BM_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+ function saveBookmarks(a){try{localStorage.setItem(BM_KEY,JSON.stringify(a));}catch(e){}}
+ function isBookmarked(qText){return getBookmarks().some(function(x){return x.q===qText;});}
+ function toggleBookmark(){
+   var item=window.qs&&window.qs[window.idx]; if(!item)return;
+   var list=getBookmarks();
+   if(isBookmarked(item.q)){list=list.filter(function(x){return x.q!==item.q;});}
+   else{list.push(item);}
+   saveBookmarks(list);
+   updateBmBtn(); updateMegaButtons();
+ }
+ function ensureBmBtn(){
+   var bar=document.querySelector("#vQuiz .box");
+   if(!bar||document.getElementById("bBookmark"))return document.getElementById("bBookmark");
+   var b=document.createElement("button"); b.type="button"; b.id="bBookmark"; b.onclick=toggleBookmark;
+   bar.appendChild(b); return b;
+ }
+ function updateBmBtn(){
+   var b=ensureBmBtn(), item=window.qs&&window.qs[window.idx];
+   if(!b||!item)return;
+   var saved=isBookmarked(item.q);
+   b.classList.toggle("saved",saved);
+   b.textContent=saved?"⭐ Saved":"☆ Save Q";
+ }
+
+ // 4. CHAPTER MASTERY
+ function getMastery(){try{return JSON.parse(localStorage.getItem(MA_KEY)||"{}");}catch(e){return{};}}
+ function saveMastery(m){try{localStorage.setItem(MA_KEY,JSON.stringify(m));}catch(e){}}
+ function decorateChapters(){
+   var m=getMastery();
+   var cards=document.querySelectorAll("#chGrid .ch");
+   for(var i=0;i<cards.length;i++){
+     var id=cards[i].getAttribute("data-id");
+     var best=Number(m[id])||0;
+     var old=cards[i].querySelector(".ch-prog-wrap"); if(old)old.remove();
+     if(best>0){
+       var w=document.createElement("div"); w.className="ch-prog-wrap";
+       w.innerHTML='<div class="ch-prog-top"><span>Best: '+best+'%</span><span>'+(best>=80?"✅ Mastered":"Keep Going")+'</span></div><div class="ch-prog-bar"><div class="ch-prog-fill" style="width:'+best+'%"></div></div>';
+       cards[i].appendChild(w);
+     }
+   }
+ }
+
+ // 5. ADD HOME BUTTONS (BLITZ, BOOKMARKS, NOTES, SHOP)
+ var m50=document.getElementById("bM50");
+ var heroBtns=m50?m50.parentElement:null;
+ if(heroBtns&&!document.getElementById("bBlitz")){
+   var bb=document.createElement("button"); bb.type="button"; bb.id="bBlitz"; bb.className="btn";
+   bb.onclick=function(){
+     var all=[];
+     for(var i=0;i<CHAPTERS.length;i++)for(var j=0;j<CHAPTERS[i].questions.length;j++)all.push(CHAPTERS[i].questions[j]);
+     for(var k=all.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=all[k];all[k]=all[r];all[r]=t;}
+     isBlitz=true; window.title="60-Second Blitz Mode"; window.qs=all; window.runQ();
+   };
+   heroBtns.appendChild(bb);
+
+   var bq=document.createElement("button"); bq.type="button"; bq.id="bSavedQ"; bq.className="btn";
+   bq.onclick=function(){
+     var list=getBookmarks();
+     if(!list.length){alert("No bookmarked questions yet! Tap '☆ Save Q' during any quiz to save important questions here.");return;}
+     isBlitz=false; window.title="Bookmarked Questions"; window.qs=list.slice(); window.runQ();
+   };
+   heroBtns.appendChild(bq);
+
+   var bn=document.createElement("button"); bn.type="button"; bn.id="bNotes"; bn.className="btn"; bn.textContent="📖 Quick Notes";
+   bn.onclick=function(){renderNotes();notesBg.classList.add("show");};
+   heroBtns.appendChild(bn);
+
+   var bs=document.createElement("button"); bs.type="button"; bs.id="bShop"; bs.className="btn"; bs.textContent="🎨 Theme Shop";
+   bs.onclick=function(){renderShop();shopBg.classList.add("show");};
+   heroBtns.appendChild(bs);
+ }
+
+ function updateMegaButtons(){
+   var bb=document.getElementById("bBlitz");
+   if(bb){var best=0;try{best=Number(localStorage.getItem(BL_KEY))||0;}catch(e){}bb.textContent="🔥 60s Blitz"+(best?" (Best: "+best+")":"");}
+   var bq=document.getElementById("bSavedQ");
+   if(bq){bq.textContent="⭐ Saved ("+getBookmarks().length+")";}
+ }
+
+ // HOOKS
+ var oDraw=window.drawCh;
+ if(typeof oDraw==="function")window.drawCh=function(){oDraw();decorateChapters();};
+ var oShow=window.showQ;
+ if(typeof oShow==="function")window.showQ=function(){oShow();updateBmBtn();};
+ var oOpenCh=window.openCh;
+ if(typeof oOpenCh==="function")window.openCh=function(id){isBlitz=false;oOpenCh(id);};
+ var oOpenM=window.openM;
+ if(typeof oOpenM==="function")window.openM=function(n){isBlitz=false;oOpenM(n);};
+ var oRun=window.runQ;
+ if(typeof oRun==="function")window.runQ=function(){
+   oRun();
+   if(isBlitz){window.tLim=60;window.tLeft=60;if(typeof window.showT==="function")window.showT();}
+   updateBmBtn();
+ };
+ var oEnd=window.endQ;
+ if(typeof oEnd==="function")window.endQ=function(to){
+   if(isBlitz){
+     var best=0;try{best=Number(localStorage.getItem(BL_KEY))||0;}catch(e){}
+     if(Number(window.sc)>best){try{localStorage.setItem(BL_KEY,String(window.sc));}catch(e){}}
+     isBlitz=false;
+   }else if(String(window.title||"").indexOf("Ch ")===0 && window.qs && window.qs.length){
+     var cid=String(parseInt(window.title.slice(3),10));
+     var pct=Math.round((Number(window.sc)/window.qs.length)*100);
+     var m=getMastery();
+     if(pct>(Number(m[cid])||0)){m[cid]=pct;saveMastery(m);}
+   }
+   oEnd(to);
+   updateMegaButtons();
+ };
+ var oGoH=window.goH;
+ if(typeof oGoH==="function")window.goH=function(){isBlitz=false;oGoH();decorateChapters();updateMegaButtons();};
+
+ decorateChapters();
+ updateMegaButtons();
+})();
+</script>
+
+<style id="emq-secret-id-style">
+#bSecretId{background:linear-gradient(135deg,#10b981,#047857)!important;color:#fff!important;border:0!important}
+.sid-box{background:#f1f5f9;border:1px dashed #94a3b8;border-radius:12px;padding:10px;font-family:monospace;font-size:11.5px;word-break:break-all;color:#0f172a;margin:8px 0;max-height:90px;overflow-y:auto}
+body.emq-dark .sid-box{background:#0b1120;border-color:#334155;color:#38bdf8}
+.sid-label{font-size:12.5px;font-weight:800;margin-top:10px;display:block}
+</style>
+
+<div id="emqSecretBg" class="emq-sheet-bg">
+  <div class="emq-sheet">
+    <div class="emq-sheet-head"><h3>🔑 Secret Recovery ID</h3><button type="button" class="emq-sheet-close" id="bCloseSecret">✕</button></div>
+    <div class="emq-sheet-body">
+      <p style="font-size:12.5px;color:#64748b;margin:0 0 8px">Save your Secret ID safely. Enter it anytime on any device to restore all your XP, Coins, Themes, and High Scores.</p>
+      <span class="sid-label">Your Secret ID:</span>
+      <div id="emqMySid" class="sid-box">Loading...</div>
+      <button type="button" id="bCopySid" class="btn" style="width:100%;margin-bottom:14px">📋 Copy Secret ID</button>
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+      <span class="sid-label">Login / Restore with Secret ID:</span>
+      <input type="text" id="iRestoreSid" class="inp" placeholder="Paste your EM2-... Secret ID here" style="margin:8px 0">
+      <button type="button" id="bRestoreSid" class="btn" style="width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8)">🔓 Restore My Data</button>
+    </div>
+  </div>
+</div>
+
+<script id="emq-secret-id-script">
+(function(){
+ 'use strict';
+ function getUser(){return String(window.user||(document.getElementById("lUser")||{}).textContent||"Student").trim();}
+ function pKey(u){return "EMQ_GAMIFY_V1_"+String(u||getUser()).trim().toLowerCase();}
+
+ function buildSecretId(){
+   var u=getUser();
+   var g={}; try{g=JSON.parse(localStorage.getItem(pKey(u))||"{}");}catch(e){}
+   var payload={
+     v:1, u:u, g:g,
+     m:JSON.parse(localStorage.getItem("EMQ_CH_MASTERY_V1")||"{}"),
+     th:JSON.parse(localStorage.getItem("EMQ_THEMES_OWNED_V1")||'["default"]'),
+     ta:localStorage.getItem("EMQ_THEME_ACTIVE_V1")||"default",
+     sb:Number(localStorage.getItem("EMQ_SURVIVAL_BEST_V1"))||0,
+     bb:Number(localStorage.getItem("EMQ_BLITZ_BEST_V1"))||0
+   };
+   var json=JSON.stringify(payload);
+   return "EM2-"+btoa(unescape(encodeURIComponent(json)));
+ }
+
+ function restoreSecretId(code){
+   var raw=String(code||"").trim();
+   if(raw.indexOf("EM2-")!==0){alert("Invalid Secret ID! Make sure it starts with EM2-");return;}
+   try{
+     var json=decodeURIComponent(escape(atob(raw.slice(4))));
+     var d=JSON.parse(json);
+     if(!d||!d.u)throw new Error("Bad data");
+     var u=String(d.u).trim();
+     localStorage.setItem("emq_user",u);
+     localStorage.setItem(pKey(u),JSON.stringify(d.g||{}));
+     localStorage.setItem("EMQ_CH_MASTERY_V1",JSON.stringify(d.m||{}));
+     localStorage.setItem("EMQ_THEMES_OWNED_V1",JSON.stringify(d.th||["default"]));
+     localStorage.setItem("EMQ_THEME_ACTIVE_V1",d.ta||"default");
+     localStorage.setItem("EMQ_SURVIVAL_BEST_V1",String(d.sb||0));
+     localStorage.setItem("EMQ_BLITZ_BEST_V1",String(d.bb||0));
+     alert("Data restored successfully for "+u+"! Reloading app...");
+     setTimeout(function(){location.reload();},1200);
+   }catch(e){
+     alert("Could not restore data. Please check that you pasted the complete Secret ID.");
+   }
+ }
+
+ var bg=document.getElementById("emqSecretBg");
+ var box=document.getElementById("emqMySid");
+ var inp=document.getElementById("iRestoreSid");
+
+ document.getElementById("bCloseSecret").onclick=function(){bg.classList.remove("show");};
+ bg.addEventListener("click",function(e){if(e.target===bg)bg.classList.remove("show");});
+
+ document.getElementById("bCopySid").onclick=function(){window.emqCopyText(box.textContent,"Secret ID copied! Save it safely in WhatsApp or Notes.");};
+
+ document.getElementById("bRestoreSid").onclick=function(){
+   restoreSecretId(inp.value);
+ };
+
+ var m50=document.getElementById("bM50");
+ var heroBtns=m50?m50.parentElement:null;
+ if(heroBtns&&!document.getElementById("bSecretId")){
+   var btn=document.createElement("button");
+   btn.type="button"; btn.id="bSecretId"; btn.className="btn";
+   btn.textContent="🔑 Secret ID";
+   btn.onclick=function(){
+     box.textContent=buildSecretId();
+     inp.value="";
+     bg.classList.add("show");
+   };
+   heroBtns.appendChild(btn);
+ }
+})();
+</script>
+
+<script id="emq-no-native-prompt">
+(function(){
+ 'use strict';
+ window.emqCopyText=function(text, okMsg){
+   var t=String(text||"");
+   function done(){alert(okMsg||"Copied to clipboard!");}
+   function fallback(){
+     try{
+       var ta=document.createElement("textarea");
+       ta.value=t;
+       ta.setAttribute("readonly","");
+       ta.style.position="fixed";
+       ta.style.top="-9999px";
+       ta.style.left="-9999px";
+       document.body.appendChild(ta);
+       ta.focus();
+       ta.select();
+       var ok=document.execCommand("copy");
+       document.body.removeChild(ta);
+       if(ok){done();return;}
+     }catch(e){}
+     alert("Long press the text box to copy manually.");
+   }
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(t).then(done).catch(fallback);
+   }else{
+     fallback();
+   }
+ };
+ window.prompt=function(msg, def){
+   alert((msg||"Notice")+(def?"\n\n"+def:""));
+   return null;
+ };
+})();
+</script>
+
+
+
+
+
+
+<script id="emq-home-bgm-script">
+(function(){
+  'use strict';
+  var bgm = new Audio("audio_1.mp3");
+  bgm._isEmqHomeBgm = true;
+  bgm.loop = true;
+  bgm.volume = 0.22;
+  var unlocked = false;
+
+  // Stop any existing <audio> tag playing the same file
+  document.querySelectorAll("audio").forEach(function(a){
+    var src = String(a.currentSrc || a.src || "").toLowerCase();
+    if(src.indexOf("audio_1.mp3".toLowerCase()) !== -1){
+      try{ a.pause(); a.muted = true; }catch(e){}
+    }
+  });
+
+  function isSoundOn(){
+    var dock = document.getElementById("emqSoundDock");
+    if(!dock) return true;
+    return !/sound\s*off|muted/i.test(dock.textContent || "");
+  }
+
+  function isHomeVisible(){
+    var q = document.getElementById("vQuiz");
+    if(q && getComputedStyle(q).display !== "none") return false;
+    return true;
+  }
+
+  function syncBgm(){
+    if(isSoundOn() && isHomeVisible()){
+      if(bgm.paused){
+        var pr = bgm.play();
+        if(pr && pr.catch) pr.catch(function(){});
+      }
+    } else {
+      if(!bgm.paused) bgm.pause();
+    }
+  }
+
+  syncBgm();
+  document.addEventListener("pointerdown", function(){
+    if(!unlocked){ unlocked = true; syncBgm(); }
+  }, {passive:true});
+  document.addEventListener("click", function(){ setTimeout(syncBgm, 120); }, {passive:true});
+
+  var oRun = window.runQ;
+  if(typeof oRun === "function"){
+    window.runQ = function(){ oRun.apply(this, arguments); setTimeout(syncBgm, 80); };
+  }
+  var oGoH = window.goH;
+  if(typeof oGoH === "function"){
+    window.goH = function(){ oGoH.apply(this, arguments); setTimeout(syncBgm, 80); };
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) bgm.pause();
+    else syncBgm();
+  });
+
+  window.emqHomeBgm = bgm;
+})();
+</script>
+
+<script id="emq-sw-reg">
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body></html>
