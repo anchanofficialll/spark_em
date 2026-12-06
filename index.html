@@ -1194,7 +1194,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 .sp-dock{position:fixed;right:14px;bottom:16px;z-index:9990;display:flex;gap:8px}
 .sp-fab{border:none;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;display:flex;align-items:center;gap:5px;color:#fff}
 .sp-fab-prof{background:#2563eb}
-.sp-fab-att{background:#16a34a}
+.sp-fab-att{background:#16a34a}.sp-fab-adm{background:#111827}.sp-hdr-dark{background:#111827}.b-adm{background:#fef3c7;color:#b45309}
 .sp-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,sans-serif}
 .sp-box{background:#fff;color:#111827;width:100%;max-width:440px;max-height:88vh;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 15px 40px rgba(0,0,0,.35)}
 .sp-hdr{color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
@@ -1257,6 +1257,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <div class="sp-dock">
   <button class="sp-fab sp-fab-prof" onclick="openProfileModal()">👤 Profile</button>
+  <button id="admFabBtn" class="sp-fab sp-fab-adm" style="display:none;" onclick="openAdminModal()">👑 Admin</button>
   <button id="attFabBtn" class="sp-fab sp-fab-att" style="display:none;" onclick="openAttModal()">📋 Attendance</button>
 </div>
 
@@ -1269,7 +1270,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     </div>
     <div class="sp-body">
       <div class="sp-card" style="text-align:center;">
-        <div style="font-size:38px;margin-bottom:4px;">👤</div>
+        <div id="profAvatar" onclick="tapSecretAdmin()" style="font-size:38px;margin-bottom:4px;cursor:pointer;user-select:none;">👤</div>
         <div id="profNameDisp" style="font-size:18px;font-weight:800;margin-bottom:4px;">Student</div>
         <div id="profBadge" class="sp-badge b-stu">🎓 Student</div>
         <div style="margin-top:10px;font-size:13px;color:#475569;">
@@ -1293,6 +1294,16 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           <button class="sp-btn sp-blue" style="flex:1;" onclick="checkTgApproval(true)">🔄 Check Status</button>
         </div>
         <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:8px;text-align:center;"></div>
+      </div>
+
+      
+      <div id="admPinBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;color:#92400e;">👑 Admin Unlock</div>
+        <div class="sp-row" style="margin-bottom:0;">
+          <input id="admPinInp" type="password" inputmode="numeric" class="sp-inp" placeholder="Enter Admin PIN">
+          <button class="sp-btn" style="background:#111827;color:#fff;" onclick="unlockAdminRole()">Unlock</button>
+        </div>
+        <div id="admPinErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:6px;"></div>
       </div>
 
       <button id="spLogoutBtn" class="sp-btn" style="width:100%;background:#fee2e2;color:#dc2626;margin-top:4px;" onclick="sparkLogout()">🚪 Logout / Switch Role</button>
@@ -1323,6 +1334,41 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       <div class="sp-ftr">
         <button class="sp-btn sp-green" style="flex:1;" onclick="shareAttWA()">📤 WhatsApp</button>
         <button class="sp-btn sp-gray" style="flex:1;" onclick="copyAttReport()">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ADMIN PAGE MODAL -->
+<div id="admModal" class="sp-modal">
+  <div class="sp-box">
+    <div class="sp-hdr sp-hdr-dark">
+      <span>👑 SPARK EM Admin Panel</span>
+      <button class="sp-close" onclick="closeAdminModal()">×</button>
+    </div>
+    <div class="sp-body">
+      <div class="sp-card" style="background:#fffbeb;border-color:#fde68a;">
+        <div style="font-weight:800;font-size:14px;color:#92400e;margin-bottom:4px;">⚡ Admin Controls</div>
+        <div style="font-size:12px;color:#78350f;">Teacher Login Gate: <strong id="admGateStat">Checking...</strong></div>
+        <div style="font-size:11px;color:#92400e;margin-top:4px;">Telegram bot alli <b>/open</b> athava <b>/close</b> kalsi control madu.</div>
+      </div>
+
+      <div class="sp-card">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Quick Actions</div>
+        <div class="sp-row">
+          <button class="sp-btn sp-green" style="flex:1;" onclick="closeAdminModal();openAttModal();">📋 Open Attendance</button>
+          <button class="sp-btn sp-blue" style="flex:1;" onclick="checkAdminGateStat()">🔄 Refresh Gate</button>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">📢 Send Note to Telegram Bot</div>
+        <div class="sp-row" style="margin-bottom:0;">
+          <input id="admTgMsg" type="text" class="sp-inp" placeholder="Type message to bot...">
+          <button class="sp-btn" style="background:#111827;color:#fff;" onclick="sendAdminNote()">Send</button>
+        </div>
+        <div id="admTgOut" style="font-size:12px;font-weight:700;color:#15803d;margin-top:6px;"></div>
       </div>
     </div>
   </div>
@@ -1363,7 +1409,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   var origAudioPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function(){
     var role = localStorage.getItem(K_ROLE) || "student";
-    if(role === "mam" || role === "pending_mam"){
+    if(role === "mam" || role === "pending_mam" || role === "admin"){
       playDecentChime();
       return Promise.resolve();
     }
@@ -1422,21 +1468,31 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     document.getElementById("profNameDisp").textContent = name;
     document.getElementById("profNameInp").value = name;
     var badge = document.getElementById("profBadge");
-    if(role === "mam"){
+    if(role === "admin"){
+      badge.className = "sp-badge b-adm";
+      badge.textContent = "👑 Admin";
+      document.getElementById("mamVerifyBox").style.display = "none";
+      document.getElementById("attFabBtn").style.display = "flex";
+      document.getElementById("admFabBtn").style.display = "flex";
+    }else if(role === "mam"){
       badge.className = "sp-badge b-mam";
       badge.textContent = "✅ Verified Teacher";
       document.getElementById("mamVerifyBox").style.display = "none";
       document.getElementById("attFabBtn").style.display = "flex";
+      document.getElementById("admFabBtn").style.display = "none";
     }else if(role === "pending_mam"){
       badge.className = "sp-badge b-pend";
       badge.textContent = "⏳ Teacher (Pending)";
       document.getElementById("mamVerifyBox").style.display = "block";
       document.getElementById("attFabBtn").style.display = "none";
+    var ab = document.getElementById("admFabBtn"); if(ab) ab.style.display = "none";
+      document.getElementById("admFabBtn").style.display = "none";
     }else{
       badge.className = "sp-badge b-stu";
       badge.textContent = "🎓 Student";
       document.getElementById("mamVerifyBox").style.display = "none";
       document.getElementById("attFabBtn").style.display = "none";
+      document.getElementById("admFabBtn").style.display = "none";
     }
   }
 
@@ -1581,6 +1637,75 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   refreshUI();
   if(getRole() === "pending_mam") checkTgApproval(false);
 
+  
+  var ADMIN_PIN = "0707";
+  var admTapCount = 0, admTapTimer = null;
+
+  window.tapSecretAdmin = function(){
+    if(getRole() === "admin") return;
+    admTapCount++;
+    clearTimeout(admTapTimer);
+    admTapTimer = setTimeout(function(){ admTapCount = 0; }, 2000);
+    if(admTapCount >= 5){
+      admTapCount = 0;
+      document.getElementById("admPinBox").style.display = "block";
+      document.getElementById("admPinInp").value = "";
+      document.getElementById("admPinErr").textContent = "";
+    }
+  };
+
+  window.unlockAdminRole = function(){
+    var pin = document.getElementById("admPinInp").value.trim();
+    if(pin === ADMIN_PIN){
+      localStorage.setItem(K_ROLE, "admin");
+      document.getElementById("admPinBox").style.display = "none";
+      refreshUI();
+      playDecentChime();
+      sendTg("👑 Admin Logged In\n👤 Name: " + getName() + "\n🆔 ID: " + getUid());
+    }else{
+      document.getElementById("admPinErr").textContent = "Wrong PIN!";
+    }
+  };
+
+  window.openAdminModal = function(){
+    if(getRole() !== "admin") return;
+    document.getElementById("admModal").style.display = "flex";
+    checkAdminGateStat();
+  };
+  window.closeAdminModal = function(){ document.getElementById("admModal").style.display = "none"; };
+
+  window.checkAdminGateStat = function(){
+    var el = document.getElementById("admGateStat");
+    if(!el) return;
+    el.textContent = "Checking...";
+    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates?offset=-20&_=" + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var updates = (data && data.result) ? data.result : [];
+        var isOpen = false;
+        for(var i = updates.length - 1; i >= 0; i--){
+          var m = updates[i].message || updates[i].edited_message;
+          if(m && m.text && String(m.chat.id) === String(TG_CHAT_ID)){
+            var t = m.text.trim().toLowerCase();
+            if(t.indexOf("/open") === 0){ isOpen = true; break; }
+            if(t.indexOf("/close") === 0){ isOpen = false; break; }
+          }
+        }
+        el.textContent = isOpen ? "🟢 OPEN (Visible)" : "🔴 CLOSED (Hidden)";
+      })
+      .catch(function(){ el.textContent = "Offline"; });
+  };
+
+  window.sendAdminNote = function(){
+    var inp = document.getElementById("admTgMsg");
+    var txt = inp.value.trim();
+    if(!txt) return;
+    sendTg("📢 Admin Note:\n" + txt);
+    inp.value = "";
+    document.getElementById("admTgOut").textContent = "✅ Sent to Telegram!";
+    setTimeout(function(){ document.getElementById("admTgOut").textContent = ""; }, 2500);
+  };
+
   window.openProfileModal = function(){ refreshUI(); document.getElementById("profModal").style.display = "flex"; };
   window.closeProfileModal = function(){ document.getElementById("profModal").style.display = "none"; };
 
@@ -1594,7 +1719,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   };
 
   window.openAttModal = function(){
-    if(getRole() !== "mam") return;
+    if(getRole() !== "mam" && getRole() !== "admin") return;
     playDecentChime();
     document.getElementById("attModal").style.display = "flex";
     if(!document.getElementById("attDate").value) document.getElementById("attDate").value = todayStr();
