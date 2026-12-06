@@ -2962,7 +2962,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     display: block;
   }
 
-  /* Gen-Z + Pro Slide Drawer */
+  /* SPARK + Pro Slide Drawer */
   #spMagDrawer {
     position: fixed;
     top: 0;
@@ -3189,14 +3189,14 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </style>
 
 <div id="spMagBackdrop" onclick="sparkCloseMagDrawer()"></div>
-<aside id="spMagDrawer" aria-label="Gen-Z Student Profile Drawer">
+<aside id="spMagDrawer" aria-label="Student Profile Drawer">
   <div class="gz-prof-hero">
     <div class="gz-prof-top">
       <div class="gz-prof-identity">
         <div id="gzAvatar" class="gz-avatar">S</div>
         <div style="min-width:0;">
           <div id="gzStudentName" class="gz-name">Student</div>
-          <div class="gz-tag">Electronic Mechanic • Gen-Z Pro</div>
+          <div class="gz-tag">Electronic Mechanic • ITI Practice</div>
         </div>
       </div>
       <button type="button" class="gz-close-btn" onclick="sparkCloseMagDrawer()"></button>
@@ -3242,7 +3242,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   var ADMIN_PIN = "0707";
   var audioCtx = null;
 
-  // Soft, refined Gen-Z UI sound effect (replaces harsh/loud chimes)
+  // Soft, refined SPARK UI sound effect (replaces harsh/loud chimes)
   window.sparkPlaySoftSound = function(kind){
     try{
       if(localStorage.getItem(SOUND_MUTED_KEY) === "1") return;
@@ -3297,7 +3297,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var badge = document.getElementById("spGenZAudioBadge");
     if(!badge) return;
     var muted = localStorage.getItem(SOUND_MUTED_KEY) === "1";
-    badge.textContent = muted ? " Soft SFX Off" : " Soft SFX On";
+    badge.textContent = muted ? " Sound Off" : " Sound On";
   }
 
   function readJson(k, fb){
@@ -3643,102 +3643,119 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_THREE_IN_ONE_START -->
-<style id="sparkThreeInOneCss">
-  /* Hide separate floating pills so all 3 stay together cleanly in one decent group */
-  #spGenZAudioBadge, #spTopBarDock, #n9TopBar {
+
+
+
+
+
+
+<!-- SPARK_EXACT_LAYOUT_START -->
+<style id="sparkExactLayoutCss">
+  /* Hide standalone triple strip so Profile stays on top, Sound stays at bottom, and Light replaces old dark/light toggle */
+  .sp-triple-group, #spTopBarDock {
     display: none !important;
   }
 
-  .sp-triple-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-    border-radius: 12px;
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    vertical-align: middle;
+  /* Bottom Sound button (clean, decent, no SFX word) */
+  #spBottomSoundBtn {
+    position: fixed !important;
+    bottom: 14px !important;
+    right: 14px !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: 2147483635 !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 10px !important;
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
   }
 
-  .sp-triple-btn {
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(30, 41, 59, 0.85);
-    color: #f1f5f9;
-    border-radius: 9px;
-    padding: 5px 9px;
-    font-size: 11px;
+  /* Replacement Light toggle button styled cleanly in place of old Dark/Light button */
+  .sp-new-light-btn {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    line-height: 1.2;
     pointer-events: auto;
     touch-action: manipulation;
   }
 
-  .sp-triple-btn.active-mode {
-    border-color: rgba(56, 189, 248, 0.65);
-    color: #7dd3fc;
-  }
-
-  body.sp-light-theme {
+  body.sp-light-mode {
     background: #f8fafc !important;
     color: #0f172a !important;
   }
-  body.sp-light-theme .sp-triple-group {
-    background: rgba(241, 245, 249, 0.92);
-    border-color: rgba(15, 23, 42, 0.16);
+  body.sp-light-mode #spBottomSoundBtn {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.25) !important;
   }
-  body.sp-light-theme .sp-triple-btn {
+  body.sp-light-mode .sp-new-light-btn {
     background: #ffffff;
     color: #0f172a;
-    border-color: rgba(15, 23, 42, 0.2);
+    border-color: rgba(15, 23, 42, 0.25);
   }
 </style>
 
 <script>
 (function(){
-  var SOUND_KEY = "spark_em_soft_sound_muted_v1";
-  var LIGHT_KEY = "spark_em_light_mode_v1";
+  var SOUND_MUTED_KEY = "spark_em_soft_sound_muted_v1";
+  var LIGHT_MODE_KEY = "spark_em_light_mode_v1";
 
   function isSoundOn(){
-    return localStorage.getItem(SOUND_KEY) !== "1";
+    return localStorage.getItem(SOUND_MUTED_KEY) !== "1";
   }
 
   function isLightOn(){
-    return localStorage.getItem(LIGHT_KEY) === "1";
+    return localStorage.getItem(LIGHT_MODE_KEY) === "1";
   }
 
-  function applyLightMode(on){
-    try{ localStorage.setItem(LIGHT_KEY, on ? "1" : "0"); }catch(e){}
-    if(document.body){
-      document.body.classList.toggle("sp-light-theme", !!on);
+  function playDecentClick(){
+    if(!isSoundOn()) return;
+    if(typeof window.n9PlaySound === "function"){
+      window.n9PlaySound("tap");
     }
-    syncTripleButtons();
+  }
+
+  function setLightState(on){
+    try{ localStorage.setItem(LIGHT_MODE_KEY, on ? "1" : "0"); }catch(e){}
+    if(document.body){
+      document.body.classList.toggle("sp-light-mode", !!on);
+    }
+    // Also sync any existing dark-mode class names if the underlying app uses them
+    if(document.documentElement){
+      document.documentElement.classList.toggle("light-mode", !!on);
+      document.documentElement.classList.toggle("light", !!on);
+    }
+    syncLabels();
+  }
+
+  function toggleLight(ev){
+    if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){} }
+    setLightState(!isLightOn());
+    playDecentClick();
   }
 
   function toggleSound(ev){
     if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){} }
     var nextOn = !isSoundOn();
-    try{ localStorage.setItem(SOUND_KEY, nextOn ? "0" : "1"); }catch(e){}
-    if(nextOn && typeof window.n9PlaySound === "function"){
-      window.n9PlaySound("tap");
-    }
-    syncTripleButtons();
+    try{ localStorage.setItem(SOUND_MUTED_KEY, nextOn ? "0" : "1"); }catch(e){}
+    if(nextOn) playDecentClick();
+    syncLabels();
   }
 
-  function toggleLight(ev){
+  function openTopProfile(ev){
     if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){} }
-    applyLightMode(!isLightOn());
-    if(isSoundOn() && typeof window.n9PlaySound === "function"){
-      window.n9PlaySound("tap");
-    }
-  }
-
-  function openProfile(ev){
-    if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){} }
-    if(isSoundOn() && typeof window.n9PlaySound === "function"){
-      window.n9PlaySound("tap");
-    }
+    playDecentClick();
     if(typeof window.n9OpenDrawer === "function"){
       window.n9OpenDrawer();
     } else if(typeof window.sparkOpenMagDrawer === "function"){
@@ -3746,107 +3763,106 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   }
 
-  function createTripleBar(){
-    var wrap = document.createElement("div");
-    wrap.className = "sp-triple-group";
-    wrap.setAttribute("data-sp-triple", "1");
+  // 1. Replace old Dark/Light button with our new Light toggle button
+  function replaceOldLightControl(){
+    if(document.querySelector(".sp-new-light-btn")) return;
 
-    var pBtn = document.createElement("button");
-    pBtn.type = "button";
-    pBtn.className = "sp-triple-btn sp-btn-profile active-mode";
-    pBtn.textContent = "Profile";
-    pBtn.addEventListener("click", openProfile, true);
-
-    var sBtn = document.createElement("button");
-    sBtn.type = "button";
-    sBtn.className = "sp-triple-btn sp-btn-sound";
-    sBtn.textContent = "Sound";
-    sBtn.addEventListener("click", toggleSound, true);
-
-    var lBtn = document.createElement("button");
-    lBtn.type = "button";
-    lBtn.className = "sp-triple-btn sp-btn-light";
-    lBtn.textContent = "Light";
-    lBtn.addEventListener("click", toggleLight, true);
-
-    wrap.appendChild(pBtn);
-    wrap.appendChild(sBtn);
-    wrap.appendChild(lBtn);
-    return wrap;
-  }
-
-  function mountTripleInHeader(){
-    if(!document.body) return;
-    if(document.querySelector(".sp-triple-group")){
-      syncTripleButtons();
-      return;
-    }
-    // Place cleanly inside existing top header/nav bar if present, else inside first container
-    var target =
-      document.querySelector("header, nav, .header, .top-bar, .topbar, .navbar") ||
-      document.body.firstElementChild ||
-      document.body;
-
-    if(target){
-      target.appendChild(createTripleBar());
-    }
-    syncTripleButtons();
-  }
-
-  function syncTripleButtons(){
-    var sOn = isSoundOn();
-    var lOn = isLightOn();
-    document.querySelectorAll(".sp-btn-sound").forEach(function(b){
-      b.textContent = sOn ? "Sound: On" : "Sound: Off";
-    });
-    document.querySelectorAll(".sp-btn-light").forEach(function(b){
-      b.textContent = lOn ? "Light: On" : "Light: Off";
-    });
-  }
-
-  applyLightMode(isLightOn());
-  mountTripleInHeader();
-  setInterval(mountTripleInHeader, 1200);
-})();
-</script>
-<!-- SPARK_THREE_IN_ONE_END -->
-
-
-<!-- SPARK_HIDE_OLD_CONTROLS_START -->
-<script>
-(function(){
-  function hideOldDuplicateControls(){
-    var nodes = document.querySelectorAll("button, a, [role='button'], div, span, label");
-    nodes.forEach(function(el){
-      if(!el) return;
-      // Keep our new 3-in-1 group, drawer, name modal, and teacher portal intact
-      if(
-        (el.closest && (
-          el.closest(".sp-triple-group") ||
-          el.closest("#n9ProfileDrawer") ||
-          el.closest("#n9TeacherModal") ||
-          el.closest("#n9NameModal")
-        ))
-      ) return;
-
+    var all = document.querySelectorAll("button, a, [role='button'], div, span");
+    for(var i = 0; i < all.length; i++){
+      var el = all[i];
+      if(!el || (el.closest && (el.closest("#n9ProfileDrawer") || el.closest("#n9TeacherModal") || el.closest("#n9NameModal")))) continue;
       var txt = (el.innerText || el.textContent || "").trim().toLowerCase();
-      var aria = ((el.getAttribute("aria-label") || "") + " " + (el.title || "") + " " + (el.id || "")).toLowerCase();
+      var idcls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+      if(
+        txt === "dark" || txt === "light" || txt === "dark mode" || txt === "light mode" ||
+        txt === "theme" || txt === "light: on" || txt === "light: off" ||
+        /\b(theme-toggle|dark-toggle|light-toggle|theme_btn)\b/.test(idcls)
+      ){
+        var newBtn = document.createElement("button");
+        newBtn.type = "button";
+        newBtn.className = "sp-new-light-btn";
+        newBtn.addEventListener("click", toggleLight, true);
+        el.parentNode.replaceChild(newBtn, el);
+        return;
+      }
+    }
 
-      // Match old standalone Sound / Light / Theme / Profile buttons or icon toggles
-      var isOldSound = /^(sound|mute|unmute|audio|volume|🔊|🔇|🔈|🔉)$/.test(txt) || /\b(sound-btn|mute-btn|audio-toggle)\b/.test(aria);
-      var isOldLight = /^(light|dark|theme|mode|☀|☀️|🌙|💡)$/.test(txt) || /\b(theme-btn|dark-mode|light-mode|theme-toggle)\b/.test(aria);
-      var isOldProfile = /^(profile|my profile|👤)$/.test(txt) || /\b(profile-btn|user-profile-btn)\b/.test(aria);
+    // Fallback: mount inside top actions if no old theme button existed
+    var topActions = document.querySelector(".n9-top-actions");
+    if(topActions){
+      var fbBtn = document.createElement("button");
+      fbBtn.type = "button";
+      fbBtn.className = "sp-new-light-btn";
+      fbBtn.addEventListener("click", toggleLight, true);
+      topActions.appendChild(fbBtn);
+    }
+  }
 
-      if((isOldSound || isOldLight || isOldProfile) && txt.length <= 16){
-        el.style.setProperty("display", "none", "important");
+  // 2. Keep Profile only on top; hide any bottom/extra duplicate Profile buttons
+  function enforceTopProfileOnly(){
+    var topBtn = document.getElementById("n9ProfileBtn");
+    if(topBtn){
+      topBtn.style.setProperty("display", "inline-flex", "important");
+      topBtn.addEventListener("click", openTopProfile, true);
+    }
+
+    document.querySelectorAll("button, a, [role='button']").forEach(function(el){
+      if(!el || el.id === "n9ProfileBtn") return;
+      if(el.closest && (el.closest("#n9ProfileDrawer") || el.closest("#n9TeacherModal") || el.closest("#n9NameModal"))) return;
+      var txt = (el.innerText || el.textContent || "").trim().toLowerCase();
+      if(txt === "profile" || txt === "my profile"){
+        var rect = el.getBoundingClientRect();
+        // Hide bottom or duplicate profile buttons so Profile stays cleanly on top
+        if(rect.top > window.innerHeight * 0.45){
+          el.style.setProperty("display", "none", "important");
+        }
       }
     });
   }
 
-  hideOldDuplicateControls();
-  setInterval(hideOldDuplicateControls, 800);
+  // 3. Remove top sound button; keep Sound at bottom cleanly
+  function enforceBottomSoundOnly(){
+    var topSnd = document.getElementById("n9SoundBtn");
+    if(topSnd) topSnd.style.setProperty("display", "none", "important");
+
+    var oldBadge = document.getElementById("spGenZAudioBadge");
+    if(oldBadge) oldBadge.style.setProperty("display", "none", "important");
+
+    if(!document.body) return;
+    var bBtn = document.getElementById("spBottomSoundBtn");
+    if(!bBtn){
+      bBtn = document.createElement("button");
+      bBtn.id = "spBottomSoundBtn";
+      bBtn.type = "button";
+      bBtn.addEventListener("click", toggleSound, true);
+      document.body.appendChild(bBtn);
+    }
+  }
+
+  function syncLabels(){
+    var sOn = isSoundOn();
+    var lOn = isLightOn();
+    var bBtn = document.getElementById("spBottomSoundBtn");
+    if(bBtn){
+      bBtn.textContent = sOn ? "Sound: On" : "Sound: Off";
+    }
+    document.querySelectorAll(".sp-new-light-btn").forEach(function(btn){
+      btn.textContent = lOn ? "Light: On" : "Light: Off";
+    });
+  }
+
+  function runAll(){
+    replaceOldLightControl();
+    enforceTopProfileOnly();
+    enforceBottomSoundOnly();
+    syncLabels();
+  }
+
+  setLightState(isLightOn());
+  runAll();
+  setInterval(runAll, 1000);
 })();
 </script>
-<!-- SPARK_HIDE_OLD_CONTROLS_END -->
+<!-- SPARK_EXACT_LAYOUT_END -->
 
 </body></html>
