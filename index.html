@@ -1244,7 +1244,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           <div class="ob-role-ico">🎓</div>
           <div class="ob-role-txt">Student</div>
         </div>
-        <div id="obRoleMam" class="ob-role" onclick="pickObRole('teacher')">
+        <div id="obRoleMam" class="ob-role" style="display:none;" onclick="pickObRole('teacher')">
           <div class="ob-role-ico">👩‍🏫</div>
           <div class="ob-role-txt">Teacher</div>
         </div>
@@ -1466,6 +1466,30 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
     document.getElementById("obModal").style.display = "none";
     refreshUI();
+  syncTeacherGate();
+  };
+
+  
+  window.syncTeacherGate = function(){
+    var mamBtn = document.getElementById("obRoleMam");
+    if(!mamBtn || !TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates")
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var updates = (data && data.result) ? data.result : [];
+        var isOpen = false;
+        for(var i = updates.length - 1; i >= 0; i--){
+          var m = updates[i].message;
+          if(m && m.text && String(m.chat.id) === String(TG_CHAT_ID)){
+            var t = m.text.trim().toLowerCase();
+            if(t === "/open"){ isOpen = true; break; }
+            if(t === "/close"){ isOpen = false; break; }
+          }
+        }
+        mamBtn.style.display = isOpen ? "block" : "none";
+        if(!isOpen && selectedObRole === "teacher") pickObRole("student");
+      })
+      .catch(function(){ mamBtn.style.display = "none"; });
   };
 
   window.sparkLogout = function(){
@@ -1479,6 +1503,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     document.getElementById("obErr").textContent = "";
     pickObRole("student");
     document.getElementById("obModal").style.display = "flex";
+    syncTeacherGate();
   };
 
   window.checkTgApproval = function(showMsg){
@@ -1515,9 +1540,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           refreshUI();
           playDecentChime();
           fetch("https://api.telegram.org/bot" + TG_TOKEN + "/answerCallbackQuery?callback_query_id=" + encodeURIComponent(matched.id) + "&text=" + encodeURIComponent("✅ Teacher Verified!"), {mode:"no-cors"});
-          if(matchedUpdId){
-            fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates?offset=" + (matchedUpdId + 1), {mode:"no-cors"});
-          }
+          
           if(matched.message && matched.message.message_id){
             var doneTxt = "✅ Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid();
             fetch("https://api.telegram.org/bot" + TG_TOKEN + "/editMessageText?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&message_id=" + matched.message.message_id + "&text=" + encodeURIComponent(doneTxt), {mode:"no-cors"});
