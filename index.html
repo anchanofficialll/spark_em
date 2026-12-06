@@ -2504,80 +2504,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_LB_AUTOSYNC_END -->
 
 
-<!-- SPARK_ADMIN_SFX_START -->
-<script>
-(function(){
-  var audioCtx = null;
 
-  function ensureAudioCtx(){
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if(!Ctx) return null;
-    if(!audioCtx){
-      audioCtx = new Ctx();
-    }
-    if(audioCtx.state === "suspended" && audioCtx.resume){
-      audioCtx.resume().catch(function(){});
-    }
-    return audioCtx;
-  }
-
-  // Distinct crisp tone for Admin actions (different from standard student click/answer tones)
-  window.sparkPlayAdminSound = function(type){
-    try{
-      var ctx = ensureAudioCtx();
-      if(!ctx) return;
-      var now = ctx.currentTime;
-      var notes = (type === "denied") ? [310, 210] : [587.33, 880, 1174.66]; // D5 -> A5 -> D6 chime
-      notes.forEach(function(freq, idx){
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = (type === "denied") ? "sawtooth" : "triangle";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-
-        gain.gain.setValueAtTime(0.001, now + idx * 0.065);
-        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.065 + 0.16);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.065);
-        osc.stop(now + idx * 0.065 + 0.17);
-      });
-    }catch(e){}
-  };
-
-  function isAdminElement(el){
-    if(!el) return false;
-    var bag = (
-      (el.id || "") + " " +
-      (el.className || "") + " " +
-      (el.getAttribute && (el.getAttribute("data-role") || el.getAttribute("aria-label") || "")) + " " +
-      (el.textContent || "")
-    ).toLowerCase();
-    if(bag.length > 220) bag = bag.slice(0, 220);
-    return /\b(admin|@adm\s*sanketh|0707)\b/.test(bag);
-  }
-
-  document.addEventListener("click", function(e){
-    var t = e.target;
-    if(!t) return;
-    var target = t.closest("button, a, [role='button'], div, span, li") || t;
-    if(isAdminElement(target)){
-      window.sparkPlayAdminSound("grant");
-    }
-  }, true);
-
-  document.addEventListener("input", function(e){
-    var inp = e.target;
-    if(!inp || inp.tagName !== "INPUT") return;
-    var val = (inp.value || "").trim().toLowerCase();
-    if(val === "0707" || val === "@adm sanketh" || val === "admin"){
-      window.sparkPlayAdminSound("grant");
-    }
-  }, true);
-})();
-</script>
-<!-- SPARK_ADMIN_SFX_END -->
 
 
 
@@ -2976,29 +2903,216 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_JOSH_OVERHAUL_END -->
 
 
-<!-- SPARK_TEACHER_ATT_PROFILE_START -->
-<style id="sparkTeacherProfileCss">
-  .sp-teacher-inline-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: 8px;
-    padding: 7px 12px;
-    border-radius: 10px;
-    border: 1.5px solid #38bdf8;
-    background: linear-gradient(135deg, #0f172a, #1e293b);
-    color: #e0f2fe;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    pointer-events: auto;
-    touch-action: manipulation;
+
+
+
+
+
+
+<!-- SPARK_GENZ_UPGRADE_START -->
+<style id="sparkGenZProCss">
+  :root {
+    --gz-bg: #070b14;
+    --gz-surface: #0f172a;
+    --gz-surface-2: #162036;
+    --gz-border: rgba(56, 189, 248, 0.26);
+    --gz-cyan: #22d3ee;
+    --gz-violet: #a855f7;
+    --gz-lime: #4ade80;
+    --gz-amber: #fbbf24;
+    --gz-text: #f8fafc;
+    --gz-muted: #94a3b8;
   }
 
+  body.sp-josh-active {
+    background: radial-gradient(circle at 80% 0%, rgba(168, 85, 247, 0.14), transparent 45%),
+                radial-gradient(circle at 12% 15%, rgba(34, 211, 238, 0.14), transparent 48%),
+                var(--gz-bg) !important;
+    color: var(--gz-text) !important;
+  }
+
+  /* Move sound/status pill from top-right to bottom-right cleanly */
+  #spUserPill, #spGenZAudioBadge {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 14px !important;
+    right: 14px !important;
+    left: auto !important;
+    z-index: 2147483635 !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(34, 211, 238, 0.45) !important;
+    border-radius: 999px !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+    cursor: pointer !important;
+  }
+
+  #spMagBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483644;
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(4px);
+    display: none;
+  }
+  #spMagBackdrop.open {
+    display: block;
+  }
+
+  /* Gen-Z + Pro Slide Drawer */
+  #spMagDrawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 85%;
+    max-width: 345px;
+    height: 100vh;
+    z-index: 2147483646;
+    background: linear-gradient(180deg, #0c1426 0%, #080d19 100%);
+    color: var(--gz-text);
+    border-right: 1px solid var(--gz-border);
+    box-shadow: 16px 0 44px rgba(0, 0, 0, 0.72);
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #spMagDrawer.open {
+    transform: translateX(0);
+  }
+
+  .gz-prof-hero {
+    padding: 18px 16px 16px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(168, 85, 247, 0.16));
+    border-bottom: 1px solid var(--gz-border);
+  }
+  .gz-prof-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .gz-prof-identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .gz-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--gz-cyan), var(--gz-violet));
+    color: #050814;
+    font-weight: 900;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .gz-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gz-tag {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--gz-cyan);
+    text-transform: uppercase;
+  }
+  .gz-close-btn {
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .gz-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .gz-mini-box {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 11px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .gz-mini-box b {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .gz-mini-box span {
+    font-size: 10px;
+    color: var(--gz-muted);
+    font-weight: 700;
+  }
+
+  .gz-menu-list {
+    padding: 10px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .gz-menu-item {
+    width: 100%;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f1f5f9;
+    border-radius: 12px;
+    padding: 12px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .gz-menu-item:active {
+    transform: scale(0.99);
+    border-color: var(--gz-cyan);
+  }
+  .gz-menu-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gz-pill-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--gz-cyan);
+  }
+
+  /* Teacher Portal Modal */
   #spTeacherModal {
     position: fixed;
     inset: 0;
-    z-index: 2147483645;
+    z-index: 2147483647;
     display: none;
     align-items: center;
     justify-content: center;
@@ -3009,173 +3123,182 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   #spTeacherModal.open {
     display: flex;
   }
-  .sp-t-card {
+  .gz-t-card {
     width: 100%;
     max-width: 430px;
     max-height: 86vh;
     overflow-y: auto;
-    background: #0f172a;
+    background: #0d1526;
     color: #f8fafc;
-    border: 1.5px solid #38bdf8;
+    border: 1.5px solid rgba(34, 211, 238, 0.45);
     border-radius: 18px;
     padding: 18px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
   }
-  .sp-t-head {
+  .gz-t-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
     padding-bottom: 10px;
     margin-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   }
-  .sp-t-head h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 900;
-    color: #38bdf8;
-  }
-  .sp-t-close {
-    border: none;
-    background: #1e293b;
-    color: #cbd5e1;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .sp-t-box {
-    background: #1e293b;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 12px;
+  .gz-t-panel {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 13px;
     padding: 12px;
     margin-bottom: 12px;
   }
-  .sp-t-input {
+  .gz-t-input {
     width: 100%;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid #475569;
-    background: #0b1324;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #070c17;
     color: #ffffff;
     font-size: 13px;
     box-sizing: border-box;
-    margin: 6px 0 10px;
+    margin-top: 6px;
   }
-  .sp-t-btn {
-    padding: 9px 13px;
+  .gz-t-btn {
     border: none;
     border-radius: 10px;
+    padding: 9px 12px;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
+    margin-top: 8px;
     margin-right: 6px;
-    margin-top: 4px;
   }
-  .sp-t-btn.primary { background: #0284c7; color: #ffffff; }
-  .sp-t-btn.success { background: #16a34a; color: #ffffff; }
-  .sp-t-btn.warn { background: #d97706; color: #ffffff; }
-  .sp-t-btn.danger { background: #dc2626; color: #ffffff; }
+  .gz-t-btn.cyan { background: #06b6d4; color: #04101e; }
+  .gz-t-btn.green { background: #22c55e; color: #05160c; }
+  .gz-t-btn.amber { background: #f59e0b; color: #181003; }
+  .gz-t-btn.red { background: #ef4444; color: #ffffff; }
+  .gz-t-btn.ghost { background: #1e293b; color: #e2e8f0; }
 
-  .sp-att-row {
+  .gz-roll-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
-    font-size: 13px;
-  }
-
-  /* Slide-in Profile Drawer */
-  #spProfileBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483644;
-    background: rgba(2, 6, 23, 0.65);
-    display: none;
-  }
-  #spProfileBackdrop.open {
-    display: block;
-  }
-  #spProfileDrawer {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 84%;
-    max-width: 330px;
-    height: 100vh;
-    z-index: 2147483646;
-    background: linear-gradient(170deg, #0b1326 0%, #111f3d 100%);
-    color: #f8fafc;
-    border-left: 1.5px solid #38bdf8;
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.75);
-    transform: translateX(100%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    padding: 18px 16px;
-    box-sizing: border-box;
-    overflow-y: auto;
-  }
-  #spProfileDrawer.open {
-    transform: translateX(0);
-  }
-  .sp-prof-card {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
-  .sp-prof-stat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 8px;
-  }
-  .sp-prof-stat {
-    background: #0f172a;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 10px;
-    padding: 8px;
-    text-align: center;
-  }
-  .sp-prof-stat b {
-    display: block;
-    font-size: 16px;
-    color: #38bdf8;
-  }
-  .sp-prof-stat span {
-    font-size: 11px;
-    color: #94a3b8;
+    padding: 8px 4px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 12px;
   }
 </style>
 
-<!-- Teacher Session & Admin Approval Modal -->
+<div id="spMagBackdrop" onclick="sparkCloseMagDrawer()"></div>
+<aside id="spMagDrawer" aria-label="Gen-Z Student Profile Drawer">
+  <div class="gz-prof-hero">
+    <div class="gz-prof-top">
+      <div class="gz-prof-identity">
+        <div id="gzAvatar" class="gz-avatar">S</div>
+        <div style="min-width:0;">
+          <div id="gzStudentName" class="gz-name">Student</div>
+          <div class="gz-tag">Electronic Mechanic • Gen-Z Pro</div>
+        </div>
+      </div>
+      <button type="button" class="gz-close-btn" onclick="sparkCloseMagDrawer()">✕</button>
+    </div>
+
+    <div class="gz-mini-stats">
+      <div class="gz-mini-box">
+        <b id="gzAttStat">0%</b>
+        <span>Attendance</span>
+      </div>
+      <div class="gz-mini-box">
+        <b id="gzCoinsStat">0</b>
+        <span>Coins</span>
+      </div>
+      <div class="gz-mini-box">
+        <b id="gzPtsStat">0</b>
+        <span>Points</span>
+      </div>
+    </div>
+  </div>
+  <div id="spMagDrawerBody" class="gz-menu-list"></div>
+</aside>
+
 <div id="spTeacherModal" role="dialog" aria-modal="true">
-  <div class="sp-t-card">
-    <div class="sp-t-head">
-      <h3>Teacher Attendance Session</h3>
-      <button type="button" class="sp-t-close" onclick="sparkCloseTeacherModal()">Close</button>
+  <div class="gz-t-card">
+    <div class="gz-t-head">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:#22d3ee;">Teacher Attendance Portal</div>
+        <div style="font-size:11px;color:#94a3b8;">Admin PIN Submit & Approval Required</div>
+      </div>
+      <button type="button" class="gz-t-btn ghost" style="margin:0;" onclick="sparkCloseTeacherModal()">Close</button>
     </div>
     <div id="spTeacherModalBody"></div>
   </div>
 </div>
-
-<!-- Slide-to-View Profile Drawer -->
-<div id="spProfileBackdrop" onclick="sparkCloseProfileDrawer()"></div>
-<aside id="spProfileDrawer" aria-label="Student Profile Drawer">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-    <strong style="font-size:16px;color:#38bdf8;">Student Profile</strong>
-    <button type="button" class="sp-t-close" onclick="sparkCloseProfileDrawer()">✕</button>
-  </div>
-  <div id="spProfileDrawerBody"></div>
-</aside>
 
 <script>
 (function(){
   var TEACHER_REQ_KEY = "spark_em_teacher_requests_v1";
   var TEACHER_ACTIVE_KEY = "spark_em_active_teacher_v1";
   var ATTENDANCE_DB_KEY = "spark_em_attendance_records_v1";
+  var SOUND_MUTED_KEY = "spark_em_soft_sound_muted_v1";
   var ADMIN_PIN = "0707";
+  var audioCtx = null;
+
+  // Soft, refined Gen-Z UI sound effect (replaces harsh/loud chimes)
+  window.sparkPlaySoftSound = function(kind){
+    try{
+      if(localStorage.getItem(SOUND_MUTED_KEY) === "1") return;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      if(!audioCtx) audioCtx = new Ctx();
+      if(audioCtx.state === "suspended" && audioCtx.resume){
+        audioCtx.resume().catch(function(){});
+      }
+      var now = audioCtx.currentTime;
+      var freq = (kind === "approve") ? 659.25 : (kind === "error" ? 261.63 : 523.25);
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0008, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }catch(e){}
+  };
+
+  // Backwards-compatible hook using soft sound
+  window.sparkPlayAdminSound = function(type){
+    window.sparkPlaySoftSound(type === "denied" ? "error" : "approve");
+  };
+
+  function mountBottomRightSoundPill(){
+    if(!document.body) return;
+    var badge = document.getElementById("spGenZAudioBadge");
+    if(!badge){
+      badge = document.createElement("button");
+      badge.id = "spGenZAudioBadge";
+      badge.type = "button";
+      badge.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        var muted = localStorage.getItem(SOUND_MUTED_KEY) === "1";
+        localStorage.setItem(SOUND_MUTED_KEY, muted ? "0" : "1");
+        updateSoundBadgeText();
+        if(muted) window.sparkPlaySoftSound("tap");
+      };
+      document.body.appendChild(badge);
+    }
+    updateSoundBadgeText();
+  }
+
+  function updateSoundBadgeText(){
+    var badge = document.getElementById("spGenZAudioBadge");
+    if(!badge) return;
+    var muted = localStorage.getItem(SOUND_MUTED_KEY) === "1";
+    badge.textContent = muted ? "🔇 Soft SFX Off" : "🎧 Soft SFX On";
+  }
 
   function readJson(k, fb){
     try{
@@ -3201,576 +3324,110 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  function getStudentAttendanceSummary(studentName){
-    var db = readJson(ATTENDANCE_DB_KEY, {});
-    var dates = Object.keys(db);
-    var total = 0, present = 0;
-    dates.forEach(function(dt){
-      var dayMap = db[dt] || {};
-      if(dayMap[studentName] === "P" || dayMap[studentName] === "A"){
-        total++;
-        if(dayMap[studentName] === "P") present++;
-      }
-    });
-    var pct = total ? Math.round((present / total) * 100) : 0;
-    return { total: total, present: present, pct: pct };
-  }
-
-  // 1. Place "Teacher Portal" button right beside existing Attendance options
-  function injectTeacherOptionBesideAttendance(){
-    var candidates = document.querySelectorAll("button, a, [role='button'], div, span, label, h2, h3");
-    candidates.forEach(function(el){
-      if(el.closest && (el.closest("#spTeacherModal") || el.closest("#spProfileDrawer"))) return;
-      if(el.dataset.spTeacherAttached) return;
-      var txt = (el.textContent || "").trim();
-      if(!txt || txt.length > 40) return;
-      if(/\battendance\b/i.test(txt)){
-        var parent = el.parentElement;
-        if(!parent || parent.querySelector(".sp-teacher-inline-btn")) return;
-        el.dataset.spTeacherAttached = "1";
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sp-teacher-inline-btn";
-        btn.textContent = "Teacher Portal";
-        btn.onclick = function(ev){
-          ev.preventDefault();
-          ev.stopPropagation();
-          window.sparkOpenTeacherModal();
-        };
-        el.insertAdjacentElement("afterend", btn);
-      }
-    });
-  }
-
-  // 2. Teacher Session + Admin Approval Workflow
-  window.sparkOpenTeacherModal = function(){
-    renderTeacherModal();
-    var m = document.getElementById("spTeacherModal");
-    if(m) m.classList.add("open");
-  };
-
-  window.sparkCloseTeacherModal = function(){
-    var m = document.getElementById("spTeacherModal");
-    if(m) m.classList.remove("open");
-  };
-
-  window.sparkRequestTeacherAccess = function(){
-    var inp = document.getElementById("spTeacherNameInput");
-    var tName = (inp && inp.value || "").trim();
-    if(tName.length < 2){
-      alert("Please enter Teacher Name first.");
-      return;
-    }
-    var reqs = readJson(TEACHER_REQ_KEY, {});
-    var id = tName.toLowerCase().replace(/[^a-z0-9_]/g, "_");
-    if(!reqs[id]){
-      reqs[id] = { id: id, name: tName, status: "pending", requestedAt: Date.now() };
-    } else if(reqs[id].status !== "approved"){
-      reqs[id].status = "pending";
-      reqs[id].name = tName;
-    }
-    writeJson(TEACHER_REQ_KEY, reqs);
-    localStorage.setItem(TEACHER_ACTIVE_KEY, id);
-    renderTeacherModal();
-  };
-
-  window.sparkAdminApproveTeacher = function(teacherId, approve){
-    var pin = prompt("Enter Admin PIN to " + (approve ? "Approve" : "Reject") + " Teacher:");
-    if(pin !== ADMIN_PIN){
-      alert("Invalid Admin PIN!");
-      return;
-    }
-    var reqs = readJson(TEACHER_REQ_KEY, {});
-    if(reqs[teacherId]){
-      reqs[teacherId].status = approve ? "approved" : "rejected";
-      reqs[teacherId].reviewedAt = Date.now();
-      writeJson(TEACHER_REQ_KEY, reqs);
-      if(approve){
-        localStorage.setItem(TEACHER_ACTIVE_KEY, teacherId);
-      }
-    }
-    renderTeacherModal();
-  };
-
-  window.sparkMarkStudentAttendance = function(studentName, status){
-    var today = getTodayKey();
-    var db = readJson(ATTENDANCE_DB_KEY, {});
-    if(!db[today]) db[today] = {};
-    db[today][studentName] = status;
-    writeJson(ATTENDANCE_DB_KEY, db);
-    renderTeacherModal();
-  };
-
-  window.sparkAddStudentToRoll = function(){
-    var inp = document.getElementById("spNewRollStudent");
-    var sName = (inp && inp.value || "").trim();
-    if(!sName) return;
-    var today = getTodayKey();
-    var db = readJson(ATTENDANCE_DB_KEY, {});
-    if(!db[today]) db[today] = {};
-    if(!db[today][sName]) db[today][sName] = "P";
-    writeJson(ATTENDANCE_DB_KEY, db);
-    inp.value = "";
-    renderTeacherModal();
-  };
-
-  function getAllKnownStudents(){
-    var set = {};
-    var cur = getStudentName();
-    if(cur) set[cur] = true;
-    var db = readJson(ATTENDANCE_DB_KEY, {});
-    Object.keys(db).forEach(function(dt){
-      Object.keys(db[dt] || {}).forEach(function(st){ set[st] = true; });
-    });
-    return Object.keys(set);
-  }
-
-  function renderTeacherModal(){
-    var body = document.getElementById("spTeacherModalBody");
-    if(!body) return;
-    var reqs = readJson(TEACHER_REQ_KEY, {});
-    var activeId = localStorage.getItem(TEACHER_ACTIVE_KEY) || "";
-    var activeRec = reqs[activeId] || null;
-    var reqList = Object.values(reqs);
-
-    var html = "";
-
-    if(activeRec && activeRec.status === "approved"){
-      var today = getTodayKey();
-      var db = readJson(ATTENDANCE_DB_KEY, {});
-      var todayMap = db[today] || {};
-      var students = getAllKnownStudents();
-
-      html += '<div class="sp-t-box">' +
-        '<div style="font-size:12px;color:#4ade80;font-weight:800;">✓ Approved Teacher Session: ' + escapeHtml(activeRec.name) + '</div>' +
-        '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Date: ' + today + '</div>' +
-      '</div>';
-
-      html += '<div class="sp-t-box">' +
-        '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">Mark Daily Attendance</div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
-          '<input id="spNewRollStudent" class="sp-t-input" style="margin:0;" type="text" placeholder="Add student name..." />' +
-          '<button type="button" class="sp-t-btn primary" style="margin:0;white-space:nowrap;" onclick="sparkAddStudentToRoll()">+ Add</button>' +
-        '</div>';
-
-      students.forEach(function(st){
-        var stVal = todayMap[st] || "-";
-        var summ = getStudentAttendanceSummary(st);
-        html += '<div class="sp-att-row">' +
-          '<div><b>' + escapeHtml(st) + '</b><br><span style="font-size:11px;color:#94a3b8;">Attendance: ' + summ.pct + '% (' + summ.present + '/' + summ.total + ')</span></div>' +
-          '<div>' +
-            '<button type="button" class="sp-t-btn ' + (stVal === "P" ? "success" : "primary") + '" onclick="sparkMarkStudentAttendance(\'' + escapeJs(st) + '\', \'P\')">Present</button>' +
-            '<button type="button" class="sp-t-btn ' + (stVal === "A" ? "danger" : "warn") + '" onclick="sparkMarkStudentAttendance(\'' + escapeJs(st) + '\', \'A\')">Absent</button>' +
-          '</div>' +
-        '</div>';
-      });
-      html += '</div>';
-    } else {
-      html += '<div class="sp-t-box">' +
-        '<div style="font-size:13px;font-weight:800;margin-bottom:4px;">Teacher Access Request</div>' +
-        '<div style="font-size:12px;color:#cbd5e1;">Teacher session opens only after Admin approval.</div>' +
-        '<input id="spTeacherNameInput" class="sp-t-input" type="text" placeholder="Enter Teacher Name" value="' + (activeRec ? escapeHtml(activeRec.name) : "") + '" />' +
-        '<button type="button" class="sp-t-btn primary" onclick="sparkRequestTeacherAccess()">Request Admin Approval</button>';
-
-      if(activeRec){
-        var badgeColor = activeRec.status === "rejected" ? "#f87171" : "#fbbf24";
-        html += '<div style="margin-top:8px;font-size:12px;font-weight:800;color:' + badgeColor + ';">Status: ' + activeRec.status.toUpperCase() + ' (Waiting for Admin approval)</div>';
-      }
-      html += '</div>';
-    }
-
-    // Admin Approval Queue Section
-    if(reqList.length > 0){
-      html += '<div class="sp-t-box">' +
-        '<div style="font-size:13px;font-weight:800;color:#fcd34d;margin-bottom:6px;">Admin Approval Panel</div>';
-      reqList.forEach(function(r){
-        html += '<div class="sp-att-row">' +
-          '<div><b>' + escapeHtml(r.name) + '</b><br><span style="font-size:11px;color:#94a3b8;">Status: ' + r.status.toUpperCase() + '</span></div>' +
-          '<div>' +
-            '<button type="button" class="sp-t-btn success" onclick="sparkAdminApproveTeacher(\'' + escapeJs(r.id) + '\', true)">Approve</button>' +
-            '<button type="button" class="sp-t-btn danger" onclick="sparkAdminApproveTeacher(\'' + escapeJs(r.id) + '\', false)">Reject</button>' +
-          '</div>' +
-        '</div>';
-      });
-      html += '</div>';
-    }
-
-    body.innerHTML = html;
-  }
-
-  // 3. Slide-to-View Profile Drawer (Swipe from right edge OR tap header profile chip)
-  window.sparkOpenProfileDrawer = function(){
-    renderProfileDrawer();
-    var bd = document.getElementById("spProfileBackdrop");
-    var dr = document.getElementById("spProfileDrawer");
-    if(bd) bd.classList.add("open");
-    if(dr) dr.classList.add("open");
-  };
-
-  window.sparkCloseProfileDrawer = function(){
-    var bd = document.getElementById("spProfileBackdrop");
-    var dr = document.getElementById("spProfileDrawer");
-    if(bd) bd.classList.remove("open");
-    if(dr) dr.classList.remove("open");
-  };
-
-  function renderProfileDrawer(){
-    var body = document.getElementById("spProfileDrawerBody");
-    if(!body) return;
-    var name = getStudentName();
-    var summ = getStudentAttendanceSummary(name);
-    var pts = localStorage.getItem("spark_points") || localStorage.getItem("points") || localStorage.getItem("score") || "0";
-    var coins = localStorage.getItem("spark_coins") || localStorage.getItem("coins") || "0";
-
-    body.innerHTML =
-      '<div class="sp-prof-card">' +
-        '<div style="font-size:18px;font-weight:900;color:#ffffff;">' + escapeHtml(name) + '</div>' +
-        '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">Electronic Mechanic • ITI Trainee</div>' +
-        '<div class="sp-prof-stat-grid">' +
-          '<div class="sp-prof-stat"><b>' + summ.pct + '%</b><span>Attendance (' + summ.present + '/' + summ.total + ')</span></div>' +
-          '<div class="sp-prof-stat"><b>' + escapeHtml(pts) + '</b><span>Points</span></div>' +
-          '<div class="sp-prof-stat"><b>' + escapeHtml(coins) + '</b><span>Coins</span></div>' +
-          '<div class="sp-prof-stat"><b>Active</b><span>Status</span></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="sp-prof-card">' +
-        '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">Quick Actions</div>' +
-        '<button type="button" class="sp-t-btn primary" style="width:100%;margin-bottom:8px;" onclick="sparkCloseProfileDrawer();sparkOpenTeacherModal();">Open Teacher Attendance Portal</button>' +
-      '</div>';
-  }
-
-  // Touch swipe detection (swipe left from right side to open profile; swipe right to close)
-  var touchStartX = 0, touchStartY = 0;
-  document.addEventListener("touchstart", function(e){
-    if(!e.touches || !e.touches[0]) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  document.addEventListener("touchend", function(e){
-    if(!e.changedTouches || !e.changedTouches[0]) return;
-    var dx = e.changedTouches[0].clientX - touchStartX;
-    var dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-    if(dy > 60) return;
-    if(touchStartX > window.innerWidth - 55 && dx < -55){
-      window.sparkOpenProfileDrawer();
-    } else if(dx > 70){
-      var dr = document.getElementById("spProfileDrawer");
-      if(dr && dr.classList.contains("open")){
-        window.sparkCloseProfileDrawer();
-      }
-    }
-  }, { passive: true });
-
-  function escapeHtml(s){
-    return String(s || "").replace(/[&<>"']/g, function(m){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
-    });
-  }
-  function escapeJs(s){
-    return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  }
-
-  document.querySelectorAll('.sp-teacher-inline-btn').forEach(function(b){ b.remove(); });
-})();
-</script>
-<!-- SPARK_TEACHER_ATT_PROFILE_END -->
-
-
-<!-- SPARK_MAG_DRAWER_START -->
-<style id="sparkMagDrawerCss">
-  #spMagBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483644;
-    background: rgba(15, 23, 42, 0.52);
-    display: none;
-  }
-  #spMagBackdrop.open {
-    display: block;
-  }
-
-  #spMagDrawer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 84%;
-    max-width: 340px;
-    height: 100vh;
-    z-index: 2147483646;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 12px 0 36px rgba(15, 23, 42, 0.35);
-    transform: translateX(-100%);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  #spMagDrawer.open {
-    transform: translateX(0);
-  }
-
-  .sp-mag-top {
-    background: #facc15;
-    color: #111827;
-    padding: 18px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .sp-mag-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .sp-mag-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 999px;
-    background: #111827;
-    color: #facc15;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 15px;
-    flex-shrink: 0;
-  }
-  .sp-mag-name {
-    font-size: 14px;
-    font-weight: 800;
-    color: #111827;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sp-mag-sub {
-    font-size: 11px;
-    font-weight: 600;
-    color: #334155;
-  }
-  .sp-mag-action {
-    border: none;
-    background: rgba(255, 255, 255, 0.72);
-    color: #111827;
-    border-radius: 999px;
-    padding: 6px 10px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .sp-mag-list {
-    padding: 8px 0;
-    flex: 1;
-  }
-  .sp-mag-item {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: #0f172a;
-    padding: 13px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-align: left;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .sp-mag-item:hover, .sp-mag-item:active {
-    background: #f8fafc;
-  }
-  .sp-mag-item-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .sp-mag-badge {
-    width: 22px;
-    font-weight: 900;
-    font-size: 13px;
-    color: #0f172a;
-    text-align: center;
-  }
-  .sp-mag-meta {
-    font-size: 12px;
-    font-weight: 700;
-    color: #64748b;
-    margin-right: 6px;
-  }
-  .sp-mag-chev {
-    color: #94a3b8;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .sp-mag-trigger {
-    border: 1px solid rgba(250, 204, 21, 0.65);
-    background: #facc15;
-    color: #111827;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-</style>
-
-<div id="spMagBackdrop" onclick="sparkCloseMagDrawer()"></div>
-<aside id="spMagDrawer" aria-label="Navigation and Profile Drawer">
-  <div class="sp-mag-top">
-    <div class="sp-mag-user">
-      <div id="spMagAvatar" class="sp-mag-avatar">S</div>
-      <div style="min-width:0;">
-        <div id="spMagUserName" class="sp-mag-name">Student</div>
-        <div id="spMagUserSub" class="sp-mag-sub">Electronic Mechanic</div>
-      </div>
-    </div>
-    <button type="button" class="sp-mag-action" onclick="sparkCloseMagDrawer()">Close</button>
-  </div>
-  <div id="spMagDrawerBody" class="sp-mag-list"></div>
-</aside>
-
-<script>
-(function(){
-  function getCurrentStudentName(){
-    return (
-      localStorage.getItem("spark_em_single_student_name_v1") ||
-      localStorage.getItem("spark_student_name") ||
-      localStorage.getItem("studentName") ||
-      "Student"
-    ).trim();
-  }
-
-  function getCoinsCount(){
-    var keys = ["spark_coins", "coins", "spark_em_coins", "userCoins"];
-    for(var i = 0; i < keys.length; i++){
-      var v = localStorage.getItem(keys[i]);
-      if(v !== null && v !== "" && !isNaN(Number(v))) return Number(v);
-    }
-    return 0;
-  }
-
-  function getPointsCount(){
-    var keys = ["points", "spark_points", "score", "spark_score"];
-    for(var i = 0; i < keys.length; i++){
-      var v = localStorage.getItem(keys[i]);
-      if(v !== null && v !== "" && !isNaN(Number(v))) return Number(v);
-    }
-    return 0;
-  }
-
   function getAttendancePct(){
-    try{
-      var db = JSON.parse(localStorage.getItem("spark_em_attendance_records_v1") || "{}");
-      var st = getCurrentStudentName();
-      var total = 0, present = 0;
-      Object.keys(db).forEach(function(dt){
-        var row = db[dt] || {};
-        if(row[st] === "P" || row[st] === "A"){
-          total++;
-          if(row[st] === "P") present++;
-        }
-      });
-      return total ? Math.round((present / total) * 100) + "%" : "0%";
-    }catch(e){
-      return "0%";
-    }
+    var db = readJson(ATTENDANCE_DB_KEY, {});
+    var st = getStudentName();
+    var total = 0, present = 0;
+    Object.keys(db).forEach(function(dt){
+      var val = (db[dt] || {})[st];
+      if(val === "P" || val === "A"){
+        total++;
+        if(val === "P") present++;
+      }
+    });
+    return total ? Math.round((present / total) * 100) + "%" : "0%";
   }
 
-  function renderMagDrawer(){
-    var name = getCurrentStudentName() || "Student";
-    var av = document.getElementById("spMagAvatar");
-    var nm = document.getElementById("spMagUserName");
+  function getNumByKeys(keys){
+    for(var i = 0; i < keys.length; i++){
+      var v = localStorage.getItem(keys[i]);
+      if(v !== null && v !== "" && !isNaN(Number(v))) return Number(v);
+    }
+    return 0;
+  }
+
+  function renderDrawer(){
+    var name = getStudentName() || "Student";
+    var av = document.getElementById("gzAvatar");
+    var nm = document.getElementById("gzStudentName");
+    var attEl = document.getElementById("gzAttStat");
+    var cEl = document.getElementById("gzCoinsStat");
+    var pEl = document.getElementById("gzPtsStat");
     var body = document.getElementById("spMagDrawerBody");
+
     if(av) av.textContent = name.charAt(0).toUpperCase() || "S";
     if(nm) nm.textContent = name;
+    if(attEl) attEl.textContent = getAttendancePct();
+    if(cEl) cEl.textContent = String(getNumByKeys(["spark_coins", "coins", "spark_em_coins", "userCoins"]));
+    if(pEl) pEl.textContent = String(getNumByKeys(["points", "spark_points", "score", "spark_score"]));
     if(!body) return;
+
+    var tStatus = "Admin Gate";
+    try{
+      var reqs = readJson(TEACHER_REQ_KEY, {});
+      var aid = localStorage.getItem(TEACHER_ACTIVE_KEY) || "";
+      if(aid && reqs[aid]){
+        tStatus = reqs[aid].status === "approved" ? "Approved" : "Pending";
+      }
+    }catch(e){}
 
     var items = [
       {
-        badge: "P",
-        label: "Profile & Attendance",
-        meta: getAttendancePct(),
-        onClick: function(){
-          sparkCloseMagDrawer();
-          if(typeof window.sparkOpenProfileDrawer === "function"){
-            window.sparkOpenProfileDrawer();
-          }
-        }
-      },
-      {
-        badge: "C",
-        label: "Coins Balance",
-        meta: String(getCoinsCount()),
-        onClick: function(){ sparkCloseMagDrawer(); }
-      },
-      {
-        badge: "⚡",
-        label: "Points Earned",
-        meta: String(getPointsCount()),
-        onClick: function(){ sparkCloseMagDrawer(); }
-      },
-      {
-        badge: "T",
+        icon: "📋",
         label: "Teacher Attendance Session",
-        meta: (function(){
-          try{
-            var reqs = JSON.parse(localStorage.getItem("spark_em_teacher_requests_v1") || "{}");
-            var aid = localStorage.getItem("spark_em_active_teacher_v1") || "";
-            if(aid && reqs[aid]){
-              return reqs[aid].status === "approved" ? "Approved" : "Pending";
-            }
-          }catch(e){}
-          return "Admin Gate";
-        })(),
-        onClick: function(){
+        badge: tStatus,
+        action: function(){
+          window.sparkPlaySoftSound("tap");
           sparkCloseMagDrawer();
-          if(typeof window.sparkOpenTeacherModal === "function"){
-            window.sparkOpenTeacherModal();
-          }
+          window.sparkOpenTeacherModal();
         }
       },
       {
-        badge: "✎",
-        label: "Edit Student Name",
-        meta: "",
-        onClick: function(){
-          sparkCloseMagDrawer();
+        icon: "✏️",
+        label: "Update Student Name",
+        badge: "Profile",
+        action: function(){
+          window.sparkPlaySoftSound("tap");
           var next = prompt("Enter student name:", name);
           if(next && next.trim().length >= 2){
             var clean = next.trim().slice(0, 40);
             localStorage.setItem("spark_em_single_student_name_v1", clean);
             localStorage.setItem("spark_student_name", clean);
             localStorage.setItem("studentName", clean);
-            renderMagDrawer();
+            renderDrawer();
           }
+        }
+      },
+      {
+        icon: "🎧",
+        label: "Toggle Soft Sound FX",
+        badge: localStorage.getItem(SOUND_MUTED_KEY) === "1" ? "Off" : "On",
+        action: function(){
+          var muted = localStorage.getItem(SOUND_MUTED_KEY) === "1";
+          localStorage.setItem(SOUND_MUTED_KEY, muted ? "0" : "1");
+          updateSoundBadgeText();
+          renderDrawer();
+          if(muted) window.sparkPlaySoftSound("tap");
         }
       }
     ];
 
     body.innerHTML = "";
     items.forEach(function(it){
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sp-mag-item";
-      btn.innerHTML =
-        '<span class="sp-mag-item-left"><span class="sp-mag-badge">' + it.badge + '</span><span>' + it.label + '</span></span>' +
-        '<span>' + (it.meta ? '<span class="sp-mag-meta">' + it.meta + '</span>' : '') + '<span class="sp-mag-chev">›</span></span>';
-      btn.onclick = it.onClick;
-      body.appendChild(btn);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gz-menu-item";
+      b.innerHTML =
+        '<span class="gz-menu-left"><span>' + it.icon + '</span><span>' + it.label + '</span></span>' +
+        '<span class="gz-pill-badge">' + escapeHtml(it.badge) + '</span>';
+      b.onclick = it.action;
+      body.appendChild(b);
     });
   }
 
   window.sparkOpenMagDrawer = function(){
-    renderMagDrawer();
+    window.sparkPlaySoftSound("tap");
+    renderDrawer();
     var bd = document.getElementById("spMagBackdrop");
     var dr = document.getElementById("spMagDrawer");
     if(bd) bd.classList.add("open");
@@ -3784,51 +3441,202 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if(dr) dr.classList.remove("open");
   };
 
-  // Add Menu trigger button inside header if available
-  function ensureMenuTrigger(){
-    var hdrRight = document.querySelector("#spJoshHeader .sp-josh-right");
-    if(hdrRight && !document.getElementById("spMagMenuBtn")){
-      var b = document.createElement("button");
-      b.id = "spMagMenuBtn";
-      b.type = "button";
-      b.className = "sp-mag-trigger";
-      b.textContent = "☰ Menu";
-      b.onclick = function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        window.sparkOpenMagDrawer();
-      };
-      hdrRight.insertBefore(b, hdrRight.firstChild);
+  window.sparkOpenTeacherModal = function(){
+    renderTeacherPortal();
+    var m = document.getElementById("spTeacherModal");
+    if(m) m.classList.add("open");
+  };
+
+  window.sparkCloseTeacherModal = function(){
+    var m = document.getElementById("spTeacherModal");
+    if(m) m.classList.remove("open");
+  };
+
+  window.sparkSubmitTeacherRequest = function(){
+    var inp = document.getElementById("gzTeacherNameInp");
+    var tName = (inp && inp.value || "").trim();
+    if(tName.length < 2){
+      window.sparkPlaySoftSound("error");
+      alert("Enter Teacher Name first.");
+      return;
     }
+    var reqs = readJson(TEACHER_REQ_KEY, {});
+    var id = tName.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    reqs[id] = { id: id, name: tName, status: "pending", updatedAt: Date.now() };
+    writeJson(TEACHER_REQ_KEY, reqs);
+    localStorage.setItem(TEACHER_ACTIVE_KEY, id);
+    window.sparkPlaySoftSound("tap");
+    renderTeacherPortal();
+  };
+
+  // Direct Admin PIN submit inside Teacher Portal (no prompt needed)
+  window.sparkAdminSubmitApproval = function(targetId){
+    var pinInp = document.getElementById("gzAdminPinInp");
+    var pin = (pinInp && pinInp.value || "").trim();
+    if(pin !== ADMIN_PIN){
+      window.sparkPlaySoftSound("error");
+      alert("Wrong Admin PIN!");
+      return;
+    }
+    var reqs = readJson(TEACHER_REQ_KEY, {});
+    var id = targetId || localStorage.getItem(TEACHER_ACTIVE_KEY) || "";
+    var nameInp = document.getElementById("gzTeacherNameInp");
+    var typedName = (nameInp && nameInp.value || "").trim();
+
+    if(!id && typedName){
+      id = typedName.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+      reqs[id] = { id: id, name: typedName, status: "approved", updatedAt: Date.now() };
+    } else if(reqs[id]){
+      reqs[id].status = "approved";
+      if(typedName) reqs[id].name = typedName;
+      reqs[id].updatedAt = Date.now();
+    } else {
+      window.sparkPlaySoftSound("error");
+      alert("Enter or select a Teacher request first.");
+      return;
+    }
+
+    writeJson(TEACHER_REQ_KEY, reqs);
+    localStorage.setItem(TEACHER_ACTIVE_KEY, id);
+    window.sparkPlaySoftSound("approve");
+    renderTeacherPortal();
+  };
+
+  window.sparkAdminRejectTeacher = function(targetId){
+    var pinInp = document.getElementById("gzAdminPinInp");
+    var pin = (pinInp && pinInp.value || "").trim();
+    if(pin !== ADMIN_PIN){
+      window.sparkPlaySoftSound("error");
+      alert("Wrong Admin PIN!");
+      return;
+    }
+    var reqs = readJson(TEACHER_REQ_KEY, {});
+    if(reqs[targetId]){
+      reqs[targetId].status = "rejected";
+      reqs[targetId].updatedAt = Date.now();
+      writeJson(TEACHER_REQ_KEY, reqs);
+      window.sparkPlaySoftSound("tap");
+      renderTeacherPortal();
+    }
+  };
+
+  window.sparkMarkAttendanceRow = function(studentName, code){
+    var today = getTodayKey();
+    var db = readJson(ATTENDANCE_DB_KEY, {});
+    if(!db[today]) db[today] = {};
+    db[today][studentName] = code;
+    writeJson(ATTENDANCE_DB_KEY, db);
+    window.sparkPlaySoftSound("tap");
+    renderTeacherPortal();
+  };
+
+  window.sparkAddAttendanceStudent = function(){
+    var inp = document.getElementById("gzAddStudentInp");
+    var sName = (inp && inp.value || "").trim();
+    if(!sName) return;
+    var today = getTodayKey();
+    var db = readJson(ATTENDANCE_DB_KEY, {});
+    if(!db[today]) db[today] = {};
+    if(!db[today][sName]) db[today][sName] = "P";
+    writeJson(ATTENDANCE_DB_KEY, db);
+    inp.value = "";
+    window.sparkPlaySoftSound("tap");
+    renderTeacherPortal();
+  };
+
+  function getRoster(){
+    var map = {};
+    var cur = getStudentName();
+    if(cur) map[cur] = true;
+    var db = readJson(ATTENDANCE_DB_KEY, {});
+    Object.keys(db).forEach(function(dt){
+      Object.keys(db[dt] || {}).forEach(function(st){ map[st] = true; });
+    });
+    return Object.keys(map);
   }
 
-  // Left-edge swipe right to open, swipe left to close
-  var sx = 0, sy = 0;
-  document.addEventListener("touchstart", function(e){
-    if(!e.touches || !e.touches[0]) return;
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-  }, { passive: true });
+  function renderTeacherPortal(){
+    var body = document.getElementById("spTeacherModalBody");
+    if(!body) return;
+    var reqs = readJson(TEACHER_REQ_KEY, {});
+    var activeId = localStorage.getItem(TEACHER_ACTIVE_KEY) || "";
+    var activeObj = reqs[activeId] || null;
+    var list = Object.values(reqs);
+    var out = "";
 
-  document.addEventListener("touchend", function(e){
-    if(!e.changedTouches || !e.changedTouches[0]) return;
-    var dx = e.changedTouches[0].clientX - sx;
-    var dy = Math.abs(e.changedTouches[0].clientY - sy);
-    if(dy > 60) return;
-    if(sx < 40 && dx > 55){
-      window.sparkOpenMagDrawer();
-    } else if(dx < -65){
-      var dr = document.getElementById("spMagDrawer");
-      if(dr && dr.classList.contains("open")){
-        window.sparkCloseMagDrawer();
-      }
+    if(activeObj && activeObj.status === "approved"){
+      var today = getTodayKey();
+      var db = readJson(ATTENDANCE_DB_KEY, {});
+      var dayMap = db[today] || {};
+      var roster = getRoster();
+
+      out += '<div class="gz-t-panel">' +
+        '<div style="font-size:13px;font-weight:800;color:#4ade80;">Approved Teacher Session: ' + escapeHtml(activeObj.name) + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Date: ' + today + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:10px;">' +
+          '<input id="gzAddStudentInp" class="gz-t-input" style="margin:0;" type="text" placeholder="Student name..." />' +
+          '<button type="button" class="gz-t-btn cyan" style="margin:0;white-space:nowrap;" onclick="sparkAddAttendanceStudent()">+ Add</button>' +
+        '</div>' +
+      '</div>';
+
+      out += '<div class="gz-t-panel">';
+      roster.forEach(function(st){
+        var mark = dayMap[st] || "-";
+        out += '<div class="gz-roll-row">' +
+          '<b>' + escapeHtml(st) + '</b>' +
+          '<div>' +
+            '<button type="button" class="gz-t-btn ' + (mark === "P" ? "green" : "ghost") + '" style="margin:0 4px 0 0;padding:6px 10px;" onclick="sparkMarkAttendanceRow(\'' + escapeJs(st) + '\', \'P\')">Present</button>' +
+            '<button type="button" class="gz-t-btn ' + (mark === "A" ? "red" : "ghost") + '" style="margin:0;padding:6px 10px;" onclick="sparkMarkAttendanceRow(\'' + escapeJs(st) + '\', \'A\')">Absent</button>' +
+          '</div>' +
+        '</div>';
+      });
+      out += '</div>';
+    } else {
+      out += '<div class="gz-t-panel">' +
+        '<div style="font-size:13px;font-weight:800;color:#ffffff;">Teacher Request</div>' +
+        '<input id="gzTeacherNameInp" class="gz-t-input" type="text" placeholder="Teacher Name" value="' + (activeObj ? escapeHtml(activeObj.name) : "") + '" />' +
+        '<button type="button" class="gz-t-btn cyan" onclick="sparkSubmitTeacherRequest()">Request Access</button>' +
+        (activeObj ? '<div style="margin-top:6px;font-size:11px;font-weight:800;color:#fbbf24;">Status: ' + activeObj.status.toUpperCase() + '</div>' : '') +
+      '</div>';
     }
-  }, { passive: true });
 
-  ensureMenuTrigger();
-  setInterval(ensureMenuTrigger, 1200);
+    // Direct Admin PIN Submit box inside Teacher Portal
+    out += '<div class="gz-t-panel">' +
+      '<div style="font-size:13px;font-weight:800;color:#fbbf24;">Admin Approval Submit</div>' +
+      '<input id="gzAdminPinInp" class="gz-t-input" type="password" placeholder="Enter Admin PIN (0707)" />' +
+      '<button type="button" class="gz-t-btn green" onclick="sparkAdminSubmitApproval(\'' + escapeJs(activeId) + '\')">Submit & Approve</button>';
+
+    if(list.length > 0){
+      out += '<div style="margin-top:10px;border-top:1px solid rgba(148,163,184,0.16);padding-top:8px;">';
+      list.forEach(function(r){
+        out += '<div class="gz-roll-row">' +
+          '<div><b>' + escapeHtml(r.name) + '</b> <span style="color:#94a3b8;">(' + r.status + ')</span></div>' +
+          '<div>' +
+            '<button type="button" class="gz-t-btn green" style="margin:0 4px 0 0;padding:5px 9px;" onclick="sparkAdminSubmitApproval(\'' + escapeJs(r.id) + '\')">Approve</button>' +
+            '<button type="button" class="gz-t-btn red" style="margin:0;padding:5px 9px;" onclick="sparkAdminRejectTeacher(\'' + escapeJs(r.id) + '\')">Reject</button>' +
+          '</div>' +
+        '</div>';
+      });
+      out += '</div>';
+    }
+    out += '</div>';
+
+    body.innerHTML = out;
+  }
+
+  function escapeHtml(s){
+    return String(s || "").replace(/[&<>"']/g, function(m){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+    });
+  }
+  function escapeJs(s){
+    return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
+  mountBottomRightSoundPill();
+  setInterval(mountBottomRightSoundPill, 1200);
 })();
 </script>
-<!-- SPARK_MAG_DRAWER_END -->
+<!-- SPARK_GENZ_UPGRADE_END -->
 
 </body></html>
