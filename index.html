@@ -2728,7 +2728,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <div id="spNameGateModal" role="dialog" aria-modal="true">
   <div class="sp-name-card">
-    <div class="sp-name-badge">⚡ SPARK EM • ELECTRONIC MECHANIC</div>
+    <div class="sp-name-badge"> SPARK EM • ELECTRONIC MECHANIC</div>
     <h2>Welcome to SPARK EM</h2>
     <p>Enter your name to begin your practice session</p>
     <input id="spSingleNameInput" type="text" maxlength="40" placeholder="Your Name (e.g. Sanketh)" autocomplete="name" />
@@ -2803,11 +2803,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       hdr.id = "spJoshHeader";
       hdr.innerHTML =
         '<div class="sp-josh-brand">' +
-          '<span class="sp-josh-title">⚡ SPARK EM</span>' +
+          '<span class="sp-josh-title"> SPARK EM</span>' +
           '<span class="sp-josh-sub">Electronic Mechanic • ITI Practice</span>' +
         '</div>' +
         '<div class="sp-josh-right">' +
-          '<span id="spJoshPtsChip" class="sp-josh-chip gold">⚡ 0 Pts</span>' +
+          '<span id="spJoshPtsChip" class="sp-josh-chip gold"> 0 Pts</span>' +
           '<button type="button" id="spJoshNameBtn" class="sp-josh-chip cyan">Student</button>' +
         '</div>';
       document.body.insertBefore(hdr, document.body.firstChild);
@@ -2817,14 +2817,14 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var nameBtn = document.getElementById("spJoshNameBtn");
     var ptsChip = document.getElementById("spJoshPtsChip");
     if(nameBtn){
-      nameBtn.textContent = "🔥 " + curName + " ✎";
+      nameBtn.textContent = " " + curName + " ";
       nameBtn.onclick = function(e){
         if(e){ e.preventDefault(); e.stopPropagation(); }
         openNameGate(curName);
       };
     }
     if(ptsChip){
-      ptsChip.textContent = "⚡ " + pts + " Pts";
+      ptsChip.textContent = " " + pts + " Pts";
     }
   }
 
@@ -3199,7 +3199,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           <div class="gz-tag">Electronic Mechanic • Gen-Z Pro</div>
         </div>
       </div>
-      <button type="button" class="gz-close-btn" onclick="sparkCloseMagDrawer()">✕</button>
+      <button type="button" class="gz-close-btn" onclick="sparkCloseMagDrawer()"></button>
     </div>
 
     <div class="gz-mini-stats">
@@ -3297,7 +3297,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var badge = document.getElementById("spGenZAudioBadge");
     if(!badge) return;
     var muted = localStorage.getItem(SOUND_MUTED_KEY) === "1";
-    badge.textContent = muted ? "🔇 Soft SFX Off" : "🎧 Soft SFX On";
+    badge.textContent = muted ? " Soft SFX Off" : " Soft SFX On";
   }
 
   function readJson(k, fb){
@@ -3373,7 +3373,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
     var items = [
       {
-        icon: "📋",
+        icon: "",
         label: "Teacher Attendance Session",
         badge: tStatus,
         action: function(){
@@ -3383,7 +3383,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         }
       },
       {
-        icon: "✏️",
+        icon: "",
         label: "Update Student Name",
         badge: "Profile",
         action: function(){
@@ -3399,7 +3399,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         }
       },
       {
-        icon: "🎧",
+        icon: "",
         label: "Toggle Soft Sound FX",
         badge: localStorage.getItem(SOUND_MUTED_KEY) === "1" ? "Off" : "On",
         action: function(){
