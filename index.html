@@ -2593,24 +2593,53 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_FULL_SCROLL_FIX_START -->
-<style id="sparkFullScrollFix">
-  html {
+
+
+
+<!-- SPARK_EMERGENCY_SCROLL_START -->
+<style id="sparkEmergencyScrollCss">
+  html, body {
     overflow-x: hidden !important;
-    overflow-y: scroll !important;
+    overflow-y: auto !important;
     height: auto !important;
-    min-height: 100% !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  body {
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-    height: auto !important;
-    min-height: 100% !important;
+    min-height: 100vh !important;
     max-height: none !important;
+    position: relative !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
   }
 </style>
-<!-- SPARK_FULL_SCROLL_FIX_END -->
+
+<script>
+(function(){
+  // Ensure any scrollable section or page can scroll freely
+  function fixScrollNow(){
+    [document.documentElement, document.body].forEach(function(el){
+      if(!el) return;
+      el.style.setProperty("overflow-x", "hidden", "important");
+      el.style.setProperty("overflow-y", "auto", "important");
+      el.style.setProperty("height", "auto", "important");
+      el.style.setProperty("max-height", "none", "important");
+      el.style.setProperty("touch-action", "pan-y", "important");
+    });
+
+    // If main content wrapper has fixed height and overflows, let it scroll or expand
+    var nodes = document.querySelectorAll("div, section, main, article");
+    for(var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      if(!n || n === document.body) continue;
+      var s = window.getComputedStyle(n);
+      if(s.overflowY === "hidden" && n.scrollHeight > n.clientHeight + 2){
+        n.style.setProperty("overflow-y", "auto", "important");
+      }
+    }
+  }
+
+  fixScrollNow();
+  setTimeout(fixScrollNow, 300);
+  setTimeout(fixScrollNow, 1200);
+})();
+</script>
+<!-- SPARK_EMERGENCY_SCROLL_END -->
 
 </body></html>
