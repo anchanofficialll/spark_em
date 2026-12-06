@@ -1473,24 +1473,28 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.syncTeacherGate = function(){
     var mamBtn = document.getElementById("obRoleMam");
     if(!mamBtn || !TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
-    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates")
+    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates?offset=-20&_=" + Date.now())
       .then(function(r){ return r.json(); })
       .then(function(data){
         var updates = (data && data.result) ? data.result : [];
         var isOpen = false;
         for(var i = updates.length - 1; i >= 0; i--){
-          var m = updates[i].message;
+          var m = updates[i].message || updates[i].edited_message;
           if(m && m.text && String(m.chat.id) === String(TG_CHAT_ID)){
             var t = m.text.trim().toLowerCase();
-            if(t === "/open"){ isOpen = true; break; }
-            if(t === "/close"){ isOpen = false; break; }
+            if(t.indexOf("/open") === 0){ isOpen = true; break; }
+            if(t.indexOf("/close") === 0){ isOpen = false; break; }
           }
         }
         mamBtn.style.display = isOpen ? "block" : "none";
         if(!isOpen && selectedObRole === "teacher") pickObRole("student");
       })
-      .catch(function(){ mamBtn.style.display = "none"; });
+      .catch(function(){});
   };
+  setInterval(function(){
+    var ob = document.getElementById("obModal");
+    if(ob && ob.style.display === "flex") syncTeacherGate();
+  }, 3000);
 
   window.sparkLogout = function(){
     localStorage.removeItem(K_DONE);
