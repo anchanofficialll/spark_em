@@ -1377,6 +1377,20 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     catch(e) { var i = new Image(); i.src = url; }
   }
 
+  
+  function sendTgVerifyBtn(name, uid){
+    if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    var msg = "🔔 Teacher Verification Request!\n👤 Name: " + name + "\n🆔 ID: " + uid + "\n\nApprove madoke kelagina button tap madu:";
+    var markup = JSON.stringify({
+      inline_keyboard: [[
+        { text: "✅ Verify Teacher", callback_data: "VERIFY_" + uid }
+      ]]
+    });
+    var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(markup);
+    try { fetch(url, {mode:"no-cors"}).catch(function(){ var i = new Image(); i.src = url; }); }
+    catch(e) { var i = new Image(); i.src = url; }
+  }
+
   function getUid(){
     var id = localStorage.getItem(K_ID);
     if(!id){
@@ -1443,7 +1457,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if(selectedObRole === "teacher"){
       localStorage.setItem(K_ROLE, "pending_mam");
       playDecentChime();
-      sendTg("🔔 Teacher Verification Request!\n👤 Name: " + name + "\n🆔 ID: " + uid + "\n\n👉 Approve madoke ee ID na chat alli PIN madu: " + uid);
+      sendTgVerifyBtn(name, uid);
     }else{
       localStorage.setItem(K_ROLE, "student");
       sendTg("⚡ New Student Joined\n👤 Name: " + name + "\n🆔 ID: " + uid);
@@ -1469,21 +1483,36 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var msgEl = document.getElementById("mamVerifyMsg");
     if(showMsg && msgEl){ msgEl.style.color = "#2563eb"; msgEl.textContent = "Checking with Admin..."; }
 
-    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getChat?chat_id=" + encodeURIComponent(TG_CHAT_ID))
+    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getUpdates")
       .then(function(r){ return r.json(); })
       .then(function(data){
-        var pinned = (data && data.result && data.result.pinned_message && data.result.pinned_message.text) ? data.result.pinned_message.text : "";
-        var myId = getUid().toUpperCase();
-        if(pinned.toUpperCase().indexOf(myId) !== -1){
+        var updates = (data && data.result) ? data.result : [];
+        var target = "VERIFY_" + getUid().toUpperCase();
+        var matched = null;
+
+        for(var i = updates.length - 1; i >= 0; i--){
+          var cb = updates[i].callback_query;
+          if(cb && cb.data && cb.data.toUpperCase() === target){
+            matched = cb;
+            break;
+          }
+        }
+
+        if(matched){
           if(getRole() !== "mam"){
             localStorage.setItem(K_ROLE, "mam");
             refreshUI();
             playDecentChime();
-            sendTg("✅ Teacher Unlocked!\n👤 Name: " + getName() + "\n🆔 ID: " + myId);
+            // Stop Telegram button spinner & update bot message to Approved
+            fetch("https://api.telegram.org/bot" + TG_TOKEN + "/answerCallbackQuery?callback_query_id=" + encodeURIComponent(matched.id) + "&text=" + encodeURIComponent("✅ Teacher Verified!"), {mode:"no-cors"});
+            if(matched.message && matched.message.message_id){
+              var doneTxt = "✅ Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid();
+              fetch("https://api.telegram.org/bot" + TG_TOKEN + "/editMessageText?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&message_id=" + matched.message.message_id + "&text=" + encodeURIComponent(doneTxt), {mode:"no-cors"});
+            }
           }
-          if(showMsg && msgEl){ msgEl.style.color = "#15803d"; msgEl.textContent = "✅ Approved! Attendance Unlocked."; }
+          if(showMsg && msgEl){ msgEl.style.color = "#15803d"; msgEl.textContent = "✅ Verified! Attendance Unlocked."; }
         }else{
-          if(showMsg && msgEl){ msgEl.style.color = "#d97706"; msgEl.textContent = "⏳ Pending Admin approval in Telegram."; }
+          if(showMsg && msgEl){ msgEl.style.color = "#d97706"; msgEl.textContent = "⏳ Waiting for Admin to tap Verify in Telegram."; }
         }
       })
       .catch(function(){
@@ -1496,7 +1525,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     playDecentChime();
     refreshUI();
     var msgEl = document.getElementById("mamVerifyMsg");
-    sendTg("🔔 Teacher Verification Request!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n\n👉 Approve madoke ee ID na chat alli PIN madu: " + getUid());
+    sendTgVerifyBtn(getName(), getUid());
     if(msgEl){
       msgEl.style.color = "#15803d";
       msgEl.textContent = "📩 Request sent to Admin! Wait for approval.";
