@@ -2569,216 +2569,66 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_QUIZ_SCROLL_FIX_START -->
-<style id="sparkQuizScrollFixCss">
+
+
+
+
+
+
+
+
+
+<!-- SPARK_SAFE_SCROLL_FIX_START -->
+<style id="sparkSafeScrollFix">
   html, body {
-    background-color: #f6f3ee !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    min-height: 100% !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    position: static !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y pinch-zoom !important;
-    margin: 0 !important;
-    padding: 0 !important;
   }
 
-  /* Ensure quiz/question containers allow normal vertical scrolling and fit cleanly */
-  #app, .app, #root, main, .main, .container,
-  [class*="quiz" i], [class*="question" i], [class*="exam" i], [class*="test" i], [class*="card" i] {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  [class*="quiz" i], [class*="question" i], [class*="exam" i], [class*="test" i] {
+  #app, .app, #root, main, .main, .container, .wrapper {
     height: auto !important;
     max-height: none !important;
     overflow-x: hidden !important;
     overflow-y: visible !important;
     touch-action: pan-y pinch-zoom !important;
   }
-
-  /* Make answer options wrap cleanly inside screen width */
-  [class*="option" i], [class*="choice" i], [class*="answer" i] button, button[class*="opt" i] {
-    max-width: 100% !important;
-    width: 100% !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-    touch-action: manipulation !important;
-  }
 </style>
 
 <script>
 (function(){
-  function unlockQuizScroll(){
-    var targets = document.querySelectorAll("body, main, section, div");
-    targets.forEach(function(el){
-      if(!el || el === document.documentElement) return;
-      var st = window.getComputedStyle(el);
-      if(st.overflowY === "hidden" && el.scrollHeight > el.clientHeight + 20){
-        el.style.setProperty("overflow-y", "auto", "important");
-        el.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
-      }
-      if(st.overflowX === "scroll" || st.overflowX === "auto"){
-        var cls = ((el.className || "") + " " + (el.id || "")).toLowerCase();
-        if(cls.indexOf("quiz") !== -1 || cls.indexOf("question") !== -1 || cls.indexOf("main") !== -1){
-          el.style.setProperty("overflow-x", "hidden", "important");
-        }
-      }
-    });
-  }
-
-  unlockQuizScroll();
-  setInterval(unlockQuizScroll, 1000);
-})();
-</script>
-<!-- SPARK_QUIZ_SCROLL_FIX_END -->
-
-
-<!-- SPARK_UNLOCK_MAIN_SCROLL_START -->
-<style id="sparkUnlockMainScrollCss">
-  html {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y pinch-zoom !important;
-    position: static !important;
-  }
-
-  body {
-    height: auto !important;
-    min-height: 100% !important;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y pinch-zoom !important;
-    position: relative !important;
-  }
-
-  /* Ensure closed modals/backdrops never intercept touch or block scrolling */
-  [id*="Backdrop"]:not(.open),
-  [id*="backdrop"]:not(.open),
-  [id*="Modal"]:not(.open),
-  [id*="modal"]:not(.open),
-  [id*="Drawer"]:not(.open),
-  [id*="drawer"]:not(.open) {
-    pointer-events: none !important;
-  }
-</style>
-
-<script>
-(function(){
-  function forceUnlockScroll(){
-    var root = document.documentElement;
-    var body = document.body;
-    if(root){
-      root.style.setProperty("overflow-y", "auto", "important");
-      root.style.setProperty("overflow-x", "hidden", "important");
-      root.style.setProperty("height", "auto", "important");
-      root.style.setProperty("position", "static", "important");
+  // One-time clean unlock without heavy setInterval loops that block touch scroll
+  function unlockOnce(){
+    var h = document.documentElement;
+    var b = document.body;
+    if(h){
+      h.style.overflowX = "hidden";
+      h.style.overflowY = "auto";
+      h.style.height = "auto";
+      h.style.maxHeight = "none";
+      h.style.position = "static";
     }
-    if(body){
-      body.style.setProperty("overflow-y", "auto", "important");
-      body.style.setProperty("overflow-x", "hidden", "important");
-      body.style.setProperty("height", "auto", "important");
-      body.style.setProperty("max-height", "none", "important");
-      body.style.setProperty("position", "relative", "important");
-      body.style.setProperty("touch-action", "pan-y pinch-zoom", "important");
-    }
-
-    // If any wrapper locks overflow:hidden while content overflows, allow scroll
-    document.querySelectorAll("div, section, main, article").forEach(function(el){
-      if(!el || el === body) return;
-      var st = window.getComputedStyle(el);
-      if(st.position === "fixed"){
-        var r = el.getBoundingClientRect();
-        var isFullScreen = r.width >= window.innerWidth * 0.95 && r.height >= window.innerHeight * 0.95;
-        var hasOpenClass = el.classList.contains("open") || el.classList.contains("active") || el.classList.contains("show");
-        var txt = (el.innerText || "").trim();
-        if(isFullScreen && !hasOpenClass && txt.length === 0){
-          el.style.setProperty("pointer-events", "none", "important");
-          el.style.setProperty("display", "none", "important");
-        }
-      }
-    });
-  }
-
-  forceUnlockScroll();
-  setInterval(forceUnlockScroll, 1000);
-})();
-</script>
-<!-- SPARK_UNLOCK_MAIN_SCROLL_END -->
-
-
-<!-- SPARK_HOME_CHAPTER_SCROLL_START -->
-<style id="sparkHomeChapterScrollCss">
-  html, body {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    height: auto !important;
-    max-height: none !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y pinch-zoom !important;
-  }
-
-  /* Unlock home screen and chapter/module/topic list containers so all chapters can be scrolled */
-  [class*="home" i], [class*="chapter" i], [class*="module" i], [class*="topic" i],
-  [class*="syllabus" i], [class*="unit" i], [class*="list" i], [class*="scroll" i] {
-    max-height: none !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y pinch-zoom !important;
-  }
-</style>
-
-<script>
-(function(){
-  function unlockHomeChapters(){
-    var all = document.querySelectorAll("div, section, main, ul, ol");
-    all.forEach(function(el){
-      if(!el || el === document.documentElement || el === document.body) return;
-      var st = window.getComputedStyle(el);
-      var idcls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
-      var looksLikeChapterArea = (
-        idcls.indexOf("home") !== -1 ||
-        idcls.indexOf("chapter") !== -1 ||
-        idcls.indexOf("module") !== -1 ||
-        idcls.indexOf("topic") !== -1 ||
-        idcls.indexOf("list") !== -1 ||
-        idcls.indexOf("main") !== -1 ||
-        idcls.indexOf("app") !== -1
-      );
-
-      if(looksLikeChapterArea){
-        if(st.overflowY === "hidden" || st.overflowY === "clip"){
-          el.style.setProperty("overflow-y", "auto", "important");
-        }
-        if(st.overflowX === "scroll" || st.overflowX === "auto"){
-          // Keep horizontal carousels only if intentional; otherwise avoid horizontal lock
-        }
-        if(st.maxHeight && st.maxHeight !== "none" && el.scrollHeight > el.clientHeight){
-          el.style.setProperty("max-height", "none", "important");
-        }
-        el.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
-        el.style.setProperty("touch-action", "pan-y pinch-zoom", "important");
-      }
-    });
-
-    // Also ensure document itself can scroll whenever page content is taller than viewport
-    if(document.body && document.body.scrollHeight > window.innerHeight){
-      document.documentElement.style.setProperty("overflow-y", "auto", "important");
-      document.body.style.setProperty("overflow-y", "auto", "important");
+    if(b){
+      b.style.overflowX = "hidden";
+      b.style.overflowY = "auto";
+      b.style.height = "auto";
+      b.style.maxHeight = "none";
+      b.style.position = "static";
+      b.style.touchAction = "pan-y pinch-zoom";
     }
   }
-
-  unlockHomeChapters();
-  setInterval(unlockHomeChapters, 1000);
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", unlockOnce);
+  } else {
+    unlockOnce();
+  }
+  window.addEventListener("load", unlockOnce);
 })();
 </script>
-<!-- SPARK_HOME_CHAPTER_SCROLL_END -->
+<!-- SPARK_SAFE_SCROLL_FIX_END -->
 
 </body></html>
