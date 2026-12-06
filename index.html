@@ -1296,6 +1296,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         </div>
         <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:8px;text-align:center;"></div>
       </div>
+
+      <button id="spLogoutBtn" class="sp-btn" style="width:100%;background:#fee2e2;color:#dc2626;margin-top:4px;" onclick="sparkLogout()">🚪 Logout / Switch Role</button>
     </div>
   </div>
 </div>
@@ -1376,7 +1378,9 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   function sendTg(msg){
     if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
     var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg);
-    try { fetch(url, {mode: "no-cors"}); } catch(e) {
+    try { fetch(url).catch(function(){ var i = new Image(); i.src = url; }); }
+    catch(e) { var i = new Image(); i.src = url; }
+  }); } catch(e) {
       var img = new Image(); img.src = url;
     }
   }
@@ -1507,6 +1511,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
   refreshUI();
   if(getRole() !== "mam") checkTgApproval(false);
+
+  
+  window.sparkLogout = function(){
+    localStorage.removeItem(K_DONE);
+    localStorage.removeItem(K_ROLE);
+    sessionStorage.removeItem("spark_tg_sent");
+    document.getElementById("profModal").style.display = "none";
+    document.getElementById("attFabBtn").style.display = "none";
+    document.getElementById("obNameInp").value = getName() === "Student" ? "" : getName();
+    document.getElementById("obErr").textContent = "";
+    pickObRole("student");
+    document.getElementById("obModal").style.display = "flex";
+  };
 
   window.openProfileModal = function(){ refreshUI(); document.getElementById("profModal").style.display = "flex"; };
   window.closeProfileModal = function(){ document.getElementById("profModal").style.display = "none"; };
