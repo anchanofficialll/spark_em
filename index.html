@@ -1264,6 +1264,16 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:6px;"></div>
       </div>
 
+      <!-- HIDDEN ADMIN PIN BOX -->
+      <div id="admPinBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;color:#92400e;">👑 Enter Admin PIN</div>
+        <div class="sp-row" style="margin-bottom:0;">
+          <input id="admPinInp" type="password" class="sp-inp" placeholder="Admin PIN">
+          <button class="sp-btn sp-dark" onclick="checkHiddenAdminPin()">Unlock</button>
+        </div>
+        <div id="admPinErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:6px;"></div>
+      </div>
+
       <!-- HIDDEN ADMIN GENERATOR (Opens only after 5 taps on 👤 + PIN) -->
       <div id="hiddenAdmBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;text-align:center;">
         <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#92400e;">👑 Admin Random Code Generator</div>
@@ -1388,12 +1398,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     tapTimer = setTimeout(function(){ tapCount = 0; }, 2000);
     if(tapCount >= 5){
       tapCount = 0;
-      var pin = prompt("Enter Admin PIN:");
-      if(pin === ADMIN_PIN){
-        document.getElementById("hiddenAdmBox").style.display = "block";
-      }else if(pin !== null){
-        alert("Wrong PIN!");
-      }
+      document.getElementById("admPinBox").style.display = "block";
+      document.getElementById("admPinInp").value = "";
+      document.getElementById("admPinErr").textContent = "";
+    }
+  };
+
+  window.checkHiddenAdminPin = function(){
+    var pin = document.getElementById("admPinInp").value.trim();
+    if(pin === ADMIN_PIN){
+      document.getElementById("admPinBox").style.display = "none";
+      document.getElementById("hiddenAdmBox").style.display = "block";
+    }else{
+      document.getElementById("admPinErr").textContent = "Wrong PIN!";
     }
   };
 
