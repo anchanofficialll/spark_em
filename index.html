@@ -1208,7 +1208,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 .sp-btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
 .sp-green{background:#16a34a;color:#fff}
 .sp-blue{background:#2563eb;color:#fff}
-.sp-dark{background:#111827;color:#fff}
 .sp-gray{background:#f3f4f6;color:#111827}
 .sp-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .b-stu{background:#e0f2fe;color:#0369a1}
@@ -1238,7 +1237,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     </div>
     <div class="sp-body">
       <div class="sp-card" style="text-align:center;">
-        <div id="profAvatar" onclick="tapSecretAdmin()" style="font-size:38px;margin-bottom:4px;cursor:pointer;user-select:none;">👤</div>
+        <div style="font-size:38px;margin-bottom:4px;">👤</div>
         <div id="profNameDisp" style="font-size:18px;font-weight:800;margin-bottom:4px;">Student</div>
         <div id="profBadge" class="sp-badge b-stu">🎓 Student</div>
         <div style="margin-top:10px;font-size:13px;color:#475569;">
@@ -1255,31 +1254,13 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       </div>
 
       <div id="mamVerifyBox" class="sp-card">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">👩‍🏫 Teacher / Ma'am Access</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Enter the 6-digit Teacher Code given by Admin to unlock Attendance.</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">👩‍🏫 Teacher / Ma'am Verification</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">Tap Request below. Once Admin approves you, tap Check Status to unlock Attendance.</div>
         <div class="sp-row" style="margin-bottom:0;">
-          <input id="mamCodeInp" type="text" inputmode="numeric" maxlength="6" class="sp-inp" placeholder="6-digit Code">
-          <button class="sp-btn sp-green" onclick="verifyAsMam()">Unlock</button>
+          <button class="sp-btn sp-green" style="flex:1;" onclick="reqTeacherAccess()">📩 Request Access</button>
+          <button class="sp-btn sp-blue" style="flex:1;" onclick="checkTgApproval(true)">🔄 Check Status</button>
         </div>
-        <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:6px;"></div>
-      </div>
-
-      <!-- HIDDEN ADMIN PIN BOX -->
-      <div id="admPinBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;">
-        <div style="font-weight:800;font-size:13px;margin-bottom:6px;color:#92400e;">👑 Enter Admin PIN</div>
-        <div class="sp-row" style="margin-bottom:0;">
-          <input id="admPinInp" type="password" class="sp-inp" placeholder="Admin PIN">
-          <button class="sp-btn sp-dark" onclick="checkHiddenAdminPin()">Unlock</button>
-        </div>
-        <div id="admPinErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:6px;"></div>
-      </div>
-
-      <!-- HIDDEN ADMIN GENERATOR (Opens only after 5 taps on 👤 + PIN) -->
-      <div id="hiddenAdmBox" class="sp-card" style="display:none;background:#fffbeb;border-color:#fde68a;text-align:center;">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#92400e;">👑 Admin Random Code Generator</div>
-        <button class="sp-btn sp-dark" style="width:100%;margin-bottom:10px;" onclick="genRandomTeacherCode()">🎲 Generate Random Code</button>
-        <div id="admGenOut" style="font-size:22px;font-weight:900;letter-spacing:4px;color:#15803d;margin-bottom:6px;"></div>
-        <button id="admCopyBtn" class="sp-btn sp-gray" style="display:none;width:100%;" onclick="copyGenCode()">📋 Copy Code</button>
+        <div id="mamVerifyMsg" style="font-size:12px;font-weight:700;margin-top:8px;text-align:center;"></div>
       </div>
     </div>
   </div>
@@ -1317,7 +1298,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 (function(){
   var TG_TOKEN = "9161215533:AAEhDzNlzZwKlSOLWsS_1UIZryoePNFW_W0";
   var TG_CHAT_ID = "8204970584";
-  var ADMIN_PIN = "1947";
 
   var K_ID = "spark_user_uid_v1";
   var K_NAME = "spark_user_name_v1";
@@ -1325,22 +1305,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   var K_STU = "spark_att_students_v1";
   var K_REC = "spark_att_records_v1";
 
-  var tapCount = 0, tapTimer = null, lastGenCode = "";
-
   function sendTg(msg){
     if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
     var url = "https://api.telegram.org/bot" + TG_TOKEN + "/sendMessage?chat_id=" + encodeURIComponent(TG_CHAT_ID) + "&text=" + encodeURIComponent(msg);
     try { fetch(url, {mode: "no-cors"}); } catch(e) {
       var img = new Image(); img.src = url;
     }
-  }
-
-  function isValidRandomCode(code){
-    if(!/^\d{6}$/.test(code)) return false;
-    var seed = parseInt(code.slice(0, 4), 10);
-    var sig = parseInt(code.slice(4, 6), 10);
-    var expected = ((seed * 73 + 199) % 89) + 10;
-    return sig === expected;
   }
 
   function getUid(){
@@ -1385,48 +1355,48 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   }
 
+  window.checkTgApproval = function(showMsg){
+    if(!TG_TOKEN || TG_TOKEN.indexOf("YOUR_") === 0) return;
+    var msgEl = document.getElementById("mamVerifyMsg");
+    if(showMsg && msgEl){ msgEl.style.color = "#2563eb"; msgEl.textContent = "Checking with Admin..."; }
+
+    fetch("https://api.telegram.org/bot" + TG_TOKEN + "/getChat?chat_id=" + encodeURIComponent(TG_CHAT_ID))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var pinned = (data && data.result && data.result.pinned_message && data.result.pinned_message.text) ? data.result.pinned_message.text : "";
+        var myId = getUid().toUpperCase();
+        if(pinned.toUpperCase().indexOf(myId) !== -1){
+          if(getRole() !== "mam"){
+            localStorage.setItem(K_ROLE, "mam");
+            refreshUI();
+            sendTg("✅ Teacher Unlocked!\n👤 Name: " + getName() + "\n🆔 ID: " + myId);
+          }
+          if(showMsg && msgEl){ msgEl.style.color = "#15803d"; msgEl.textContent = "✅ Approved! Attendance Unlocked."; }
+        }else{
+          if(showMsg && msgEl){ msgEl.style.color = "#d97706"; msgEl.textContent = "⏳ Pending Admin approval in Telegram."; }
+        }
+      })
+      .catch(function(){
+        if(showMsg && msgEl){ msgEl.style.color = "#dc2626"; msgEl.textContent = "Check internet connection."; }
+      });
+  };
+
+  window.reqTeacherAccess = function(){
+    var msgEl = document.getElementById("mamVerifyMsg");
+    sendTg("🔔 Teacher Verification Request!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n\n👉 To approve, send & PIN this ID in chat: " + getUid());
+    if(msgEl){
+      msgEl.style.color = "#15803d";
+      msgEl.textContent = "📩 Request sent to Admin! Wait for approval.";
+    }
+  };
+
+  // Auto-check approval & send login alert on app open
   if(!sessionStorage.getItem("spark_tg_sent")){
     sessionStorage.setItem("spark_tg_sent", "1");
     sendTg("⚡ SPARK EM Login\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n🏷️ Role: " + (getRole() === "mam" ? "Teacher" : "Student"));
   }
-
   refreshUI();
-
-  window.tapSecretAdmin = function(){
-    tapCount++;
-    clearTimeout(tapTimer);
-    tapTimer = setTimeout(function(){ tapCount = 0; }, 2000);
-    if(tapCount >= 5){
-      tapCount = 0;
-      document.getElementById("admPinBox").style.display = "block";
-      document.getElementById("admPinInp").value = "";
-      document.getElementById("admPinErr").textContent = "";
-    }
-  };
-
-  window.checkHiddenAdminPin = function(){
-    var pin = document.getElementById("admPinInp").value.trim();
-    if(pin === ADMIN_PIN){
-      document.getElementById("admPinBox").style.display = "none";
-      document.getElementById("hiddenAdmBox").style.display = "block";
-    }else{
-      document.getElementById("admPinErr").textContent = "Wrong PIN!";
-    }
-  };
-
-  window.genRandomTeacherCode = function(){
-    var seed = Math.floor(1000 + Math.random() * 9000);
-    var sig = ((seed * 73 + 199) % 89) + 10;
-    lastGenCode = String(seed) + String(sig);
-    document.getElementById("admGenOut").textContent = lastGenCode;
-    document.getElementById("admCopyBtn").style.display = "block";
-  };
-
-  window.copyGenCode = function(){
-    if(!lastGenCode) return;
-    if(navigator.clipboard) navigator.clipboard.writeText(lastGenCode).then(function(){ alert("Code Copied: " + lastGenCode); });
-    else prompt("Copy Code:", lastGenCode);
-  };
+  if(getRole() !== "mam") checkTgApproval(false);
 
   window.openProfileModal = function(){
     refreshUI();
@@ -1439,23 +1409,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if(!n) return;
     localStorage.setItem(K_NAME, n);
     refreshUI();
-    sendTg("✏️ Profile Updated\n👤 Name: " + n + "\n🆔 ID: " + getUid() + "\n🏷️ Role: " + (getRole() === "mam" ? "Teacher" : "Student"));
+    sendTg("✏️ Profile Updated\n👤 Name: " + n + "\n🆔 ID: " + getUid());
     alert("Name saved!");
-  };
-
-  window.verifyAsMam = function(){
-    var code = document.getElementById("mamCodeInp").value.trim();
-    var msg = document.getElementById("mamVerifyMsg");
-    if(isValidRandomCode(code)){
-      localStorage.setItem(K_ROLE, "mam");
-      msg.style.color = "#15803d";
-      msg.textContent = "Teacher Section Unlocked!";
-      refreshUI();
-      sendTg("👩‍🏫 Teacher Verified!\n👤 Name: " + getName() + "\n🆔 ID: " + getUid() + "\n🔑 Code Used: " + code);
-    }else{
-      msg.style.color = "#dc2626";
-      msg.textContent = "Invalid Teacher Code!";
-    }
   };
 
   window.openAttModal = function(){
