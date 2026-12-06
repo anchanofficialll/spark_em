@@ -2949,4 +2949,80 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 </script>
 <!-- SPARK_LB_AUTOSYNC_END -->
 
+
+<!-- SPARK_ADMIN_SFX_START -->
+<script>
+(function(){
+  var audioCtx = null;
+
+  function ensureAudioCtx(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    if(!audioCtx){
+      audioCtx = new Ctx();
+    }
+    if(audioCtx.state === "suspended" && audioCtx.resume){
+      audioCtx.resume().catch(function(){});
+    }
+    return audioCtx;
+  }
+
+  // Distinct crisp tone for Admin actions (different from standard student click/answer tones)
+  window.sparkPlayAdminSound = function(type){
+    try{
+      var ctx = ensureAudioCtx();
+      if(!ctx) return;
+      var now = ctx.currentTime;
+      var notes = (type === "denied") ? [310, 210] : [587.33, 880, 1174.66]; // D5 -> A5 -> D6 chime
+      notes.forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = (type === "denied") ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.065 + 0.16);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.065);
+        osc.stop(now + idx * 0.065 + 0.17);
+      });
+    }catch(e){}
+  };
+
+  function isAdminElement(el){
+    if(!el) return false;
+    var bag = (
+      (el.id || "") + " " +
+      (el.className || "") + " " +
+      (el.getAttribute && (el.getAttribute("data-role") || el.getAttribute("aria-label") || "")) + " " +
+      (el.textContent || "")
+    ).toLowerCase();
+    if(bag.length > 220) bag = bag.slice(0, 220);
+    return /\b(admin|@adm\s*sanketh|0707)\b/.test(bag);
+  }
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t) return;
+    var target = t.closest("button, a, [role='button'], div, span, li") || t;
+    if(isAdminElement(target)){
+      window.sparkPlayAdminSound("grant");
+    }
+  }, true);
+
+  document.addEventListener("input", function(e){
+    var inp = e.target;
+    if(!inp || inp.tagName !== "INPUT") return;
+    var val = (inp.value || "").trim().toLowerCase();
+    if(val === "0707" || val === "@adm sanketh" || val === "admin"){
+      window.sparkPlayAdminSound("grant");
+    }
+  }, true);
+})();
+</script>
+<!-- SPARK_ADMIN_SFX_END -->
+
 </body></html>
