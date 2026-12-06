@@ -2141,7 +2141,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   }
 </style>
 
-<button class="sp-tiger-float" title="Tiger Mascot" onclick="sparkTigerTap()">
+<button class="sp-tiger-float" title="Tiger Mascot" onclick="Tap()">
   <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTYiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiA2OCBDMzIgNDIsIDYyIDM0LCA4OCA0NiBMOTggMzQgTDk2IDU0IEMxMDQgNjIsIDEwMiA3NCwgOTAgNzggTDcyIDc0IEw0NCA4NiBMMjYgODAgWiIgZmlsbD0iI2Y5NzMxNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTQ0IDQ2IEw0OCA1OCBNNTggNDIgTDYxIDU2IE03MiA0NCBMNzMgNTYgTTU0IDcyIEw1OCA4MiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijg0IiBjeT0iNTQiIHI9IjMiIGZpbGw9IiMxZTI5M2IiLz4KICAgIDwvc3ZnPg==" alt="Tiger">
 </button>
 
@@ -2155,12 +2155,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var chip = document.createElement("div");
     chip.className = "sp-tiger-chip";
     chip.style.margin = "8px auto 4px";
-    chip.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTYiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiA2OCBDMzIgNDIsIDYyIDM0LCA4OCA0NiBMOTggMzQgTDk2IDU0IEMxMDQgNjIsIDEwMiA3NCwgOTAgNzggTDcyIDc0IEw0NCA4NiBMMjYgODAgWiIgZmlsbD0iI2Y5NzMxNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTQ0IDQ2IEw0OCA1OCBNNTggNDIgTDYxIDU2IE03MiA0NCBMNzMgNTYgTTU0IDcyIEw1OCA4MiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijg0IiBjeT0iNTQiIHI9IjMiIGZpbGw9IiMxZTI5M2IiLz4KICAgIDwvc3ZnPg==" alt="Tiger"><span>SPARK Tiger</span>';
-    chip.onclick = function(){ if(window.sparkTigerTap) window.sparkTigerTap(); };
+    chip.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTYiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiA2OCBDMzIgNDIsIDYyIDM0LCA4OCA0NiBMOTggMzQgTDk2IDU0IEMxMDQgNjIsIDEwMiA3NCwgOTAgNzggTDcyIDc0IEw0NCA4NiBMMjYgODAgWiIgZmlsbD0iI2Y5NzMxNiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTQ0IDQ2IEw0OCA1OCBNNTggNDIgTDYxIDU2IE03MiA0NCBMNzMgNTYgTTU0IDcyIEw1OCA4MiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijg0IiBjeT0iNTQiIHI9IjMiIGZpbGw9IiMxZTI5M2IiLz4KICAgIDwvc3ZnPg==" alt="Tiger"><span></span>';
+    chip.onclick = function(){ if(window.Tap) window.Tap(); };
     nameDisp.insertAdjacentElement("afterend", chip);
   }
 
-  window.sparkTigerTap = function(){
+  window.Tap = function(){
     try{
       var AC = window.AudioContext || window.webkitAudioContext;
       if(AC){
@@ -2603,5 +2603,71 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
+
+
+<!-- SPARK_QUIZ_FIT_NO_WHITE_START -->
+<style id="sparkQuizFitNoWhiteCss">
+  html, body {
+    background-color: #f6f3ee !important;
+    min-height: 100vh !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Prevent white bottom bands/strips at the bottom of the screen */
+  body::after, html::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Keep question & answer containers cleanly fitted inside mobile width */
+  .container, .main, .app, .quiz-container, .quiz-box, .question-box, .options-list, .option-btn {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .option-btn, button[class*="option" i], .choice, .answer-option {
+    width: 100% !important;
+    text-align: left !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    margin-bottom: 8px !important;
+  }
+</style>
+
+<script>
+(function(){
+  function stripSparkTigerAndWhiteBottom(){
+    // Remove "SPARK TIGER" from visible text nodes if any remain
+    var walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while((node = walker.nextNode())){
+      if(node.nodeValue && /spark\s*tiger/i.test(node.nodeValue)){
+        node.nodeValue = node.nodeValue.replace(/spark\s*tiger/gi, "").trim();
+      }
+    }
+
+    // Hide pure white full-width bottom strips/bars
+    document.querySelectorAll("div, section, footer").forEach(function(el){
+      if(!el || el === document.body) return;
+      var st = window.getComputedStyle(el);
+      var rect = el.getBoundingClientRect();
+      var bg = (st.backgroundColor || "").replace(/\s+/g, "");
+      var isWhite = (bg === "rgb(255,255,255)" || bg === "#fff" || bg === "#ffffff");
+      var isBottomStrip = rect.width >= window.innerWidth * 0.9 && rect.top >= window.innerHeight * 0.78 && rect.height <= 140;
+      var hasText = (el.innerText || "").trim().length > 0;
+      if(isWhite && isBottomStrip && !hasText){
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  stripSparkTigerAndWhiteBottom();
+  setInterval(stripSparkTigerAndWhiteBottom, 1200);
+})();
+</script>
+<!-- SPARK_QUIZ_FIT_NO_WHITE_END -->
 
 </body></html>
