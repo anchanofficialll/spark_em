@@ -2947,19 +2947,34 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   };
 
-  window.sparkLogoutUser = function(){
-    if(confirm("Logout from current account?")){
-      try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
-      syncLegacyKeys(null);
-      hideOldWelcomeScreen();
-      var pill = document.getElementById("spUserPill");
-      if(pill) pill.remove();
-      var hasExistingUsers = Object.keys(getUsers()).length > 0;
-      sparkSwitchAuthTab(hasExistingUsers ? "login" : "signup");
-      document.getElementById("spAuthPass").value = "";
-      document.getElementById("spAuthModal").classList.add("open");
+  window.sparkLogoutUser = function(ev){
+    if(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
     }
+    try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+    syncLegacyKeys(null);
+    hideOldWelcomeScreen();
+    var pill = document.getElementById("spUserPill");
+    if(pill) pill.remove();
+    var hasExistingUsers = Object.keys(getUsers()).length > 0;
+    sparkSwitchAuthTab(hasExistingUsers ? "login" : "signup");
+    var passEl = document.getElementById("spAuthPass");
+    if(passEl) passEl.value = "";
+    var modal = document.getElementById("spAuthModal");
+    if(modal) modal.classList.add("open");
   };
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t) return;
+    if(t.id === "spAuthModal" || (t.closest && t.closest("#spAuthModal"))) return;
+    var btn = t.closest("button, a, [role='button'], div, span, li") || t;
+    var txt = (btn.innerText || btn.textContent || "").trim().toLowerCase();
+    if(txt === "logout" || txt === "log out" || txt === "sign out" || btn.id === "spUserPill"){
+      window.sparkLogoutUser(e);
+    }
+  }, true);
 
   window.sparkSwitchAuthTab = function(nextMode){
     mode = (nextMode === "login") ? "login" : "signup";
