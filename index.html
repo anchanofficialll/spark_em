@@ -4677,14 +4677,23 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_FLY_HEADER_END -->
 
 
-<!-- SPARK_CLEAN_SHOP_V2_START -->
-<style id="sparkCleanShopV2Css">
+
+
+
+
+
+
+
+
+
+<!-- SPARK_FORCE_SHOP_V3_START -->
+<style id="sparkForceShopV3Css">
   #sparkShopModalBg {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 99998;
-    background: rgba(15, 23, 42, 0.82);
+    z-index: 99999;
+    background: rgba(15, 23, 42, 0.85);
     align-items: center;
     justify-content: center;
     padding: 12px;
@@ -4702,7 +4711,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     border-radius: 18px;
     padding: 16px;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48);
     font-family: inherit;
   }
   .spark-shop-cats {
@@ -4754,17 +4763,13 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   }
   .spark-shop-buy-btn {
     width: 100%;
-    padding: 7px 8px;
+    padding: 8px;
     border-radius: 9px;
     border: none;
-    font-size: 11.5px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
     background: #0f172a;
-    color: #ffffff;
-  }
-  .spark-shop-buy-btn.confirm-step {
-    background: #b45309;
     color: #ffffff;
   }
   .spark-shop-buy-btn.unlocked {
@@ -4782,7 +4787,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e5e7eb;margin-bottom:10px;">
       <div>
         <div style="font-size:16px;font-weight:800;color:#0f172a;">Coin Shop (55 Items)</div>
-        <div id="sparkShopCoinBalance" style="font-size:12px;font-weight:700;color:#b45309;">Available Coins: 10</div>
+        <div id="sparkShopCoinBalance" style="font-size:12.5px;font-weight:800;color:#b45309;">Available Coins: 0</div>
       </div>
       <button id="sparkShopCloseBtn" type="button" style="padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-weight:800;cursor:pointer;">✕</button>
     </div>
@@ -4797,256 +4802,219 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     </div>
 
     <div id="sparkShopGrid" class="spark-shop-grid"></div>
-    <div id="sparkShopNote" style="font-size:12px;font-weight:700;color:#15803d;margin-top:8px;min-height:16px;"></div>
+    <div id="sparkShopNote" style="font-size:12px;font-weight:700;color:#15803d;margin-top:8px;min-height:18px;"></div>
   </div>
 </div>
 
 <script>
 (function(){
-  var SHOP_STATE_KEY = "spark_em_coin_shop_v2";
-  var OLD_SHOP_KEY = "spark_em_coin_shop_v1";
+  var STORAGE_KEY = "spark_em_shop_v3";
+  var activeCat = "All";
 
-  var BASE_ITEMS = [
+  var ITEMS = [
     // 15 Themes
-    ["th_cream", "Themes", "Classic Cream", 0, "#f6f3ee", "Warm study look"],
-    ["th_dark", "Themes", "Midnight Slate", 25, "#0f172a", "Deep night mode"],
-    ["th_emerald", "Themes", "Emerald Lab", 30, "#065f46", "Lab workbench green"],
-    ["th_cobalt", "Themes", "Cobalt Circuit", 35, "#1d4ed8", "Circuit blue tone"],
-    ["th_amber", "Themes", "Amber Desk", 40, "#b45309", "Warm amber study"],
-    ["th_rose", "Themes", "Rose Quartz", 45, "#be123c", "Soft crimson look"],
-    ["th_forest", "Themes", "Forest Study", 50, "#14532d", "Calm forest green"],
-    ["th_ocean", "Themes", "Ocean Breeze", 55, "#0369a1", "Cool ocean blue"],
-    ["th_sand", "Themes", "Warm Sand", 60, "#a16207", "Low-glare beige"],
-    ["th_graphite", "Themes", "Graphite Grid", 65, "#334155", "Charcoal surface"],
-    ["th_sunset", "Themes", "Sunset Gold", 75, "#c2410c", "Warm orange tone"],
-    ["th_mint", "Themes", "Mint Fresh", 80, "#0f766e", "Crisp teal theme"],
-    ["th_indigo", "Themes", "Royal Indigo", 90, "#3730a3", "Deep indigo theme"],
-    ["th_carbon", "Themes", "Carbon Mono", 110, "#18181b", "Monochrome dark"],
-    ["th_platinum", "Themes", "Platinum Lab", 140, "#475569", "Pro slate finish"],
+    ["th_cream","Themes","Classic Cream",0,"#f6f3ee","Warm study look"],
+    ["th_dark","Themes","Midnight Slate",15,"#0f172a","Deep night mode"],
+    ["th_emerald","Themes","Emerald Lab",20,"#065f46","Lab green"],
+    ["th_cobalt","Themes","Cobalt Circuit",25,"#1d4ed8","Circuit blue"],
+    ["th_amber","Themes","Amber Desk",25,"#b45309","Warm amber"],
+    ["th_rose","Themes","Rose Quartz",30,"#be123c","Crimson look"],
+    ["th_forest","Themes","Forest Study",35,"#14532d","Forest green"],
+    ["th_ocean","Themes","Ocean Breeze",35,"#0369a1","Ocean blue"],
+    ["th_sand","Themes","Warm Sand",40,"#a16207","Desert beige"],
+    ["th_graphite","Themes","Graphite Grid",45,"#334155","Charcoal grid"],
+    ["th_sunset","Themes","Sunset Gold",50,"#c2410c","Warm orange"],
+    ["th_mint","Themes","Mint Fresh",55,"#0f766e","Teal theme"],
+    ["th_indigo","Themes","Royal Indigo",60,"#3730a3","Indigo theme"],
+    ["th_carbon","Themes","Carbon Mono",70,"#18181b","Monochrome dark"],
+    ["th_platinum","Themes","Platinum Lab",85,"#475569","Pro slate"],
 
     // 12 Card Styles
-    ["st_crisp", "Styles", "Crisp Border", 25, "#cbd5e1", "Clean thin border"],
-    ["st_shadow", "Styles", "Soft Elevation", 30, "#94a3b8", "Subtle card depth"],
-    ["st_pill", "Styles", "Rounded Pill", 35, "#64748b", "Smooth rounded UI"],
-    ["st_flat", "Styles", "Flat Minimal", 40, "#e2e8f0", "Minimal flat cards"],
-    ["st_double", "Styles", "Double Frame", 45, "#3b82f6", "Framed card border"],
-    ["st_paper", "Styles", "Notebook Card", 50, "#eab308", "Ruled paper feel"],
-    ["st_bold", "Styles", "Bold Accent", 55, "#ef4444", "Strong left stripe"],
-    ["st_compact", "Styles", "Compact Pro", 60, "#10b981", "Tight neat spacing"],
-    ["st_contrast", "Styles", "High Contrast", 70, "#020617", "Sharp text clarity"],
-    ["st_circuit", "Styles", "Circuit Trace", 85, "#0ea5e9", "PCB trace style"],
-    ["st_glass", "Styles", "Frosted Tint", 95, "#6366f1", "Soft tinted surface"],
-    ["st_goldrim", "Styles", "Gold Rim", 125, "#d97706", "Golden card rim"],
+    ["st_crisp","Styles","Crisp Border",15,"#cbd5e1","Thin border"],
+    ["st_shadow","Styles","Soft Elevation",20,"#94a3b8","Card depth"],
+    ["st_pill","Styles","Rounded Pill",20,"#64748b","Smooth corners"],
+    ["st_flat","Styles","Flat Minimal",25,"#e2e8f0","Flat cards"],
+    ["st_double","Styles","Double Frame",30,"#3b82f6","Framed border"],
+    ["st_paper","Styles","Notebook Card",30,"#eab308","Ruled feel"],
+    ["st_bold","Styles","Bold Accent",35,"#ef4444","Strong stripe"],
+    ["st_compact","Styles","Compact Pro",40,"#10b981","Tight spacing"],
+    ["st_contrast","Styles","High Contrast",45,"#020617","Sharp contrast"],
+    ["st_circuit","Styles","Circuit Trace",50,"#0ea5e9","PCB style"],
+    ["st_glass","Styles","Frosted Tint",60,"#6366f1","Soft tint"],
+    ["st_goldrim","Styles","Gold Rim",75,"#d97706","Golden rim"],
 
     // 12 Badges
-    ["bg_rookie", "Badges", "Circuit Rookie", 25, "#38bdf8", "Starter lab badge"],
-    ["bg_solder", "Badges", "Solder Pro", 35, "#f97316", "Joint specialist"],
-    ["bg_meter", "Badges", "Multimeter Ace", 40, "#eab308", "Voltage & ohms ace"],
-    ["bg_pcb", "Badges", "PCB Designer", 50, "#22c55e", "Board layout badge"],
-    ["bg_volt", "Badges", "Volt Master", 55, "#2563eb", "Power precision"],
-    ["bg_scope", "Badges", "Scope Expert", 65, "#8b5cf6", "Waveform pro badge"],
-    ["bg_repair", "Badges", "Repair Tech", 70, "#ec4899", "Fault finder badge"],
-    ["bg_logic", "Badges", "Logic Guru", 80, "#14b8a6", "Digital logic badge"],
-    ["bg_power", "Badges", "Power Specialist", 95, "#dc2626", "UPS & Solar badge"],
-    ["bg_scholar", "Badges", "Top Scholar", 110, "#4f46e5", "Theory topper badge"],
-    ["bg_owl", "Badges", "Night Owl", 130, "#1e293b", "Late study badge"],
-    ["bg_speed", "Badges", "Speed Solver", 160, "#ca8a04", "60s Blitz badge"],
+    ["bg_rookie","Badges","Circuit Rookie",15,"#38bdf8","Starter badge"],
+    ["bg_solder","Badges","Solder Pro",20,"#f97316","Joint pro"],
+    ["bg_meter","Badges","Multimeter Ace",25,"#eab308","Meter ace"],
+    ["bg_pcb","Badges","PCB Designer",30,"#22c55e","Board badge"],
+    ["bg_volt","Badges","Volt Master",35,"#2563eb","Volt badge"],
+    ["bg_scope","Badges","Scope Expert",40,"#8b5cf6","Scope badge"],
+    ["bg_repair","Badges","Repair Tech",45,"#ec4899","Repair badge"],
+    ["bg_logic","Badges","Logic Guru",50,"#14b8a6","Logic badge"],
+    ["bg_power","Badges","Power Specialist",60,"#dc2626","Power badge"],
+    ["bg_scholar","Badges","Top Scholar",70,"#4f46e5","Scholar badge"],
+    ["bg_owl","Badges","Night Owl",80,"#1e293b","Night badge"],
+    ["bg_speed","Badges","Speed Solver",95,"#ca8a04","Blitz badge"],
 
     // 10 Quiz Boosts
-    ["bs_time5", "Boosts", "+5s Extra Timer", 30, "#0284c7", "Extra 5s per mock"],
-    ["bs_5050", "Boosts", "50-50 Hint Token", 40, "#7c3aed", "Remove 2 choices"],
-    ["bs_2xp", "Boosts", "Double XP Card", 50, "#16a34a", "2x XP next quiz"],
-    ["bs_shield", "Boosts", "Streak Shield", 55, "#ea580c", "Protect daily streak"],
-    ["bs_mistake", "Boosts", "Mistake Saver", 45, "#db2777", "Save wrong Qs"],
-    ["bs_blitz", "Boosts", "Blitz Turbo", 65, "#dc2626", "Fast blitz flow"],
-    ["bs_focus", "Boosts", "Focus Audio", 40, "#0d9488", "Soft click sound"],
-    ["bs_calm", "Boosts", "Calm Chime", 45, "#2563eb", "Gentle right tone"],
-    ["bs_beep", "Boosts", "Lab Meter Beep", 60, "#ca8a04", "Continuity beep"],
-    ["bs_bell", "Boosts", "Exam Bell Alert", 75, "#475569", "Final 10s bell"],
+    ["bs_time5","Boosts","+5s Extra Timer",20,"#0284c7","+5s mock"],
+    ["bs_5050","Boosts","50-50 Hint Token",25,"#7c3aed","50-50 hint"],
+    ["bs_2xp","Boosts","Double XP Card",30,"#16a34a","2x XP"],
+    ["bs_shield","Boosts","Streak Shield",35,"#ea580c","Streak safe"],
+    ["bs_mistake","Boosts","Mistake Saver",30,"#db2777","Save mistakes"],
+    ["bs_blitz","Boosts","Blitz Turbo",45,"#dc2626","Blitz speed"],
+    ["bs_focus","Boosts","Focus Audio",25,"#0d9488","Soft click"],
+    ["bs_calm","Boosts","Calm Chime",30,"#2563eb","Calm tone"],
+    ["bs_beep","Boosts","Lab Meter Beep",40,"#ca8a04","Tester beep"],
+    ["bs_bell","Boosts","Exam Bell Alert",50,"#475569","10s bell"],
 
     // 6 Accents
-    ["ac_blue", "Accents", "Blue Spark", 25, "#2563eb", "Electric blue"],
-    ["ac_gold", "Accents", "Gold Arc", 40, "#d97706", "Warm gold"],
-    ["ac_crimson", "Accents", "Crimson Pulse", 50, "#dc2626", "Bold crimson"],
-    ["ac_teal", "Accents", "Teal Wave", 55, "#0d9488", "Fresh teal"],
-    ["ac_violet", "Accents", "Violet Beam", 70, "#7c3aed", "Vibrant violet"],
-    ["ac_lime", "Accents", "Lime Volt", 90, "#65a30d", "Bright volt green"]
-  ];
-
-  var SHOP_ITEMS = BASE_ITEMS.map(function(row){
-    return {
-      id: row[0],
-      cat: row[1],
-      name: row[2],
-      price: row[3],
-      color: row[4],
-      desc: row[5]
-    };
+    ["ac_blue","Accents","Blue Spark",15,"#2563eb","Blue accent"],
+    ["ac_gold","Accents","Gold Arc",25,"#d97706","Gold accent"],
+    ["ac_crimson","Accents","Crimson Pulse",30,"#dc2626","Red accent"],
+    ["ac_teal","Accents","Teal Wave",35,"#0d9488","Teal accent"],
+    ["ac_violet","Accents","Violet Beam",45,"#7c3aed","Violet accent"],
+    ["ac_lime","Accents","Lime Volt",60,"#65a30d","Lime accent"]
+  ].map(function(r){
+    return { id: r[0], cat: r[1], name: r[2], price: r[3], color: r[4], desc: r[5] };
   });
 
-  var activeCat = "All";
-  var pendingConfirmId = null;
+  function findCoinTextElement(){
+    var els = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b"));
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(!el || !el.closest) continue;
+      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
+      if(el.children && el.children.length > 0) continue;
+      var txt = (el.textContent || "").trim();
+      if(/^\d+\s*coins$/i.test(txt)) return el;
+    }
+    return null;
+  }
 
-  function detectInitialCoins(){
+  function readCoinsFromPage(){
+    var el = findCoinTextElement();
+    if(el){
+      var m = (el.textContent || "").trim().match(/^(\d+)\s*coins$/i);
+      if(m) return Math.max(0, parseInt(m[1], 10));
+    }
     var keys = ["spark_coins", "coins", "sparkEmCoins", "userCoins"];
-    for(var i = 0; i < keys.length; i++){
-      var raw = localStorage.getItem(keys[i]);
-      if(raw !== null && raw !== "" && !isNaN(Number(raw))){
-        return Math.max(0, Math.floor(Number(raw)));
-      }
+    for(var k = 0; k < keys.length; k++){
+      var v = localStorage.getItem(keys[k]);
+      if(v !== null && v !== "" && !isNaN(Number(v))) return Math.max(0, parseInt(v, 10));
     }
-    var txt = (document.body && document.body.innerText) ? document.body.innerText : "";
-    var m = txt.match(/(\d+)\s*coins/i);
-    if(m && !isNaN(Number(m[1]))) return Math.max(0, Math.floor(Number(m[1])));
-    return 10;
+    return 0;
   }
 
-  function loadShopState(){
-    try {
-      var raw = localStorage.getItem(SHOP_STATE_KEY);
-      if(raw){
-        var parsed = JSON.parse(raw);
-        if(parsed && typeof parsed === "object"){
-          parsed.coins = Math.max(0, Math.floor(Number(parsed.coins || 0)));
-          parsed.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : ["th_cream"];
-          parsed.equipped = (parsed.equipped && typeof parsed.equipped === "object")
-            ? parsed.equipped
-            : { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" };
-          return parsed;
-        }
-      }
-    } catch(e){}
-
-    var fallbackCoins = detectInitialCoins();
-    try {
-      var oldRaw = localStorage.getItem(OLD_SHOP_KEY);
-      if(oldRaw){
-        var oldObj = JSON.parse(oldRaw);
-        if(oldObj && typeof oldObj.coins === "number" && oldObj.coins >= 0){
-          fallbackCoins = Math.floor(oldObj.coins);
-        }
-      }
-    } catch(e){}
-
-    return {
-      coins: fallbackCoins,
-      unlocked: ["th_cream"],
-      equipped: { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" }
-    };
-  }
-
-  function saveShopState(st){
-    st.coins = Math.max(0, Math.floor(Number(st.coins || 0)));
-    try {
-      localStorage.setItem(SHOP_STATE_KEY, JSON.stringify(st));
-      localStorage.setItem(OLD_SHOP_KEY, JSON.stringify(st));
-    } catch(e){}
-  }
-
-  function applyEquippedVisuals(st){
-    var fastBtn = document.getElementById("sparkFastAttBtn");
-    var accId = st.equipped && st.equipped.Accents;
-    var accItem = SHOP_ITEMS.find(function(x){ return x.id === accId; });
-    if(fastBtn && accItem){
-      fastBtn.style.borderColor = accItem.color;
+  function writeCoinsToPage(c){
+    var safe = Math.max(0, parseInt(c || 0, 10));
+    var el = findCoinTextElement();
+    if(el){
+      el.textContent = el.textContent.replace(/^\d+/, String(safe));
     }
+    try { localStorage.setItem("spark_coins", String(safe)); } catch(e){}
   }
 
-  function renderShopItems(){
-    var st = loadShopState();
-    applyEquippedVisuals(st);
+  function loadState(){
+    var pageCoins = readCoinsFromPage();
+    var st = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) st = JSON.parse(raw);
+    } catch(e){}
 
-    var balEl = document.getElementById("sparkShopCoinBalance");
-    if(balEl) balEl.textContent = "Available Coins: " + st.coins;
+    if(!st || typeof st !== "object"){
+      st = {
+        coins: pageCoins,
+        unlocked: ["th_cream"],
+        equipped: { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" }
+      };
+    }
+
+    st.unlocked = Array.isArray(st.unlocked) ? st.unlocked : ["th_cream"];
+    st.equipped = (st.equipped && typeof st.equipped === "object")
+      ? st.equipped
+      : { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" };
+
+    // Always pull live coins if app has more coins than shop state
+    if(pageCoins > Number(st.coins || 0)){
+      st.coins = pageCoins;
+    }
+    st.coins = Math.max(0, parseInt(st.coins || 0, 10));
+    return st;
+  }
+
+  function saveState(st){
+    st.coins = Math.max(0, parseInt(st.coins || 0, 10));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch(e){}
+    writeCoinsToPage(st.coins);
+  }
+
+  function renderShop(){
+    var st = loadState();
+    saveState(st);
+
+    var bal = document.getElementById("sparkShopCoinBalance");
+    if(bal) bal.textContent = "Available Coins: " + st.coins;
 
     var grid = document.getElementById("sparkShopGrid");
     if(!grid) return;
     grid.innerHTML = "";
 
-    var filtered = SHOP_ITEMS.filter(function(item){
-      return activeCat === "All" || item.cat === activeCat;
+    var list = ITEMS.filter(function(it){
+      return activeCat === "All" || it.cat === activeCat;
     });
 
-    filtered.forEach(function(item){
-      var isUnlocked = item.price === 0 || st.unlocked.indexOf(item.id) !== -1;
-      var isEquipped = Boolean(st.equipped && st.equipped[item.cat] === item.id);
-      var isConfirming = pendingConfirmId === item.id;
+    list.forEach(function(item){
+      var unlocked = item.price === 0 || st.unlocked.indexOf(item.id) !== -1;
+      var equipped = Boolean(st.equipped && st.equipped[item.cat] === item.id);
 
       var card = document.createElement("div");
-      card.className = "spark-shop-item" + (isEquipped ? " equipped" : "");
+      card.className = "spark-shop-item" + (equipped ? " equipped" : "");
 
       var sw = document.createElement("div");
       sw.className = "spark-shop-swatch";
       sw.style.background = item.color;
 
-      var title = document.createElement("div");
-      title.style.cssText = "font-size:13px;font-weight:800;color:#0f172a;";
-      title.textContent = item.name;
+      var nm = document.createElement("div");
+      nm.style.cssText = "font-size:13px;font-weight:800;color:#0f172a;";
+      nm.textContent = item.name;
 
-      var meta = document.createElement("div");
-      meta.style.cssText = "font-size:11px;color:#475569;line-height:1.3;";
-      meta.textContent = item.cat + " · " + item.desc;
+      var ds = document.createElement("div");
+      ds.style.cssText = "font-size:11px;color:#475569;";
+      ds.textContent = item.cat + " · " + item.desc;
 
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "spark-shop-buy-btn";
-
-      if(isEquipped){
-        btn.classList.add("equipped");
-        btn.textContent = "Equipped";
-      } else if(isUnlocked){
-        btn.classList.add("unlocked");
-        btn.textContent = "Equip";
-      } else if(isConfirming){
-        btn.classList.add("confirm-step");
-        btn.textContent = "Confirm (" + item.price + " Coins)";
-      } else {
-        btn.textContent = "Unlock (" + item.price + " Coins)";
-      }
+      btn.className = "spark-shop-buy-btn" + (equipped ? " equipped" : (unlocked ? " unlocked" : ""));
+      btn.textContent = equipped ? "Equipped" : (unlocked ? "Equip" : ("Buy (" + item.price + " Coins)"));
 
       btn.onclick = function(){
-        var cur = loadShopState();
+        var cur = loadState();
         var note = document.getElementById("sparkShopNote");
-        var already = item.price === 0 || cur.unlocked.indexOf(item.id) !== -1;
+        var isUnl = item.price === 0 || cur.unlocked.indexOf(item.id) !== -1;
 
-        if(!already){
+        if(!isUnl){
           if(cur.coins < item.price){
-            pendingConfirmId = null;
             if(note){
               note.style.color = "#dc2626";
-              note.textContent = "Need " + item.price + " coins (you have " + cur.coins + ").";
+              note.textContent = "Need " + item.price + " coins (Available: " + cur.coins + ").";
             }
-            renderShopItems();
             return;
           }
-
-          if(pendingConfirmId !== item.id){
-            pendingConfirmId = item.id;
-            if(note){
-              note.style.color = "#b45309";
-              note.textContent = "Tap Confirm again to spend " + item.price + " coins on " + item.name + ".";
-            }
-            renderShopItems();
-            return;
-          }
-
-          pendingConfirmId = null;
-          cur.coins = Math.max(0, cur.coins - item.price);
-          if(cur.unlocked.indexOf(item.id) === -1){
-            cur.unlocked.push(item.id);
-          }
+          cur.coins = cur.coins - item.price;
+          if(cur.unlocked.indexOf(item.id) === -1) cur.unlocked.push(item.id);
           cur.equipped[item.cat] = item.id;
-          saveShopState(cur);
+          saveState(cur);
           if(note){
             note.style.color = "#15803d";
-            note.textContent = "Unlocked & equipped " + item.name + "!";
+            note.textContent = "Bought & equipped " + item.name + "! Left: " + cur.coins + " coins.";
           }
-          renderShopItems();
+          renderShop();
           return;
         }
 
-        // Already unlocked: toggle equip
-        pendingConfirmId = null;
         if(cur.equipped[item.cat] === item.id && item.price > 0){
           cur.equipped[item.cat] = "";
           if(note){
@@ -5060,50 +5028,47 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
             note.textContent = item.name + " equipped!";
           }
         }
-        saveShopState(cur);
-        renderShopItems();
+        saveState(cur);
+        renderShop();
       };
 
       card.appendChild(sw);
-      card.appendChild(title);
-      card.appendChild(meta);
+      card.appendChild(nm);
+      card.appendChild(ds);
       card.appendChild(btn);
       grid.appendChild(card);
     });
   }
 
-  function openCoinShopV2(){
+  function openShopNow(){
     var bg = document.getElementById("sparkShopModalBg");
     if(!bg) return;
-    pendingConfirmId = null;
     var note = document.getElementById("sparkShopNote");
     if(note) note.textContent = "";
-    renderShopItems();
+    renderShop();
     bg.classList.add("open");
   }
 
-  function bindShopTriggersV2(){
-    var btns = Array.prototype.slice.call(document.querySelectorAll("button, a, div[role='button']"));
-    for(var i = 0; i < btns.length; i++){
-      var b = btns[i];
-      if(!b || !b.closest) continue;
-      if(b.closest("#sparkShopModalBg") || b.closest("#sparkSecretModalBg")) continue;
-      var txt = (b.innerText || "").trim().toLowerCase();
-      if(txt.indexOf("theme shop") !== -1 || txt.indexOf("coin shop") !== -1){
-        b.onclick = function(e){
-          if(e && e.preventDefault) e.preventDefault();
-          if(e && e.stopPropagation) e.stopPropagation();
-          openCoinShopV2();
-        };
-      }
+  window.sparkOpenCoinShop = openShopNow;
+
+  // Capture clicks on Theme Shop / Coin Shop buttons before other listeners
+  document.addEventListener("click", function(e){
+    var target = e.target && e.target.closest ? e.target.closest("button, a, div[role='button']") : null;
+    if(!target) return;
+    if(target.closest("#sparkShopModalBg")) return;
+    var t = (target.innerText || target.textContent || "").trim().toLowerCase();
+    if(t.indexOf("theme shop") !== -1 || t.indexOf("coin shop") !== -1){
+      e.preventDefault();
+      e.stopPropagation();
+      if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      openShopNow();
     }
-  }
+  }, true);
 
   document.addEventListener("DOMContentLoaded", function(){
     var closeBtn = document.getElementById("sparkShopCloseBtn");
     if(closeBtn){
       closeBtn.onclick = function(){
-        pendingConfirmId = null;
         var bg = document.getElementById("sparkShopModalBg");
         if(bg) bg.classList.remove("open");
       };
@@ -5112,276 +5077,15 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     var catBtns = document.querySelectorAll("#sparkShopCats button");
     catBtns.forEach(function(b){
       b.onclick = function(){
-        pendingConfirmId = null;
         catBtns.forEach(function(x){ x.classList.remove("active"); });
         b.classList.add("active");
         activeCat = b.getAttribute("data-cat") || "All";
-        renderShopItems();
+        renderShop();
       };
     });
-
-    bindShopTriggersV2();
-    applyEquippedVisuals(loadShopState());
   });
-
-  setInterval(bindShopTriggersV2, 600);
 })();
 </script>
-<!-- SPARK_CLEAN_SHOP_V2_END -->
-
-
-
-
-
-<!-- SPARK_SHOP_BUY_FINAL_START -->
-<script>
-(function(){
-  var SHOP_KEY = "spark_em_coin_shop_v2";
-  var OLD_KEY = "spark_em_coin_shop_v1";
-  var confirmId = null;
-  var lastRenderedCat = "";
-
-  function findXpCoinNode(){
-    var all = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b"));
-    for(var i = 0; i < all.length; i++){
-      var el = all[i];
-      if(!el || !el.closest) continue;
-      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
-      if(el.children && el.children.length > 0) continue;
-      var t = (el.textContent || "").trim();
-      if(/^\d+\s*coins$/i.test(t)){
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function readAppCoins(){
-    var node = findXpCoinNode();
-    if(node){
-      var m = (node.textContent || "").trim().match(/^(\d+)\s*coins$/i);
-      if(m && !isNaN(Number(m[1]))){
-        return Math.max(0, Math.floor(Number(m[1])));
-      }
-    }
-    var keys = ["spark_coins", "coins", "sparkEmCoins", "userCoins"];
-    for(var k = 0; k < keys.length; k++){
-      var v = localStorage.getItem(keys[k]);
-      if(v !== null && v !== "" && !isNaN(Number(v))){
-        return Math.max(0, Math.floor(Number(v)));
-      }
-    }
-    return 0;
-  }
-
-  function writeAppCoins(val){
-    var safe = Math.max(0, Math.floor(Number(val || 0)));
-    var node = findXpCoinNode();
-    if(node){
-      node.textContent = node.textContent.replace(/^\d+/, String(safe));
-    }
-    try { localStorage.setItem("spark_coins", String(safe)); } catch(e){}
-  }
-
-  function getShopData(){
-    var appCoins = readAppCoins();
-    var data = null;
-    try {
-      var raw = localStorage.getItem(SHOP_KEY) || localStorage.getItem(OLD_KEY);
-      if(raw) data = JSON.parse(raw);
-    } catch(e){}
-
-    if(!data || typeof data !== "object"){
-      data = {
-        coins: appCoins,
-        unlocked: ["themes_classic_cream"],
-        equipped: { Themes: "themes_classic_cream", Styles: "", Badges: "", Boosts: "", Accents: "" }
-      };
-    }
-
-    data.unlocked = Array.isArray(data.unlocked) ? data.unlocked : ["themes_classic_cream"];
-    data.equipped = (data.equipped && typeof data.equipped === "object")
-      ? data.equipped
-      : { Themes: "themes_classic_cream", Styles: "", Badges: "", Boosts: "", Accents: "" };
-
-    // Sync live app coins whenever user earned new coins or shop had 0 while app has coins
-    if(appCoins > 0 && (typeof data.coins !== "number" || data.coins === 0 || (data.unlocked.length <= 1 && appCoins > data.coins))){
-      data.coins = appCoins;
-    } else if(typeof data.coins !== "number"){
-      data.coins = appCoins;
-    }
-
-    data.coins = Math.max(0, Math.floor(Number(data.coins || 0)));
-    return data;
-  }
-
-  function saveShopData(data){
-    data.coins = Math.max(0, Math.floor(Number(data.coins || 0)));
-    try {
-      localStorage.setItem(SHOP_KEY, JSON.stringify(data));
-      localStorage.setItem(OLD_KEY, JSON.stringify(data));
-    } catch(e){}
-    writeAppCoins(data.coins);
-  }
-
-  function refreshShopCards(){
-    var grid = document.getElementById("sparkShopGrid");
-    var balEl = document.getElementById("sparkShopCoinBalance");
-    if(!grid) return;
-
-    var st = getShopData();
-    saveShopData(st);
-    if(balEl){
-      balEl.textContent = "Available Coins: " + st.coins;
-    }
-
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".spark-shop-item"));
-    cards.forEach(function(card, idx){
-      var titleEl = card.querySelector("div:nth-child(2)");
-      var metaEl = card.querySelector("div:nth-child(3)");
-      var btn = card.querySelector("button.spark-shop-buy-btn");
-      if(!btn) return;
-
-      var name = titleEl ? (titleEl.textContent || "").trim() : ("Item " + idx);
-      var meta = metaEl ? (metaEl.textContent || "").trim() : "";
-      var catMatch = meta.match(/^(Themes|Styles|Badges|Boosts|Accents)\b/i);
-      var cat = catMatch ? catMatch[1] : "Items";
-      var itemId = (cat + "_" + name).toLowerCase().replace(/[^a-z0-9]+/g, "_");
-
-      if(!btn.dataset.sparkItemPrice){
-        var pm = (btn.textContent || "").match(/(\d+)\s*Coins/i);
-        var price = pm ? Number(pm[1]) : 25;
-        if(itemId === "themes_classic_cream") price = 0;
-        btn.dataset.sparkItemPrice = String(price);
-      }
-
-      var itemPrice = Number(btn.dataset.sparkItemPrice || 0);
-      var isUnlocked = itemPrice === 0 || st.unlocked.indexOf(itemId) !== -1;
-      var isEquipped = Boolean(st.equipped && st.equipped[cat] === itemId);
-      var isConfirm = confirmId === itemId;
-
-      btn.dataset.sparkItemId = itemId;
-      btn.dataset.sparkItemName = name;
-      btn.dataset.sparkItemCat = cat;
-      btn.dataset.sparkItemPrice = String(itemPrice);
-
-      btn.classList.remove("confirm-step", "unlocked", "equipped");
-      card.classList.remove("equipped");
-
-      if(isEquipped){
-        btn.classList.add("equipped");
-        card.classList.add("equipped");
-        btn.textContent = "Equipped";
-      } else if(isUnlocked){
-        btn.classList.add("unlocked");
-        btn.textContent = "Equip";
-      } else if(isConfirm){
-        btn.classList.add("confirm-step");
-        btn.textContent = "Confirm (" + itemPrice + ")";
-      } else {
-        btn.textContent = "Unlock (" + itemPrice + " Coins)";
-      }
-    });
-  }
-
-  function bindDelegatedGridClick(){
-    var grid = document.getElementById("sparkShopGrid");
-    if(!grid || grid.dataset.sparkDelegated === "1") return;
-    grid.dataset.sparkDelegated = "1";
-
-    grid.addEventListener("click", function(ev){
-      var btn = ev.target && ev.target.closest ? ev.target.closest("button.spark-shop-buy-btn") : null;
-      if(!btn) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-
-      var itemId = btn.dataset.sparkItemId || "";
-      var itemName = btn.dataset.sparkItemName || "Item";
-      var cat = btn.dataset.sparkItemCat || "Items";
-      var price = Number(btn.dataset.sparkItemPrice || 0);
-
-      var st = getShopData();
-      var note = document.getElementById("sparkShopNote");
-      var already = price === 0 || st.unlocked.indexOf(itemId) !== -1;
-
-      if(!already){
-        if(st.coins < price){
-          confirmId = null;
-          if(note){
-            note.style.color = "#dc2626";
-            note.textContent = "Not enough coins! Need " + price + ", you have " + st.coins + ".";
-          }
-          refreshShopCards();
-          return;
-        }
-
-        if(confirmId !== itemId){
-          confirmId = itemId;
-          if(note){
-            note.style.color = "#b45309";
-            note.textContent = "Tap Confirm again to buy " + itemName + " for " + price + " coins.";
-          }
-          refreshShopCards();
-          return;
-        }
-
-        // Complete purchase
-        confirmId = null;
-        st.coins = Math.max(0, st.coins - price);
-        if(st.unlocked.indexOf(itemId) === -1){
-          st.unlocked.push(itemId);
-        }
-        st.equipped[cat] = itemId;
-        saveShopData(st);
-
-        if(note){
-          note.style.color = "#15803d";
-          note.textContent = "Bought & equipped " + itemName + "! Coins left: " + st.coins;
-        }
-        refreshShopCards();
-        return;
-      }
-
-      // Toggle equip on already-unlocked item
-      confirmId = null;
-      if(st.equipped[cat] === itemId && price > 0){
-        st.equipped[cat] = "";
-        if(note){
-          note.style.color = "#334155";
-          note.textContent = "Unequipped " + itemName + ".";
-        }
-      } else {
-        st.equipped[cat] = itemId;
-        if(note){
-          note.style.color = "#15803d";
-          note.textContent = itemName + " equipped!";
-        }
-      }
-      saveShopData(st);
-      refreshShopCards();
-    }, true);
-  }
-
-  setInterval(function(){
-    bindDelegatedGridClick();
-    var modal = document.getElementById("sparkShopModalBg");
-    var cats = document.getElementById("sparkShopCats");
-    var activeCatBtn = cats ? cats.querySelector("button.active") : null;
-    var curCat = activeCatBtn ? activeCatBtn.textContent : "";
-    if(curCat !== lastRenderedCat){
-      lastRenderedCat = curCat;
-      confirmId = null;
-    }
-    if(modal && modal.classList.contains("open")){
-      refreshShopCards();
-    } else {
-      var st = getShopData();
-      var bal = document.getElementById("sparkShopCoinBalance");
-      if(bal) bal.textContent = "Available Coins: " + st.coins;
-    }
-  }, 500);
-})();
-</script>
-<!-- SPARK_SHOP_BUY_FINAL_END -->
+<!-- SPARK_FORCE_SHOP_V3_END -->
 
 </body></html>
