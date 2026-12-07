@@ -5179,23 +5179,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     });
   }, true);
 
-  function addQuickMp3TestBtn(){
-    if(document.getElementById("sparkMp3TestBtn")) return;
-    var anchor = document.getElementById("sparkEventsOpenBtn") || document.getElementById("sparkFastAttBtn");
-    if(!anchor || !anchor.parentNode) return;
-
-    var b = document.createElement("button");
-    b.id = "sparkMp3TestBtn";
-    b.type = "button";
-    b.textContent = "🔊 Test MP3";
-    b.style.cssText = "padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid #22c55e;background:#14532d;color:#dcfce7;";
-    b.onclick = function(){
-      playBothOrAlternate(true);
-    };
-    anchor.parentNode.insertBefore(b, anchor.nextSibling);
-  }
-
-  setInterval(addQuickMp3TestBtn, 1000);
+  
 })();
 </script>
 <!-- SPARK_MP3_FIX_V3_END -->
