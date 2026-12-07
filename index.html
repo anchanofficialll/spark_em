@@ -3458,7 +3458,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       btn.textContent = equipped ? "Equipped" : (unlocked ? "Equip" : ("Buy (" + item.price + " Coins)"));
 
       btn.onclick = function(){
-        var cur = getShopState();
+        var cur = getShopState(); cur.coins = (window.__sparkGetCoinsV5 ? window.__sparkGetCoinsV5() : cur.coins);
         var status = document.getElementById("sparkShopStatus");
         var isUnl = item.price === 0 || cur.unlocked.indexOf(item.id) !== -1;
 
@@ -3473,9 +3473,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           var nextCoins = Math.max(0, cur.coins - item.price);
           if(cur.unlocked.indexOf(item.id) === -1) cur.unlocked.push(item.id);
           cur.equipped[item.cat] = item.id;
-          cur.coins = nextCoins;
-          writeJson(SHOP_KEY, cur);
-          setVaultCoins(nextCoins);
+          var res = window.__sparkSpendCoinsV5 ? window.__sparkSpendCoinsV5(item.price) : { ok: true, coins: Math.max(0, cur.coins - item.price) };
+          if(!res.ok) return;
+          cur.coins = res.coins;
+          writeJson(SHOP_KEY, cur); if(window.__sparkApplyShopEffectsV5) window.__sparkApplyShopEffectsV5(cur);
+          if(window.__sparkApplyShopEffectsV5) window.__sparkApplyShopEffectsV5(cur);
           if(status){
             status.style.color = "#15803d";
             status.textContent = "Bought & equipped " + item.name + "! Left: " + nextCoins + " coins.";
@@ -3485,7 +3487,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         }
 
         cur.equipped[item.cat] = (cur.equipped[item.cat] === item.id && item.price > 0) ? "" : item.id;
-        writeJson(SHOP_KEY, cur);
+        writeJson(SHOP_KEY, cur); if(window.__sparkApplyShopEffectsV5) window.__sparkApplyShopEffectsV5(cur);
         if(status){
           status.style.color = "#15803d";
           status.textContent = item.name + (cur.equipped[item.cat] === item.id ? " equipped!" : " unequipped.");
@@ -3910,17 +3912,59 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_ROCK_SOLID_V4_END -->
 
 
-<!-- SPARK_REAL_COIN_DIRECT_START -->
+
+
+
+<!-- SPARK_SPEND_FEATURE_ENGINE_START -->
+<style id="sparkEquippedEffectsCss">
+  body.spark-theme-dark {
+    background: #0b1120 !important;
+    color: #f8fafc !important;
+  }
+  body.spark-theme-emerald {
+    background: #062e24 !important;
+    color: #ecfdf5 !important;
+  }
+  body.spark-theme-cobalt {
+    background: #0f2454 !important;
+    color: #eff6ff !important;
+  }
+  body.spark-theme-amber {
+    background: #2b1806 !important;
+    color: #fffbeb !important;
+  }
+  body.spark-theme-rose {
+    background: #2d0916 !important;
+    color: #fff1f2 !important;
+  }
+  body.spark-style-pill button,
+  body.spark-style-pill .card,
+  body.spark-style-pill [class*="card" i] {
+    border-radius: 18px !important;
+  }
+  body.spark-style-bold [class*="card" i],
+  body.spark-style-bold .card {
+    border-left: 5px solid var(--spark-accent-color, #2563eb) !important;
+  }
+</style>
+
 <script>
 (function(){
-  var VAULT_KEY = "spark_em_master_coins_v1";
   var SHOP_KEY = "spark_em_shop_state_v4";
+  var SPENT_KEY = "spark_em_spent_coins_v1";
+  var BASE_EARNED_KEY = "spark_em_base_earned_coins_v1";
 
-  // 1. Scan all localStorage JSON/numeric entries + DOM for the app's real coin count
-  function findRealEarnedCoins(){
-    var bestCoins = 0;
+  function readJson(k, fb){
+    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); }
+    catch(e){ return fb; }
+  }
+  function writeJson(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch(e){}
+  }
 
-    // A) Scan visible DOM near XP / coins badge
+  function scanRawAppCoins(){
+    var maxFound = 0;
     var nodes = document.querySelectorAll("span, div, p, strong, b, button, a");
     for(var i = 0; i < nodes.length; i++){
       var el = nodes[i];
@@ -3931,47 +3975,63 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       var m = txt.match(/(?:^|\b)(\d+)\s*coins?\b/i);
       if(m && !isNaN(parseInt(m[1], 10))){
         var v = parseInt(m[1], 10);
-        if(v > bestCoins) bestCoins = v;
+        if(v > maxFound) maxFound = v;
       }
     }
 
-    // B) Scan all localStorage keys for coins property or coin key
     try {
       for(var k = 0; k < localStorage.length; k++){
         var key = localStorage.key(k);
-        if(!key || key === VAULT_KEY || key === SHOP_KEY) continue;
+        if(!key || key === SHOP_KEY || key === SPENT_KEY || key === BASE_EARNED_KEY || key === "spark_em_master_coins_v1") continue;
         var raw = localStorage.getItem(key);
         if(!raw) continue;
-
         if(/coin/i.test(key) && !isNaN(Number(raw))){
           var nv = parseInt(raw, 10);
-          if(nv > bestCoins) bestCoins = nv;
-        } else if(raw.charAt(0) === "{" || raw.charAt(0) === "["){
+          if(nv > maxFound) maxFound = nv;
+        } else if(raw.charAt(0) === "{"){
           var obj = JSON.parse(raw);
           if(obj && typeof obj === "object"){
-            if(typeof obj.coins === "number" && obj.coins > bestCoins){
-              bestCoins = Math.floor(obj.coins);
-            }
-            if(obj.stats && typeof obj.stats.coins === "number" && obj.stats.coins > bestCoins){
-              bestCoins = Math.floor(obj.stats.coins);
-            }
-            if(obj.user && typeof obj.user.coins === "number" && obj.user.coins > bestCoins){
-              bestCoins = Math.floor(obj.user.coins);
-            }
+            if(typeof obj.coins === "number" && obj.coins > maxFound) maxFound = Math.floor(obj.coins);
+            if(obj.stats && typeof obj.stats.coins === "number" && obj.stats.coins > maxFound) maxFound = Math.floor(obj.stats.coins);
           }
         }
       }
     } catch(e){}
 
-    return Math.max(0, bestCoins);
+    return Math.max(0, maxFound);
   }
 
-  // 2. Write spent coins back into both DOM and original localStorage objects so coins stay synced
-  function pushCoinsBackToOriginalApp(newCoins){
-    var safe = Math.max(0, parseInt(newCoins || 0, 10));
-    try { localStorage.setItem(VAULT_KEY, String(safe)); } catch(e){}
+  function getEffectiveCoins(){
+    var spent = Math.max(0, parseInt(localStorage.getItem(SPENT_KEY) || "0", 10) || 0);
+    var savedBase = Math.max(0, parseInt(localStorage.getItem(BASE_EARNED_KEY) || "0", 10) || 0);
+    var rawApp = scanRawAppCoins();
 
-    // Update DOM "<n> coins" leaf text
+    // If user earned more coins in app than recorded base, update base earned
+    if(rawApp > savedBase){
+      savedBase = rawApp;
+      try { localStorage.setItem(BASE_EARNED_KEY, String(savedBase)); } catch(e){}
+    }
+
+    var available = Math.max(0, savedBase - spent);
+    return available;
+  }
+
+  function spendCoinsNow(cost){
+    var amount = Math.max(0, parseInt(cost || 0, 10) || 0);
+    var avail = getEffectiveCoins();
+    if(avail < amount) return { ok: false, coins: avail };
+
+    var spent = Math.max(0, parseInt(localStorage.getItem(SPENT_KEY) || "0", 10) || 0);
+    var nextSpent = spent + amount;
+    var nextAvail = Math.max(0, avail - amount);
+
+    try { localStorage.setItem(SPENT_KEY, String(nextSpent)); } catch(e){}
+
+    var st = readJson(SHOP_KEY, { coins: nextAvail, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } });
+    st.coins = nextAvail;
+    writeJson(SHOP_KEY, st);
+
+    // Reflect spent balance on visible "<n> coins" badge in app
     var nodes = document.querySelectorAll("span, div, p, strong, b");
     for(var i = 0; i < nodes.length; i++){
       var el = nodes[i];
@@ -3979,75 +4039,74 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
       if(el.children && el.children.length > 0) continue;
       if(/^\d+\s*coins?$/i.test((el.textContent || "").trim())){
-        el.textContent = el.textContent.replace(/^\d+/, String(safe));
+        el.textContent = el.textContent.replace(/^\d+/, String(nextAvail));
       }
     }
 
-    // Update any original localStorage key storing coins
-    try {
-      for(var k = 0; k < localStorage.length; k++){
-        var key = localStorage.key(k);
-        if(!key || key === VAULT_KEY) continue;
-        var raw = localStorage.getItem(key);
-        if(!raw) continue;
-        if(/coin/i.test(key) && !isNaN(Number(raw))){
-          localStorage.setItem(key, String(safe));
-        } else if(raw.charAt(0) === "{"){
-          var obj = JSON.parse(raw);
-          var changed = false;
-          if(obj && typeof obj === "object"){
-            if(typeof obj.coins === "number"){ obj.coins = safe; changed = true; }
-            if(obj.stats && typeof obj.stats.coins === "number"){ obj.stats.coins = safe; changed = true; }
-            if(obj.user && typeof obj.user.coins === "number"){ obj.user.coins = safe; changed = true; }
-            if(changed) localStorage.setItem(key, JSON.stringify(obj));
-          }
-        }
-      }
-    } catch(e){}
+    return { ok: true, coins: nextAvail };
   }
 
-  function syncShopWithRealCoins(){
-    var realCoins = findRealEarnedCoins();
-    var st = null;
-    try { st = JSON.parse(localStorage.getItem(SHOP_KEY) || "null"); } catch(e){}
-    if(!st || typeof st !== "object"){
-      st = { coins: realCoins, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } };
-    }
-    st.unlocked = Array.isArray(st.unlocked) ? st.unlocked : ["th_cream"];
-    st.equipped = (st.equipped && typeof st.equipped === "object") ? st.equipped : { Themes: "th_cream" };
+  function applyEquippedFeaturesToApp(st){
+    if(!document.body || !st || !st.equipped) return;
+    var eq = st.equipped;
 
-    // Always mirror real app coins into shop whenever app coins > 0
-    if(realCoins > 0 && st.coins !== realCoins){
-      st.coins = realCoins;
-    }
-    try {
-      localStorage.setItem(VAULT_KEY, String(st.coins));
-      localStorage.setItem(SHOP_KEY, JSON.stringify(st));
-    } catch(e){}
+    document.body.classList.remove(
+      "spark-theme-dark",
+      "spark-theme-emerald",
+      "spark-theme-cobalt",
+      "spark-theme-amber",
+      "spark-theme-rose",
+      "spark-style-pill",
+      "spark-style-bold"
+    );
 
-    var bal = document.getElementById("sparkShopBalText");
-    if(bal) bal.textContent = "Available Coins: " + st.coins;
-    return st.coins;
+    if(eq.Themes === "th_dark" || eq.Themes === "th_carbon") document.body.classList.add("spark-theme-dark");
+    else if(eq.Themes === "th_emerald" || eq.Themes === "th_forest" || eq.Themes === "th_mint") document.body.classList.add("spark-theme-emerald");
+    else if(eq.Themes === "th_cobalt" || eq.Themes === "th_ocean" || eq.Themes === "th_indigo") document.body.classList.add("spark-theme-cobalt");
+    else if(eq.Themes === "th_amber" || eq.Themes === "th_sand" || eq.Themes === "th_sunset") document.body.classList.add("spark-theme-amber");
+    else if(eq.Themes === "th_rose") document.body.classList.add("spark-theme-rose");
+
+    if(eq.Styles === "st_pill") document.body.classList.add("spark-style-pill");
+    if(eq.Styles === "st_bold") document.body.classList.add("spark-style-bold");
+
+    var accentMap = {
+      ac_blue: "#2563eb",
+      ac_gold: "#d97706",
+      ac_crimson: "#dc2626",
+      ac_teal: "#0d9488",
+      ac_violet: "#7c3aed",
+      ac_lime: "#65a30d"
+    };
+    var accColor = accentMap[eq.Accents] || "#1e293b";
+    document.body.style.setProperty("--spark-accent-color", accColor);
+
+    var fastBtn = document.getElementById("sparkFastAttBtn");
+    if(fastBtn){
+      fastBtn.style.borderColor = accColor;
+    }
   }
 
-  // Expose helper so Shop Buy button deducts directly from original app coins
-  window.__sparkSpendRealCoins = function(amount){
-    var current = syncShopWithRealCoins();
-    if(current < amount) return false;
-    var left = Math.max(0, current - amount);
-    pushCoinsBackToOriginalApp(left);
-    var bal = document.getElementById("sparkShopBalText");
-    if(bal) bal.textContent = "Available Coins: " + left;
-    return true;
-  };
+  // Expose clean helpers for Shop UI
+  window.__sparkGetCoinsV5 = getEffectiveCoins;
+  window.__sparkSpendCoinsV5 = spendCoinsNow;
+  window.__sparkApplyShopEffectsV5 = applyEquippedFeaturesToApp;
 
-  // Run immediately (even if DOMContentLoaded already fired via __sparkBoot)
-  syncShopWithRealCoins();
-  setTimeout(syncShopWithRealCoins, 150);
-  setTimeout(syncShopWithRealCoins, 600);
-  setInterval(syncShopWithRealCoins, 700);
+  function syncShopView(){
+    var coins = getEffectiveCoins();
+    var st = readJson(SHOP_KEY, { coins: coins, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } });
+    st.coins = coins;
+    writeJson(SHOP_KEY, st);
+    applyEquippedFeaturesToApp(st);
+
+    var bal = document.getElementById("sparkShopBalText");
+    if(bal) bal.textContent = "Available Coins: " + coins;
+  }
+
+  syncShopView();
+  setTimeout(syncShopView, 200);
+  setInterval(syncShopView, 800);
 })();
 </script>
-<!-- SPARK_REAL_COIN_DIRECT_END -->
+<!-- SPARK_SPEND_FEATURE_ENGINE_END -->
 
 </body></html>
