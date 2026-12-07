@@ -5097,4 +5097,89 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
+<script id="spark-smart-revision">
+(function () {
+  var SR_KEY = "EMQ_SMART_REVISION_V1";
+  var DAY = 86400000;
+  // Days to wait after box 1 and box 2. Box 3 (three correct spaced answers) = mastered.
+  var STEPS = [0, 1, 3];
+
+  function loadSR() {
+    try { return JSON.parse(localStorage.getItem(SR_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function saveSR(d) {
+    try { localStorage.setItem(SR_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+  function bank() {
+    return typeof window.getMistakes === "function" ? window.getMistakes() : [];
+  }
+  function dueItems() {
+    var now = Date.now(), sr = loadSR();
+    return bank().filter(function (it) {
+      var e = sr[it.q];
+      return !e || e.due <= now;
+    });
+  }
+
+  // Wrong answer: add to bank (original), and reset its schedule to "review now".
+  var origAdd = window.addMistake;
+  window.addMistake = function (item) {
+    if (typeof origAdd === "function") origAdd(item);
+    if (!item || !item.q) return;
+    var sr = loadSR();
+    sr[item.q] = { box: 0, due: Date.now() };
+    saveSR(sr);
+  };
+
+  // Correct answer in mistake mode: move up one box, only if the item was due.
+  // It leaves the bank only after it reaches the final box.
+  var origRemove = window.removeMistake;
+  window.removeMistake = function (q) {
+    var sr = loadSR();
+    var e = sr[q] || { box: 0, due: 0 };
+    if (e.due && e.due > Date.now()) return; // not due yet, do not count it
+    e.box = (e.box || 0) + 1;
+    if (e.box >= STEPS.length) {
+      delete sr[q];
+      saveSR(sr);
+      if (typeof origRemove === "function") origRemove(q);
+    } else {
+      e.due = Date.now() + STEPS[e.box] * DAY;
+      sr[q] = e;
+      saveSR(sr);
+    }
+  };
+
+  // Button next to "Revise Mistakes". Re-added if the home screen re-renders.
+  function ensureButton() {
+    var mb = document.getElementById("bMistakes");
+    if (!mb || !mb.parentNode) return;
+    var sb = document.getElementById("bSmartRev");
+    if (!sb) {
+      sb = document.createElement("button");
+      sb.type = "button";
+      sb.id = "bSmartRev";
+      sb.className = mb.className || "btn";
+      sb.onclick = function () {
+        var list = dueItems();
+        if (!list.length) {
+          alert("Nothing due right now. Come back later!");
+          return;
+        }
+        window.isSurvival = false;
+        window.isMistakeMode = true;
+        window.title = "Smart Revision";
+        window.qs = list.slice();
+        window.runQ();
+      };
+      mb.parentNode.insertBefore(sb, mb.nextSibling);
+    }
+    sb.textContent = "\uD83D\uDD01 Smart Revision (" + dueItems().length + " due)";
+  }
+
+  setInterval(ensureButton, 1500);
+  ensureButton();
+})();
+</script>
 </body></html>
