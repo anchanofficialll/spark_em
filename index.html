@@ -5130,163 +5130,140 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 <!-- SPARK_CLEAN_SHOP_V2_END -->
 
 
-<!-- SPARK_COIN_SYNC_SHOP_FIX_START -->
+
+
+
+<!-- SPARK_SHOP_BUY_FINAL_START -->
 <script>
 (function(){
   var SHOP_KEY = "spark_em_coin_shop_v2";
-  var OLD_SHOP_KEY = "spark_em_coin_shop_v1";
-  var COIN_KEYS = ["spark_coins", "coins", "sparkEmCoins", "userCoins", "spark_em_coins"];
-  var confirmTargetId = null;
+  var OLD_KEY = "spark_em_coin_shop_v1";
+  var confirmId = null;
+  var lastRenderedCat = "";
 
-  function readLiveCoinsFromApp(){
-    // 1. Check direct DOM near XP / coins badge first
-    var allNodes = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b, button"));
-    for(var i = 0; i < allNodes.length; i++){
-      var el = allNodes[i];
+  function findXpCoinNode(){
+    var all = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b"));
+    for(var i = 0; i < all.length; i++){
+      var el = all[i];
       if(!el || !el.closest) continue;
       if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
-      var txt = (el.innerText || el.textContent || "").trim();
-      var m = txt.match(/^(\d+)\s*coins$/i);
+      if(el.children && el.children.length > 0) continue;
+      var t = (el.textContent || "").trim();
+      if(/^\d+\s*coins$/i.test(t)){
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function readAppCoins(){
+    var node = findXpCoinNode();
+    if(node){
+      var m = (node.textContent || "").trim().match(/^(\d+)\s*coins$/i);
       if(m && !isNaN(Number(m[1]))){
         return Math.max(0, Math.floor(Number(m[1])));
       }
     }
-
-    // 2. Check known localStorage keys
-    for(var k = 0; k < COIN_KEYS.length; k++){
-      var raw = localStorage.getItem(COIN_KEYS[k]);
-      if(raw !== null && raw !== "" && !isNaN(Number(raw))){
-        return Math.max(0, Math.floor(Number(raw)));
+    var keys = ["spark_coins", "coins", "sparkEmCoins", "userCoins"];
+    for(var k = 0; k < keys.length; k++){
+      var v = localStorage.getItem(keys[k]);
+      if(v !== null && v !== "" && !isNaN(Number(v))){
+        return Math.max(0, Math.floor(Number(v)));
       }
     }
-
-    // 3. Fallback scan across visible text for "<number> coins"
-    var bodyTxt = (document.body && document.body.innerText) ? document.body.innerText : "";
-    var bm = bodyTxt.match(/(\d+)\s*coins/i);
-    if(bm && !isNaN(Number(bm[1]))){
-      return Math.max(0, Math.floor(Number(bm[1])));
-    }
-
     return 0;
   }
 
-  function writeCoinsEverywhere(newCoins){
-    var safeCoins = Math.max(0, Math.floor(Number(newCoins || 0)));
-
-    for(var k = 0; k < COIN_KEYS.length; k++){
-      try {
-        if(localStorage.getItem(COIN_KEYS[k]) !== null){
-          localStorage.setItem(COIN_KEYS[k], String(safeCoins));
-        }
-      } catch(e){}
+  function writeAppCoins(val){
+    var safe = Math.max(0, Math.floor(Number(val || 0)));
+    var node = findXpCoinNode();
+    if(node){
+      node.textContent = node.textContent.replace(/^\d+/, String(safe));
     }
-
-    try {
-      localStorage.setItem("spark_coins", String(safeCoins));
-    } catch(e){}
-
-    // Update visible "<n> coins" text next to XP in app UI
-    var nodes = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b"));
-    for(var i = 0; i < nodes.length; i++){
-      var el = nodes[i];
-      if(!el || !el.closest) continue;
-      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
-      if(el.children && el.children.length > 0) continue;
-      var txt = (el.textContent || "").trim();
-      if(/^\d+\s*coins$/i.test(txt)){
-        el.textContent = txt.replace(/^\d+/, String(safeCoins));
-      }
-    }
+    try { localStorage.setItem("spark_coins", String(safe)); } catch(e){}
   }
 
-  function getSyncedShopState(){
-    var liveCoins = readLiveCoinsFromApp();
-    var state = null;
-
+  function getShopData(){
+    var appCoins = readAppCoins();
+    var data = null;
     try {
-      var raw = localStorage.getItem(SHOP_KEY) || localStorage.getItem(OLD_SHOP_KEY);
-      if(raw) state = JSON.parse(raw);
+      var raw = localStorage.getItem(SHOP_KEY) || localStorage.getItem(OLD_KEY);
+      if(raw) data = JSON.parse(raw);
     } catch(e){}
 
-    if(!state || typeof state !== "object"){
-      state = {
-        coins: liveCoins,
-        unlocked: ["th_cream"],
-        equipped: { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" }
+    if(!data || typeof data !== "object"){
+      data = {
+        coins: appCoins,
+        unlocked: ["themes_classic_cream"],
+        equipped: { Themes: "themes_classic_cream", Styles: "", Badges: "", Boosts: "", Accents: "" }
       };
     }
 
-    state.unlocked = Array.isArray(state.unlocked) ? state.unlocked : ["th_cream"];
-    state.equipped = (state.equipped && typeof state.equipped === "object")
-      ? state.equipped
-      : { Themes: "th_cream", Styles: "", Badges: "", Boosts: "", Accents: "" };
+    data.unlocked = Array.isArray(data.unlocked) ? data.unlocked : ["themes_classic_cream"];
+    data.equipped = (data.equipped && typeof data.equipped === "object")
+      ? data.equipped
+      : { Themes: "themes_classic_cream", Styles: "", Badges: "", Boosts: "", Accents: "" };
 
-    // Keep shop coin count aligned with live app coins when app has coins
-    if(typeof liveCoins === "number" && liveCoins > 0){
-      if(typeof state.coins !== "number" || state.coins === 0 || (state.unlocked.length <= 1 && liveCoins !== state.coins)){
-        state.coins = liveCoins;
-      }
-    } else if(typeof state.coins !== "number"){
-      state.coins = liveCoins;
+    // Sync live app coins whenever user earned new coins or shop had 0 while app has coins
+    if(appCoins > 0 && (typeof data.coins !== "number" || data.coins === 0 || (data.unlocked.length <= 1 && appCoins > data.coins))){
+      data.coins = appCoins;
+    } else if(typeof data.coins !== "number"){
+      data.coins = appCoins;
     }
 
-    state.coins = Math.max(0, Math.floor(Number(state.coins || 0)));
-    try {
-      localStorage.setItem(SHOP_KEY, JSON.stringify(state));
-      localStorage.setItem(OLD_SHOP_KEY, JSON.stringify(state));
-    } catch(e){}
-
-    return state;
+    data.coins = Math.max(0, Math.floor(Number(data.coins || 0)));
+    return data;
   }
 
-  function saveSyncedShopState(state){
-    state.coins = Math.max(0, Math.floor(Number(state.coins || 0)));
+  function saveShopData(data){
+    data.coins = Math.max(0, Math.floor(Number(data.coins || 0)));
     try {
-      localStorage.setItem(SHOP_KEY, JSON.stringify(state));
-      localStorage.setItem(OLD_SHOP_KEY, JSON.stringify(state));
+      localStorage.setItem(SHOP_KEY, JSON.stringify(data));
+      localStorage.setItem(OLD_KEY, JSON.stringify(data));
     } catch(e){}
-    writeCoinsEverywhere(state.coins);
+    writeAppCoins(data.coins);
   }
 
-  function refreshShopBalanceLabel(){
-    var st = getSyncedShopState();
+  function refreshShopCards(){
+    var grid = document.getElementById("sparkShopGrid");
     var balEl = document.getElementById("sparkShopCoinBalance");
+    if(!grid) return;
+
+    var st = getShopData();
+    saveShopData(st);
     if(balEl){
       balEl.textContent = "Available Coins: " + st.coins;
     }
-  }
-
-  function wireShopBuyAndEquip(){
-    var grid = document.getElementById("sparkShopGrid");
-    if(!grid) return;
 
     var cards = Array.prototype.slice.call(grid.querySelectorAll(".spark-shop-item"));
-    var st = getSyncedShopState();
-    refreshShopBalanceLabel();
-
     cards.forEach(function(card, idx){
       var titleEl = card.querySelector("div:nth-child(2)");
       var metaEl = card.querySelector("div:nth-child(3)");
       var btn = card.querySelector("button.spark-shop-buy-btn");
       if(!btn) return;
 
-      var itemName = titleEl ? (titleEl.textContent || "").trim() : ("Item " + idx);
-      var metaTxt = metaEl ? (metaEl.textContent || "").trim() : "";
-      var catMatch = metaTxt.match(/^(Themes|Styles|Badges|Boosts|Accents)\b/i);
-      var catName = catMatch ? catMatch[1] : "Items";
-      var itemId = (catName + "_" + itemName).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      var name = titleEl ? (titleEl.textContent || "").trim() : ("Item " + idx);
+      var meta = metaEl ? (metaEl.textContent || "").trim() : "";
+      var catMatch = meta.match(/^(Themes|Styles|Badges|Boosts|Accents)\b/i);
+      var cat = catMatch ? catMatch[1] : "Items";
+      var itemId = (cat + "_" + name).toLowerCase().replace(/[^a-z0-9]+/g, "_");
 
-      if(!btn.dataset.sparkBasePrice){
+      if(!btn.dataset.sparkItemPrice){
         var pm = (btn.textContent || "").match(/(\d+)\s*Coins/i);
-        var parsedPrice = pm ? Number(pm[1]) : 25;
-        if(itemId === "themes_classic_cream") parsedPrice = 0;
-        btn.dataset.sparkBasePrice = String(parsedPrice);
+        var price = pm ? Number(pm[1]) : 25;
+        if(itemId === "themes_classic_cream") price = 0;
+        btn.dataset.sparkItemPrice = String(price);
       }
 
-      var price = Number(btn.dataset.sparkBasePrice || 0);
-      var isUnlocked = price === 0 || st.unlocked.indexOf(itemId) !== -1;
-      var isEquipped = Boolean(st.equipped && st.equipped[catName] === itemId);
-      var isConfirm = confirmTargetId === itemId;
+      var itemPrice = Number(btn.dataset.sparkItemPrice || 0);
+      var isUnlocked = itemPrice === 0 || st.unlocked.indexOf(itemId) !== -1;
+      var isEquipped = Boolean(st.equipped && st.equipped[cat] === itemId);
+      var isConfirm = confirmId === itemId;
+
+      btn.dataset.sparkItemId = itemId;
+      btn.dataset.sparkItemName = name;
+      btn.dataset.sparkItemCat = cat;
+      btn.dataset.sparkItemPrice = String(itemPrice);
 
       btn.classList.remove("confirm-step", "unlocked", "equipped");
       card.classList.remove("equipped");
@@ -5300,87 +5277,111 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         btn.textContent = "Equip";
       } else if(isConfirm){
         btn.classList.add("confirm-step");
-        btn.textContent = "Confirm (" + price + ")";
+        btn.textContent = "Confirm (" + itemPrice + ")";
       } else {
-        btn.textContent = "Unlock (" + price + " Coins)";
+        btn.textContent = "Unlock (" + itemPrice + " Coins)";
       }
-
-      btn.onclick = function(ev){
-        if(ev && ev.preventDefault) ev.preventDefault();
-        if(ev && ev.stopPropagation) ev.stopPropagation();
-
-        var cur = getSyncedShopState();
-        var note = document.getElementById("sparkShopNote");
-        var unlockedNow = price === 0 || cur.unlocked.indexOf(itemId) !== -1;
-
-        if(!unlockedNow){
-          if(cur.coins < price){
-            confirmTargetId = null;
-            if(note){
-              note.style.color = "#dc2626";
-              note.textContent = "Need " + price + " coins (Available: " + cur.coins + ").";
-            }
-            wireShopBuyAndEquip();
-            return;
-          }
-
-          if(confirmTargetId !== itemId){
-            confirmTargetId = itemId;
-            if(note){
-              note.style.color = "#b45309";
-              note.textContent = "Tap Confirm again to buy " + itemName + " (" + price + " coins).";
-            }
-            wireShopBuyAndEquip();
-            return;
-          }
-
-          confirmTargetId = null;
-          cur.coins = Math.max(0, cur.coins - price);
-          if(cur.unlocked.indexOf(itemId) === -1){
-            cur.unlocked.push(itemId);
-          }
-          cur.equipped[catName] = itemId;
-          saveSyncedShopState(cur);
-
-          if(note){
-            note.style.color = "#15803d";
-            note.textContent = "Bought & equipped " + itemName + "! Remaining: " + cur.coins + " coins.";
-          }
-          wireShopBuyAndEquip();
-          return;
-        }
-
-        // Toggle equip for unlocked item
-        confirmTargetId = null;
-        if(cur.equipped[catName] === itemId && price > 0){
-          cur.equipped[catName] = "";
-          if(note){
-            note.style.color = "#334155";
-            note.textContent = "Unequipped " + itemName + ".";
-          }
-        } else {
-          cur.equipped[catName] = itemId;
-          if(note){
-            note.style.color = "#15803d";
-            note.textContent = itemName + " equipped!";
-          }
-        }
-        saveSyncedShopState(cur);
-        wireShopBuyAndEquip();
-      };
     });
   }
 
+  function bindDelegatedGridClick(){
+    var grid = document.getElementById("sparkShopGrid");
+    if(!grid || grid.dataset.sparkDelegated === "1") return;
+    grid.dataset.sparkDelegated = "1";
+
+    grid.addEventListener("click", function(ev){
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button.spark-shop-buy-btn") : null;
+      if(!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      var itemId = btn.dataset.sparkItemId || "";
+      var itemName = btn.dataset.sparkItemName || "Item";
+      var cat = btn.dataset.sparkItemCat || "Items";
+      var price = Number(btn.dataset.sparkItemPrice || 0);
+
+      var st = getShopData();
+      var note = document.getElementById("sparkShopNote");
+      var already = price === 0 || st.unlocked.indexOf(itemId) !== -1;
+
+      if(!already){
+        if(st.coins < price){
+          confirmId = null;
+          if(note){
+            note.style.color = "#dc2626";
+            note.textContent = "Not enough coins! Need " + price + ", you have " + st.coins + ".";
+          }
+          refreshShopCards();
+          return;
+        }
+
+        if(confirmId !== itemId){
+          confirmId = itemId;
+          if(note){
+            note.style.color = "#b45309";
+            note.textContent = "Tap Confirm again to buy " + itemName + " for " + price + " coins.";
+          }
+          refreshShopCards();
+          return;
+        }
+
+        // Complete purchase
+        confirmId = null;
+        st.coins = Math.max(0, st.coins - price);
+        if(st.unlocked.indexOf(itemId) === -1){
+          st.unlocked.push(itemId);
+        }
+        st.equipped[cat] = itemId;
+        saveShopData(st);
+
+        if(note){
+          note.style.color = "#15803d";
+          note.textContent = "Bought & equipped " + itemName + "! Coins left: " + st.coins;
+        }
+        refreshShopCards();
+        return;
+      }
+
+      // Toggle equip on already-unlocked item
+      confirmId = null;
+      if(st.equipped[cat] === itemId && price > 0){
+        st.equipped[cat] = "";
+        if(note){
+          note.style.color = "#334155";
+          note.textContent = "Unequipped " + itemName + ".";
+        }
+      } else {
+        st.equipped[cat] = itemId;
+        if(note){
+          note.style.color = "#15803d";
+          note.textContent = itemName + " equipped!";
+        }
+      }
+      saveShopData(st);
+      refreshShopCards();
+    }, true);
+  }
+
   setInterval(function(){
+    bindDelegatedGridClick();
     var modal = document.getElementById("sparkShopModalBg");
-    if(modal && modal.classList.contains("open")){
-      wireShopBuyAndEquip();
-    } else {
-      refreshShopBalanceLabel();
+    var cats = document.getElementById("sparkShopCats");
+    var activeCatBtn = cats ? cats.querySelector("button.active") : null;
+    var curCat = activeCatBtn ? activeCatBtn.textContent : "";
+    if(curCat !== lastRenderedCat){
+      lastRenderedCat = curCat;
+      confirmId = null;
     }
-  }, 400);
+    if(modal && modal.classList.contains("open")){
+      refreshShopCards();
+    } else {
+      var st = getShopData();
+      var bal = document.getElementById("sparkShopCoinBalance");
+      if(bal) bal.textContent = "Available Coins: " + st.coins;
+    }
+  }, 500);
 })();
 </script>
-<!-- SPARK_COIN_SYNC_SHOP_FIX_END -->
+<!-- SPARK_SHOP_BUY_FINAL_END -->
 
 </body></html>
