@@ -2946,8 +2946,14 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
-<!-- SPARK_100_UNIFIED_APP_START -->
-<style id="sparkUnifiedCss">
+
+
+
+
+
+
+<!-- SPARK_ROCK_SOLID_V4_START -->
+<style id="sparkRockSolidV4Css">
   #sparkFastAttBtn {
     display: inline-flex;
     align-items: center;
@@ -2990,7 +2996,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: rgba(15, 23, 42, 0.84);
+    background: rgba(15, 23, 42, 0.85);
     align-items: center;
     justify-content: center;
     padding: 12px;
@@ -3234,11 +3240,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 <script>
 (function(){
-  if(window.__sparkUnifiedInit) return;
-  window.__sparkUnifiedInit = true;
+  if(window.__sparkRockSolidV4) return;
+  window.__sparkRockSolidV4 = true;
 
-  var SHOP_KEY = "spark_em_unified_shop_v1";
-  var ACC_MAP_KEY = "spark_em_unified_accs_v1";
+  var VAULT_KEY = "spark_em_master_coins_v1";
+  var SHOP_KEY = "spark_em_shop_state_v4";
+  var ACC_MAP_KEY = "spark_em_accs_v4";
   var ACTIVE_ACC_KEY = "spark_em_active_student_acc_v1";
   var ATT_USERS_KEY = "spark_em_sec_users_v1";
   var ATT_SESS_KEY = "spark_em_sec_session_v1";
@@ -3323,62 +3330,74 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     catch(e){}
   }
 
-  // --- COINS SINGLE SOURCE OF TRUTH ---
-  function getXpCoinElements(){
-    var out = [];
+  function scanDomCoins(){
+    var els = document.querySelectorAll("span, div, p, strong, b, button, a");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(!el || !el.closest) continue;
+      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if(txt.length > 40) continue;
+      var m = txt.match(/(?:^|\b)(\d+)\s*coins?\b/i);
+      if(m && !isNaN(parseInt(m[1], 10))){
+        return Math.max(0, parseInt(m[1], 10));
+      }
+    }
+    return null;
+  }
+
+  function getVaultCoins(){
+    var saved = localStorage.getItem(VAULT_KEY);
+    var domVal = scanDomCoins();
+    if(saved !== null && !isNaN(Number(saved))){
+      var v = Math.max(0, parseInt(saved, 10));
+      // If user earned more coins in app (e.g. from quiz), raise vault to match
+      if(domVal !== null && domVal > v){
+        v = domVal;
+        localStorage.setItem(VAULT_KEY, String(v));
+      }
+      return v;
+    }
+    var initVal = (domVal !== null) ? domVal : 0;
+    try { localStorage.setItem(VAULT_KEY, String(initVal)); } catch(e){}
+    return initVal;
+  }
+
+  function setVaultCoins(nextVal){
+    var safe = Math.max(0, parseInt(nextVal || 0, 10));
+    try { localStorage.setItem(VAULT_KEY, String(safe)); } catch(e){}
+
+    // Update visible "<n> coins" leaf elements cleanly
     var els = document.querySelectorAll("span, div, p, strong, b");
     for(var i = 0; i < els.length; i++){
       var el = els[i];
       if(!el || !el.closest) continue;
       if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
       if(el.children && el.children.length > 0) continue;
-      if(/^\d+\s*coins$/i.test((el.textContent || "").trim())){
-        out.push(el);
+      if(/^\d+\s*coins?$/i.test((el.textContent || "").trim())){
+        el.textContent = el.textContent.replace(/^\d+/, String(safe));
       }
     }
-    return out;
-  }
 
-  function readLiveCoins(){
-    var nodes = getXpCoinElements();
-    for(var i = 0; i < nodes.length; i++){
-      var m = (nodes[i].textContent || "").trim().match(/^(\d+)\s*coins$/i);
-      if(m) return Math.max(0, parseInt(m[1], 10));
-    }
-    var st = readJson(SHOP_KEY, null);
-    if(st && typeof st.coins === "number") return Math.max(0, parseInt(st.coins, 10));
-    return 0;
-  }
-
-  function setLiveCoinsEverywhere(val){
-    var safe = Math.max(0, parseInt(val || 0, 10));
-    var nodes = getXpCoinElements();
-    for(var i = 0; i < nodes.length; i++){
-      nodes[i].textContent = nodes[i].textContent.replace(/^\d+/, String(safe));
-    }
     var st = getShopState();
     st.coins = safe;
     writeJson(SHOP_KEY, st);
-    syncStudentAccountCloud();
+    syncStudentAccount();
   }
 
   function getShopState(){
     var st = readJson(SHOP_KEY, null);
-    var domCoins = readLiveCoins();
+    var coins = getVaultCoins();
     if(!st || typeof st !== "object"){
-      st = { coins: domCoins, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } };
+      st = { coins: coins, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } };
     }
     st.unlocked = Array.isArray(st.unlocked) ? st.unlocked : ["th_cream"];
     st.equipped = (st.equipped && typeof st.equipped === "object") ? st.equipped : { Themes: "th_cream" };
-    if(domCoins > Number(st.coins || 0) && st.unlocked.length <= 1){
-      st.coins = domCoins;
-    }
-    st.coins = Math.max(0, parseInt(st.coins || 0, 10));
+    st.coins = coins;
     return st;
   }
 
-  // --- STUDENT 4-DIGIT PIN ACCOUNT SYNC ---
-  function syncStudentAccountCloud(){
+  function syncStudentAccount(){
     var active = readJson(ACTIVE_ACC_KEY, null);
     if(!active || !active.username || !active.pin) return;
     var norm = active.username.trim().toLowerCase();
@@ -3399,62 +3418,9 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }
   }
 
-  function renderTopBoxProfile(){
-    var active = readJson(ACTIVE_ACC_KEY, null);
-    var bar = document.getElementById("sparkTopProfileBar");
-    var lbBtn = document.getElementById("sparkFastAttBtn");
-    var host = (lbBtn && lbBtn.parentNode && lbBtn.parentNode.parentNode) ? lbBtn.parentNode.parentNode : null;
+  var currentCat = "All";
 
-    if(!active || !active.username){
-      if(bar && bar.parentNode) bar.parentNode.removeChild(bar);
-      return;
-    }
-    if(!host) return;
-    if(!bar){
-      bar = document.createElement("div");
-      bar.id = "sparkTopProfileBar";
-      var sp = document.createElement("span");
-      sp.id = "sparkTopProfileLabel";
-      var btn = document.createElement("button");
-      btn.id = "sparkTopProfileLogoutBtn";
-      btn.type = "button";
-      btn.textContent = "Logout";
-      btn.onclick = function(){
-        try { localStorage.removeItem(ACTIVE_ACC_KEY); } catch(e){}
-        renderTopBoxProfile();
-        refreshAccountBox();
-      };
-      bar.appendChild(sp);
-      bar.appendChild(btn);
-      host.appendChild(bar);
-    }
-    var lbl = document.getElementById("sparkTopProfileLabel");
-    if(lbl) lbl.textContent = "Profile: " + active.username;
-  }
-
-  function refreshAccountBox(){
-    var active = readJson(ACTIVE_ACC_KEY, null);
-    var loginView = document.getElementById("sparkAccLoginView");
-    var activeView = document.getElementById("sparkAccActiveView");
-    var logoutBtn = document.getElementById("sparkAccLogoutBtn");
-    if(active && active.username){
-      if(loginView) loginView.style.display = "none";
-      if(activeView){
-        activeView.style.display = "block";
-        activeView.textContent = "Synced Account: " + active.username + " (PIN Protected)";
-      }
-      if(logoutBtn) logoutBtn.style.display = "inline-block";
-    } else {
-      if(loginView) loginView.style.display = "block";
-      if(activeView) activeView.style.display = "none";
-      if(logoutBtn) logoutBtn.style.display = "none";
-    }
-  }
-
-  // --- SHOP RENDER & BUY ---
-  var currentShopCat = "All";
-
-  function renderShopGrid(){
+  function renderShop(){
     var st = getShopState();
     var bal = document.getElementById("sparkShopBalText");
     if(bal) bal.textContent = "Available Coins: " + st.coins;
@@ -3463,16 +3429,16 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if(!grid) return;
     grid.innerHTML = "";
 
-    var filtered = SHOP_55.filter(function(it){
-      return currentShopCat === "All" || it.cat === currentShopCat;
+    var list = SHOP_55.filter(function(it){
+      return currentCat === "All" || it.cat === currentCat;
     });
 
-    filtered.forEach(function(item){
-      var isUnlocked = item.price === 0 || st.unlocked.indexOf(item.id) !== -1;
-      var isEquipped = Boolean(st.equipped && st.equipped[item.cat] === item.id);
+    list.forEach(function(item){
+      var unlocked = item.price === 0 || st.unlocked.indexOf(item.id) !== -1;
+      var equipped = Boolean(st.equipped && st.equipped[item.cat] === item.id);
 
       var card = document.createElement("div");
-      card.className = "spark-shop-item" + (isEquipped ? " equipped" : "");
+      card.className = "spark-shop-item" + (equipped ? " equipped" : "");
 
       var sw = document.createElement("div");
       sw.className = "spark-shop-swatch";
@@ -3488,15 +3454,15 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "spark-shop-btn" + (isEquipped ? " equipped" : (isUnlocked ? " unlocked" : ""));
-      btn.textContent = isEquipped ? "Equipped" : (isUnlocked ? "Equip" : ("Buy (" + item.price + " Coins)"));
+      btn.className = "spark-shop-btn" + (equipped ? " equipped" : (unlocked ? " unlocked" : ""));
+      btn.textContent = equipped ? "Equipped" : (unlocked ? "Equip" : ("Buy (" + item.price + " Coins)"));
 
       btn.onclick = function(){
         var cur = getShopState();
         var status = document.getElementById("sparkShopStatus");
-        var unl = item.price === 0 || cur.unlocked.indexOf(item.id) !== -1;
+        var isUnl = item.price === 0 || cur.unlocked.indexOf(item.id) !== -1;
 
-        if(!unl){
+        if(!isUnl){
           if(cur.coins < item.price){
             if(status){
               status.style.color = "#dc2626";
@@ -3504,16 +3470,17 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
             }
             return;
           }
-          cur.coins = cur.coins - item.price;
+          var nextCoins = Math.max(0, cur.coins - item.price);
           if(cur.unlocked.indexOf(item.id) === -1) cur.unlocked.push(item.id);
           cur.equipped[item.cat] = item.id;
+          cur.coins = nextCoins;
           writeJson(SHOP_KEY, cur);
-          setLiveCoinsEverywhere(cur.coins);
+          setVaultCoins(nextCoins);
           if(status){
             status.style.color = "#15803d";
-            status.textContent = "Bought & equipped " + item.name + "! Left: " + cur.coins + " coins.";
+            status.textContent = "Bought & equipped " + item.name + "! Left: " + nextCoins + " coins.";
           }
-          renderShopGrid();
+          renderShop();
           return;
         }
 
@@ -3523,7 +3490,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           status.style.color = "#15803d";
           status.textContent = item.name + (cur.equipped[item.cat] === item.id ? " equipped!" : " unequipped.");
         }
-        renderShopGrid();
+        renderShop();
       };
 
       card.appendChild(sw);
@@ -3534,50 +3501,79 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     });
   }
 
-  function openShop(){
+  function openShopModal(){
     var bg = document.getElementById("sparkShopModalBg");
     if(!bg) return;
-    var st = getShopState();
-    var domCoins = readLiveCoins();
-    if(domCoins > 0 && st.coins === 0 && st.unlocked.length <= 1){
-      st.coins = domCoins;
-      writeJson(SHOP_KEY, st);
-    }
+    getVaultCoins();
     var status = document.getElementById("sparkShopStatus");
     if(status) status.textContent = "";
-    refreshAccountBox();
-    renderShopGrid();
+    refreshAccountView();
+    renderShop();
     bg.classList.add("open");
   }
 
-  // --- FAST ATTENDANCE BESIDE LEADERBOARD ---
+  function refreshAccountView(){
+    var active = readJson(ACTIVE_ACC_KEY, null);
+    var loginV = document.getElementById("sparkAccLoginView");
+    var activeV = document.getElementById("sparkAccActiveView");
+    var outBtn = document.getElementById("sparkAccLogoutBtn");
+    if(active && active.username){
+      if(loginV) loginV.style.display = "none";
+      if(activeV){ activeV.style.display = "block"; activeV.textContent = "Account: " + active.username + " (4-Digit PIN Protected)"; }
+      if(outBtn) outBtn.style.display = "inline-block";
+    } else {
+      if(loginV) loginV.style.display = "block";
+      if(activeV) activeV.style.display = "none";
+      if(outBtn) outBtn.style.display = "none";
+    }
+    renderTopProfileBar();
+  }
+
+  function renderTopProfileBar(){
+    var active = readJson(ACTIVE_ACC_KEY, null);
+    var bar = document.getElementById("sparkTopProfileBar");
+    var lb = document.getElementById("sparkFastAttBtn");
+    var host = (lb && lb.parentNode && lb.parentNode.parentNode) ? lb.parentNode.parentNode : null;
+
+    if(!active || !active.username){
+      if(bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      return;
+    }
+    if(!host) return;
+    if(!bar){
+      bar = document.createElement("div");
+      bar.id = "sparkTopProfileBar";
+      var sp = document.createElement("span");
+      sp.id = "sparkTopProfileName";
+      var btn = document.createElement("button");
+      btn.id = "sparkTopProfileLogoutBtn";
+      btn.type = "button";
+      btn.textContent = "Logout";
+      btn.onclick = function(){
+        try { localStorage.removeItem(ACTIVE_ACC_KEY); } catch(e){}
+        refreshAccountView();
+      };
+      bar.appendChild(sp);
+      bar.appendChild(btn);
+      host.appendChild(bar);
+    }
+    var nm = document.getElementById("sparkTopProfileName");
+    if(nm) nm.textContent = "Profile: " + active.username;
+  }
+
+  // Fast Attendance
   var attMode = "login";
   var attDraft = {};
   var attDate = new Date().toISOString().slice(0, 10);
 
-  function isDefaultShashikala(u){
+  function isDefaultFaculty(u){
     return String(u || "").trim().toLowerCase() === "shashikala";
   }
 
-  function getAttRoster(u){
-    if(isDefaultShashikala(u)) return FIXED_13.slice();
+  function getRoster(u){
+    if(isDefaultFaculty(u)) return FIXED_13.slice();
     var r = readJson(ATT_ROSTER_PREFIX + String(u || "").trim().toLowerCase(), []);
     return Array.isArray(r) ? r : [];
-  }
-
-  function renderAttSheet(u){
-    var roster = getAttRoster(u);
-    var customBox = document.getElementById("sparkAttAddCustomBox");
-    if(customBox) customBox.style.display = isDefaultShashikala(u) ? "none" : "flex";
-
-    var all = readJson(ATT_DATA_KEY + "_" + String(u).trim().toLowerCase(), {});
-    var saved = all[attDate] || {};
-    var next = {};
-    roster.forEach(function(n){
-      next[n] = (saved[n] === "Absent" || saved[n] === "Present") ? saved[n] : "";
-    });
-    attDraft = next;
-    drawAttRows(u, roster);
   }
 
   function drawAttRows(u, roster){
@@ -3592,10 +3588,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       var st = attDraft[name] || "";
       var row = document.createElement("div");
       row.className = "spark-sec-row" + (st === "Absent" ? " is-absent" : (st === "Present" ? " is-present" : ""));
-
       var left = document.createElement("div");
       left.innerHTML = '<div style="font-size:13px;font-weight:700;">' + (idx + 1) + '. ' + name + '</div><div style="font-size:11px;color:#64748b;">' + (st || "Blank") + '</div>';
-
       var acts = document.createElement("div");
       acts.className = "spark-sec-actions";
 
@@ -3603,24 +3597,18 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       bAbs.type = "button";
       bAbs.textContent = "Absent";
       if(st === "Absent") bAbs.className = "abs-on";
-      bAbs.onclick = function(){
-        attDraft[name] = (attDraft[name] === "Absent") ? "" : "Absent";
-        drawAttRows(u, roster);
-      };
+      bAbs.onclick = function(){ attDraft[name] = (attDraft[name] === "Absent") ? "" : "Absent"; drawAttRows(u, roster); };
 
       var bPre = document.createElement("button");
       bPre.type = "button";
       bPre.textContent = "Present";
       if(st === "Present") bPre.className = "pre-on";
-      bPre.onclick = function(){
-        attDraft[name] = (attDraft[name] === "Present") ? "" : "Present";
-        drawAttRows(u, roster);
-      };
+      bPre.onclick = function(){ attDraft[name] = (attDraft[name] === "Present") ? "" : "Present"; drawAttRows(u, roster); };
 
       acts.appendChild(bAbs);
       acts.appendChild(bPre);
 
-      if(!isDefaultShashikala(u)){
+      if(!isDefaultFaculty(u)){
         var bDel = document.createElement("button");
         bDel.type = "button";
         bDel.textContent = "✕";
@@ -3638,7 +3626,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     });
   }
 
-  function openFastAtt(){
+  function renderAttSheet(u){
+    var roster = getRoster(u);
+    var cBox = document.getElementById("sparkAttAddCustomBox");
+    if(cBox) cBox.style.display = isDefaultFaculty(u) ? "none" : "flex";
+    var all = readJson(ATT_DATA_KEY + "_" + String(u).trim().toLowerCase(), {});
+    var saved = all[attDate] || {};
+    var next = {};
+    roster.forEach(function(n){ next[n] = (saved[n] === "Absent" || saved[n] === "Present") ? saved[n] : ""; });
+    attDraft = next;
+    drawAttRows(u, roster);
+  }
+
+  function openFastAttModal(){
     var bg = document.getElementById("sparkSecretModalBg");
     if(!bg) return;
     var sess = readJson(ATT_SESS_KEY, null);
@@ -3654,10 +3654,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       if(ut) ut.textContent = sess.name;
       attDate = new Date().toISOString().slice(0, 10);
       var di = document.getElementById("sparkAttDateInp");
-      if(di){
-        di.value = attDate;
-        di.onchange = function(){ attDate = di.value || attDate; renderAttSheet(sess.name); };
-      }
+      if(di){ di.value = attDate; di.onchange = function(){ attDate = di.value || attDate; renderAttSheet(sess.name); }; }
       renderAttSheet(sess.name);
     } else {
       if(authV) authV.style.display = "block";
@@ -3667,57 +3664,42 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     bg.classList.add("open");
   }
 
-  function placeFastAttBesideLeaderboard(){
-    var oldBot = document.getElementById("sparkMamBtn");
-    if(oldBot && oldBot.parentNode) oldBot.parentNode.removeChild(oldBot);
-    if(document.getElementById("sparkFastAttBtn")) return;
-
-    var btns = document.querySelectorAll("button, a, div[role='button']");
+  function ensureLayoutClean(){
+    // Hide bottom floating Profile button
+    var all = document.querySelectorAll("button, a, div[role='button']");
     var lb = null;
-    for(var i = 0; i < btns.length; i++){
-      if((btns[i].innerText || "").trim().toLowerCase().indexOf("leaderboard") !== -1){
-        lb = btns[i];
-        break;
+    for(var i = 0; i < all.length; i++){
+      var el = all[i];
+      if(!el || !el.closest) continue;
+      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
+      var t = (el.innerText || "").trim();
+      if(t === "Profile"){
+        el.style.setProperty("display", "none", "important");
+      } else if(!lb && t.toLowerCase().indexOf("leaderboard") !== -1){
+        lb = el;
       }
     }
-    if(lb && lb.parentNode){
+
+    // Place Fast Attendance beside Leaderboard
+    if(lb && lb.parentNode && !document.getElementById("sparkFastAttBtn")){
       var b = document.createElement("button");
       b.id = "sparkFastAttBtn";
       b.type = "button";
       b.textContent = "Fast Attendance";
-      b.onclick = openFastAtt;
+      b.onclick = openFastAttModal;
       lb.parentNode.style.display = "flex";
       lb.parentNode.style.flexWrap = "wrap";
       lb.parentNode.style.gap = "10px";
       lb.parentNode.insertBefore(b, lb.nextSibling);
     }
+
+    // Keep shop balance in sync without wiping vault coins
+    var c = getVaultCoins();
+    var bal = document.getElementById("sparkShopBalText");
+    if(bal) bal.textContent = "Available Coins: " + c;
+    renderTopProfileBar();
   }
 
-  function removeFloatingProfileAndShuffleQuestions(){
-    // Remove bottom Profile button
-    var all = document.querySelectorAll("button, a, div[role='button']");
-    for(var i = 0; i < all.length; i++){
-      var el = all[i];
-      if(!el || !el.closest) continue;
-      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
-      if((el.innerText || "").trim() === "Profile"){
-        el.style.setProperty("display", "none", "important");
-      }
-    }
-  }
-
-  // Shuffle questions helper & auto-shuffle on chapter start
-  window.sparkShuffleArray = function(arr){
-    if(!Array.isArray(arr)) return arr;
-    var a = arr.slice();
-    for(var i = a.length - 1; i > 0; i--){
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  };
-
-  // Capture clicks for Theme Shop & Fast Attendance
   document.addEventListener("click", function(e){
     var t = e.target && e.target.closest ? e.target.closest("button, a, div[role='button']") : null;
     if(!t) return;
@@ -3727,23 +3709,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       e.preventDefault();
       e.stopPropagation();
       if(e.stopImmediatePropagation) e.stopImmediatePropagation();
-      openShop();
-    } else if(txt.indexOf("chapter") !== -1 || txt.indexOf("start") !== -1){
-      setTimeout(function(){
-        var boxes = document.querySelectorAll("[class*='question-list' i], [class*='questions' i], [id*='questionList' i]");
-        boxes.forEach(function(box){
-          if(box.children && box.children.length >= 3 && box.dataset.sparkDone !== "1"){
-            var ch = Array.prototype.slice.call(box.children);
-            window.sparkShuffleArray(ch).forEach(function(c){ box.appendChild(c); });
-            box.dataset.sparkDone = "1";
-          }
-        });
-      }, 220);
+      openShopModal();
     }
   }, true);
 
   document.addEventListener("DOMContentLoaded", function(){
-    // Shop events
     var sc = document.getElementById("sparkShopClose");
     if(sc) sc.onclick = function(){ document.getElementById("sparkShopModalBg").classList.remove("open"); };
 
@@ -3752,12 +3722,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       b.onclick = function(){
         catBtns.forEach(function(x){ x.classList.remove("active"); });
         b.classList.add("active");
-        currentShopCat = b.getAttribute("data-cat") || "All";
-        renderShopGrid();
+        currentCat = b.getAttribute("data-cat") || "All";
+        renderShop();
       };
     });
 
-    // Student 4-digit PIN account events
     var cBtn = document.getElementById("sparkAccCreateBtn");
     var lBtn = document.getElementById("sparkAccLoginBtn");
     var oBtn = document.getElementById("sparkAccLogoutBtn");
@@ -3772,9 +3741,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         return;
       }
       writeJson(ACTIVE_ACC_KEY, { username: u, pin: p1 });
-      syncStudentAccountCloud();
-      renderTopBoxProfile();
-      refreshAccountBox();
+      syncStudentAccount();
+      refreshAccountView();
       if(accMsg){ accMsg.style.color = "#15803d"; accMsg.textContent = "Account created & synced!"; }
     };
 
@@ -3786,8 +3754,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         return;
       }
       var norm = u.toLowerCase();
-      var localAccs = readJson(ACC_MAP_KEY, {});
-      function finishAcc(obj){
+      var accs = readJson(ACC_MAP_KEY, {});
+      function doneLogin(obj){
         if(!obj || obj.pin !== p){
           if(accMsg){ accMsg.style.color = "#dc2626"; accMsg.textContent = "Wrong username or 4-digit PIN."; }
           return;
@@ -3795,20 +3763,19 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         writeJson(ACTIVE_ACC_KEY, { username: obj.username || u, pin: p });
         if(obj.shop){
           writeJson(SHOP_KEY, obj.shop);
-          if(typeof obj.shop.coins === "number") setLiveCoinsEverywhere(obj.shop.coins);
+          if(typeof obj.shop.coins === "number") setVaultCoins(obj.shop.coins);
         }
-        renderTopBoxProfile();
-        refreshAccountBox();
-        renderShopGrid();
+        refreshAccountView();
+        renderShop();
         if(accMsg){ accMsg.style.color = "#15803d"; accMsg.textContent = "Logged in & restored!"; }
       }
-      if(localAccs[norm]){ finishAcc(localAccs[norm]); return; }
+      if(accs[norm]){ doneLogin(accs[norm]); return; }
       if(typeof fetch === "function"){
         fetch(JSONBIN_URL + "/latest").then(function(r){ return r.json(); }).then(function(d){
           var rec = d && d.record && d.record.spark_student_accounts && d.record.spark_student_accounts[norm];
           if(rec){
             var m = readJson(ACC_MAP_KEY, {}); m[norm] = rec; writeJson(ACC_MAP_KEY, m);
-            finishAcc(rec);
+            doneLogin(rec);
           } else if(accMsg){
             accMsg.style.color = "#dc2626"; accMsg.textContent = "Account not found.";
           }
@@ -3818,11 +3785,9 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
     if(oBtn) oBtn.onclick = function(){
       try { localStorage.removeItem(ACTIVE_ACC_KEY); } catch(e){}
-      renderTopBoxProfile();
-      refreshAccountBox();
+      refreshAccountView();
     };
 
-    // Fast Attendance modal events
     var acClose = document.getElementById("sparkAttCloseBtn");
     if(acClose) acClose.onclick = function(){ document.getElementById("sparkSecretModalBg").classList.remove("open"); };
 
@@ -3842,7 +3807,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         users[n.toLowerCase()] = { name: n, pass: p };
         writeJson(ATT_USERS_KEY, users);
         writeJson(ATT_SESS_KEY, { name: n, loggedIn: true });
-        openFastAtt();
+        openFastAttModal();
         return;
       }
       var ok = (n.toLowerCase() === "shashikala" && p === "0707");
@@ -3850,13 +3815,13 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       if(!ok && uMap[n.toLowerCase()] && uMap[n.toLowerCase()].pass === p) ok = true;
       if(!ok){ if(err) err.textContent = "Invalid credentials."; return; }
       writeJson(ATT_SESS_KEY, { name: n, loggedIn: true });
-      openFastAtt();
+      openFastAttModal();
     };
 
     var attOut = document.getElementById("sparkAttLogoutBtn");
     if(attOut) attOut.onclick = function(){
       try { localStorage.removeItem(ATT_SESS_KEY); } catch(e){}
-      openFastAtt();
+      openFastAttModal();
     };
 
     var addCustBtn = document.getElementById("sparkAttCustomStudentBtn");
@@ -3938,110 +3903,10 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     }, 1550);
   });
 
-  setInterval(function(){
-    placeFastAttBesideLeaderboard();
-    removeFloatingProfileAndShuffleQuestions();
-    renderTopBoxProfile();
-    var st = getShopState();
-    var bal = document.getElementById("sparkShopBalText");
-    if(bal) bal.textContent = "Available Coins: " + st.coins;
-  }, 800);
+  ensureLayoutClean();
+  setInterval(ensureLayoutClean, 1000);
 })();
 </script>
-<!-- SPARK_100_UNIFIED_APP_END -->
-
-
-<!-- SPARK_FIX_COINS_ZERO_START -->
-<script>
-(function(){
-  var SHOP_KEY = "spark_em_unified_shop_v1";
-
-  function readCoinsNearXpInDom(){
-    // 1. Direct match like "33 coins" in leaf or container text
-    var els = Array.prototype.slice.call(document.querySelectorAll("span, div, p, strong, b, button, a"));
-    for(var i = 0; i < els.length; i++){
-      var el = els[i];
-      if(!el || !el.closest) continue;
-      if(el.closest("#sparkShopModalBg") || el.closest("#sparkSecretModalBg")) continue;
-      var txt = (el.innerText || el.textContent || "").trim();
-      if(txt.length > 40) continue;
-      var m = txt.match(/(?:^|\b)(\d+)\s*coins?\b/i);
-      if(m && !isNaN(parseInt(m[1], 10))){
-        var val = parseInt(m[1], 10);
-        if(val > 0) return val;
-      }
-    }
-
-    // 2. Look around "XP" elements for a sibling/parent showing coin count
-    for(var j = 0; j < els.length; j++){
-      var xel = els[j];
-      if(!xel || !xel.closest) continue;
-      if(xel.closest("#sparkShopModalBg") || xel.closest("#sparkSecretModalBg")) continue;
-      var xtxt = (xel.innerText || xel.textContent || "").trim();
-      if(/\b\d+\s*xp\b/i.test(xtxt)){
-        var parent = xel.parentElement;
-        if(parent){
-          var ptxt = (parent.innerText || parent.textContent || "").trim();
-          var pm = ptxt.match(/(\d+)\s*coins?/i);
-          if(pm && !isNaN(parseInt(pm[1], 10)) && parseInt(pm[1], 10) > 0){
-            return parseInt(pm[1], 10);
-          }
-        }
-      }
-    }
-
-    // 3. Check localStorage keys
-    var keys = ["spark_coins", "coins", "sparkEmCoins", "userCoins", "spark_em_coins"];
-    for(var k = 0; k < keys.length; k++){
-      var raw = localStorage.getItem(keys[k]);
-      if(raw !== null && raw !== "" && !isNaN(Number(raw)) && Number(raw) > 0){
-        return parseInt(raw, 10);
-      }
-    }
-
-    return 0;
-  }
-
-  function forceSyncShopCoins(){
-    var domCoins = readCoinsNearXpInDom();
-    var st = null;
-    try {
-      st = JSON.parse(localStorage.getItem(SHOP_KEY) || "null");
-    } catch(e){}
-
-    if(!st || typeof st !== "object"){
-      st = { coins: domCoins, unlocked: ["th_cream"], equipped: { Themes: "th_cream" } };
-    }
-    st.unlocked = Array.isArray(st.unlocked) ? st.unlocked : ["th_cream"];
-    st.equipped = (st.equipped && typeof st.equipped === "object") ? st.equipped : { Themes: "th_cream" };
-
-    if(domCoins > 0 && st.unlocked.length <= 1){
-      st.coins = domCoins;
-    } else if(domCoins > Number(st.coins || 0) && st.unlocked.length <= 1){
-      st.coins = domCoins;
-    }
-
-    st.coins = Math.max(0, parseInt(st.coins || 0, 10));
-    try {
-      localStorage.setItem(SHOP_KEY, JSON.stringify(st));
-    } catch(e){}
-
-    var bal = document.getElementById("sparkShopBalText");
-    if(bal){
-      bal.textContent = "Available Coins: " + st.coins;
-    }
-    return st.coins;
-  }
-
-  // Run immediately on clicks and periodically
-  document.addEventListener("click", function(){
-    setTimeout(forceSyncShopCoins, 50);
-  }, true);
-
-  forceSyncShopCoins();
-  setInterval(forceSyncShopCoins, 600);
-})();
-</script>
-<!-- SPARK_FIX_COINS_ZERO_END -->
+<!-- SPARK_ROCK_SOLID_V4_END -->
 
 </body></html>
