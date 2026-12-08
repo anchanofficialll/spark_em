@@ -733,7 +733,7 @@ body.emq-dark #emqDarkToggle{background:#f8fafc!important;color:#0f172a!importan
     } else if (!sb.parentNode) { sb.className = ""; sb.style.cssText = SR_FLOAT; document.body.appendChild(sb); }
     sb.textContent = "\uD83D\uDD01 Smart Revision (" + srDue().length + " due)";
   }
-  setInterval(srEnsure, 1000);
+  setInterval(srEnsure, 2000);
   srEnsure();
 
   /* ---- Circuit Symbol Quiz ---- */
@@ -823,8 +823,18 @@ body.emq-dark #emqDarkToggle{background:#f8fafc!important;color:#0f172a!importan
     var best = cqBest();
     b.textContent = "\u26A1 Circuit Symbols" + (best ? " (Best: " + best + "/10)" : "");
   }
-  setInterval(cqEnsure, 1000);
+  setInterval(cqEnsure, 2000);
   cqEnsure();
+
+  /* ---- Scroll smoothing ---- */
+  (function () {
+    var st = document.createElement("style");
+    st.id = "spark-scroll-perf";
+    st.textContent = "html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}" +
+      "*{scroll-behavior:auto!important}" +
+      ".scroll,[style*='overflow-y:auto'],[style*='overflow-y: auto']{-webkit-overflow-scrolling:touch;will-change:scroll-position}";
+    document.head.appendChild(st);
+  })();
 })();
 </script>
 
