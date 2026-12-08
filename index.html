@@ -1038,6 +1038,42 @@ body.emq-dark #emqDarkToggle{background:#f8fafc!important;color:#0f172a!importan
   }
   setInterval(olEnsure, 2000);
   olEnsure();
+
+  /* ---- Pretty theme (stickers + colourful buttons) ---- */
+  (function () {
+    var css = `
+      #bSurvival,#bMistakes,#bSmartRev,#bCircuit,#bColorCode,#bOhm {
+        position: relative !important; color: #fff !important; border: 0 !important;
+        border-radius: 16px !important; padding: 14px 18px !important; margin: 8px 6px !important;
+        font-weight: 800 !important; font-size: 15px !important;
+        box-shadow: 0 6px 16px rgba(0,0,0,.25) !important; transition: transform .12s ease;
+      }
+      #bSurvival:active,#bMistakes:active,#bSmartRev:active,#bCircuit:active,#bColorCode:active,#bOhm:active {
+        transform: scale(.96);
+      }
+      #bSurvival { background: linear-gradient(135deg,#f97316,#ef4444) !important; }
+      #bMistakes { background: linear-gradient(135deg,#8b5cf6,#6d28d9) !important; }
+      #bSmartRev { background: linear-gradient(135deg,#22c55e,#0d9488) !important; }
+      #bCircuit  { background: linear-gradient(135deg,#0ea5e9,#2563eb) !important; }
+      #bColorCode{ background: linear-gradient(135deg,#ec4899,#f59e0b) !important; }
+      #bOhm      { background: linear-gradient(135deg,#facc15,#f97316) !important; color: #1f2937 !important; }
+      #bSurvival::after,#bMistakes::after,#bSmartRev::after,#bCircuit::after,#bColorCode::after,#bOhm::after {
+        position: absolute; top: -12px; right: -8px; font-size: 22px;
+        transform: rotate(14deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+      }
+      #bSurvival::after { content: "\\1F525"; }
+      #bMistakes::after { content: "\\1F9E0"; }
+      #bSmartRev::after { content: "\\1F501"; }
+      #bCircuit::after  { content: "\\2B50"; }
+      #bColorCode::after{ content: "\\1F3A8"; }
+      #bOhm::after      { content: "\\1F4A1"; }
+      #ccOverlay > div,#olOverlay > div,#cqOverlay > div { border: 3px solid rgba(255,255,255,.18); }
+    `;
+    var st = document.createElement("style");
+    st.id = "spark-pretty-theme";
+    st.textContent = css;
+    document.head.appendChild(st);
+  })();
 })();
 </script>
 
