@@ -39,11 +39,13 @@ CODE = r'''
     window.runQ();
   }
   function srEnsure(){
+    var sv = document.getElementById("bSurvival");
+    var old = document.getElementById("bMistakes");
+    if (old) old.remove();
     var sb = document.getElementById("bSmartRev");
     if (!sb) { sb = document.createElement("button"); sb.type = "button"; sb.id = "bSmartRev"; sb.onclick = srStart; }
-    var mb = document.getElementById("bMistakes");
-    if (mb && mb.parentNode) {
-      if (sb.previousSibling !== mb) { sb.className = mb.className || "btn"; sb.style.cssText = ""; mb.parentNode.insertBefore(sb, mb.nextSibling); }
+    if (sv && sv.parentNode) {
+      if (sb.previousSibling !== sv) { sb.className = sv.className || "btn"; sb.style.cssText = ""; sv.parentNode.insertBefore(sb, sv.nextSibling); }
     } else if (!sb.parentNode) { sb.className = ""; sb.style.cssText = SR_FLOAT; document.body.appendChild(sb); }
     sb.textContent = "\uD83D\uDD01 Smart Revision (" + srDue().length + " due)";
   }
