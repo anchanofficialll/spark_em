@@ -106,6 +106,255 @@ body{padding-top:62px!important}
 </style>
 <!-- SPARK_SAFE_BASE_END -->
 
+
+<style id="spark-orix-pill-theme">
+  :root {
+    --bg-deep: #312C51;
+    --bg-card: #48426D;
+    --accent-peach: #F0C38E;
+    --accent-coral: #F1AA9B;
+    --text-main: #F8F7FC;
+    --text-muted: #D5D1E8;
+  }
+
+  html, body {
+    background: #312C51 !important;
+    background-color: #312C51 !important;
+    color: #F8F7FC !important;
+  }
+
+  /* Main containers & cards in #48426D / #312C51 */
+  #vHome, #vQuiz, #vRes, #vAdmin, #vName,
+  .card, .box, .panel, .hero, .stat, .ch-card, [class*="card"], [class*="box"] {
+    background: #48426D !important;
+    border: 1px solid rgba(240, 195, 142, 0.22) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 10px 24px rgba(22, 18, 42, 0.38) !important;
+    color: #F8F7FC !important;
+  }
+
+  /* Warm Peach Highlight Banner (#F0C38E) */
+  .hero, #vHome > div:nth-of-type(2) {
+    background: linear-gradient(135deg, #F0C38E 0%, #F1AA9B 100%) !important;
+    color: #312C51 !important;
+    border: none !important;
+  }
+  .hero *, #vHome > div:nth-of-type(2) * {
+    color: #312C51 !important;
+  }
+  /* Keep buttons inside peach card vibrant with white text */
+  .hero button, #vHome > div:nth-of-type(2) button {
+    color: #FFFFFF !important;
+  }
+
+  /* Search input pill style from 2nd photo */
+  input[type="text"], input[type="search"], input[type="password"], select {
+    background: #312C51 !important;
+    color: #F8F7FC !important;
+    border: 1.5px solid rgba(240, 195, 142, 0.35) !important;
+    border-radius: 999px !important;
+    padding: 12px 18px !important;
+    box-shadow: inset 0 2px 6px rgba(18, 14, 36, 0.45) !important;
+  }
+  input::placeholder {
+    color: #C7C2DF !important;
+  }
+
+  /* 2nd Photo Glossy Pill Buttons */
+  button, .btn, [role="button"] {
+    border-radius: 999px !important;
+    border: none !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px !important;
+    padding: 11px 20px !important;
+    color: #FFFFFF !important;
+    background: linear-gradient(180deg, #FF3B8D 0%, #B81D65 100%) !important;
+    box-shadow: 0 6px 16px rgba(18, 14, 36, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+    transition: transform 0.14s ease, filter 0.14s ease !important;
+  }
+  button:active, .btn:active {
+    transform: scale(0.97) !important;
+    filter: brightness(0.95) !important;
+  }
+
+  /* Alternate button gradients matching 2nd photo (Lime, Cyan, Amber, Dark-Indigo) */
+  button:nth-of-type(4n+2), .btn:nth-of-type(4n+2) {
+    background: linear-gradient(180deg, #A3D929 0%, #5B8C14 100%) !important;
+  }
+  button:nth-of-type(4n+3), .btn:nth-of-type(4n+3) {
+    background: linear-gradient(180deg, #27D3F5 0%, #0E7490 100%) !important;
+  }
+  button:nth-of-type(4n+4), .btn:nth-of-type(4n+4) {
+    background: linear-gradient(180deg, #FF9E2C 0%, #D95B00 100%) !important;
+  }
+
+  /* Quiz answer options clean dark-indigo pill cards with peach border on hover */
+  #opts button, .opt-btn, .q-opt {
+    background: #312C51 !important;
+    color: #F8F7FC !important;
+    border: 1.5px solid rgba(240, 195, 142, 0.32) !important;
+    border-radius: 18px !important;
+    text-align: left !important;
+    box-shadow: 0 4px 12px rgba(18, 14, 36, 0.35) !important;
+  }
+  #opts button:hover, .opt-btn:hover {
+    border-color: #F0C38E !important;
+    background: #3B3561 !important;
+  }
+
+  /* Chapter cards styling */
+  #chList > div, .chapter-item {
+    background: #312C51 !important;
+    border: 1px solid rgba(241, 170, 155, 0.28) !important;
+    border-radius: 20px !important;
+    color: #F8F7FC !important;
+  }
+  #chList > div * {
+    color: #F8F7FC !important;
+  }
+  #chList > div small, #chList > div .sub {
+    color: #F0C38E !important;
+  }
+
+  /* Accent highlights */
+  h1, h2, h3 {
+    color: #F0C38E !important;
+  }
+  .hero h1, .hero h2, #vHome > div:nth-of-type(2) h1, #vHome > div:nth-of-type(2) h2 {
+    color: #312C51 !important;
+  }
+</style>
+
+<style id="spark-chowka-gombe-style">
+  /* Chowka (square-ish) buttons instead of round pill */
+  button, .btn, [role="button"] {
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(240, 195, 142, 0.45) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25px !important;
+    padding: 10px 16px !important;
+    color: #FFFFFF !important;
+    background: linear-gradient(180deg, #FF3B8D 0%, #B81D65 100%) !important;
+    box-shadow: 0 5px 14px rgba(18, 14, 36, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: transform 0.14s ease, filter 0.14s ease !important;
+  }
+
+  button:active, .btn:active {
+    transform: scale(0.97) !important;
+    filter: brightness(0.95) !important;
+  }
+
+  button:nth-of-type(4n+2), .btn:nth-of-type(4n+2) {
+    background: linear-gradient(180deg, #A3D929 0%, #5B8C14 100%) !important;
+  }
+  button:nth-of-type(4n+3), .btn:nth-of-type(4n+3) {
+    background: linear-gradient(180deg, #27D3F5 0%, #0E7490 100%) !important;
+  }
+  button:nth-of-type(4n+4), .btn:nth-of-type(4n+4) {
+    background: linear-gradient(180deg, #FF9E2C 0%, #D95B00 100%) !important;
+  }
+
+  /* Keep quiz option rows chowka card style */
+  #opts button, .opt-btn, .q-opt {
+    background: #312C51 !important;
+    color: #F8F7FC !important;
+    border: 1.5px solid rgba(240, 195, 142, 0.35) !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  .spark-gombe-svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border-radius: 6px;
+    background: rgba(49, 44, 81, 0.55);
+    padding: 2px;
+  }
+</style>
+
+
+<style id="spark-bottom-nav-style">
+  #sparkBottomDock {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 10px !important;
+    transform: translateX(-50%) !important;
+    width: min(95vw, 480px) !important;
+    background: #231F3D !important;
+    border: 1.5px solid rgba(240, 195, 142, 0.42) !important;
+    border-radius: 14px !important;
+    padding: 7px 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    z-index: 99999 !important;
+    box-shadow: 0 12px 28px rgba(12, 10, 26, 0.75) !important;
+    pointer-events: auto !important;
+  }
+
+  #sparkBottomDock .sb-item {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 9px 10px !important;
+    border-radius: 10px !important;
+    color: #F0C38E !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    min-height: 40px !important;
+    touch-action: manipulation !important;
+    pointer-events: auto !important;
+    transition: background 0.16s ease, color 0.16s ease !important;
+  }
+
+  #sparkBottomDock .sb-item svg {
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+    pointer-events: none !important;
+  }
+
+  #sparkBottomDock .sb-item .sb-lbl {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  /* Active chowka button matching reference photo */
+  #sparkBottomDock .sb-item.is-active {
+    background: #F0C38E !important;
+    color: #312C51 !important;
+    padding: 9px 14px !important;
+    box-shadow: 0 4px 12px rgba(240, 195, 142, 0.38) !important;
+  }
+
+  #sparkBottomDock .sb-item.is-active .sb-lbl {
+    display: inline !important;
+  }
+
+  /* Hide old floating Profile FAB so it doesn't overlap bottom bar */
+  .sp-fab-prof {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 84px !important;
+  }
+</style>
 </head><body>
 <style id="emq-laser-splash-style">
 #emqLaserSplash{
@@ -689,448 +938,6 @@ body.emq-dark #emqDarkToggle{background:#f8fafc!important;color:#0f172a!importan
  if(typeof oRefresh==="function")window.refreshHeaderStats=function(){oRefresh();updateHeroBadges();};
 
  updateHeroBadges();
-
-
-  /* ---- Smart Revision (spaced repetition) ---- */
-  var SR_KEY = "EMQ_SMART_REVISION_V1", SR_DAY = 86400000, SR_STEPS = [0, 1, 3];
-  var SR_FLOAT = "position:fixed;right:12px;bottom:90px;z-index:9999;padding:10px 14px;border-radius:12px;border:0;background:#1f8a5b;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)";
-  function srLoad(){ try { return JSON.parse(localStorage.getItem(SR_KEY) || "{}") || {}; } catch (e) { return {}; } }
-  function srSave(d){ try { localStorage.setItem(SR_KEY, JSON.stringify(d)); } catch (e) {} }
-  function srDue(){
-    var now = Date.now(), sr = srLoad();
-    return getMistakes().filter(function (it) { var e = sr[it.q]; return !e || e.due <= now; });
-  }
-  var srAddOrig = addMistake;
-  addMistake = function (item) {
-    srAddOrig(item);
-    if (!item || !item.q) return;
-    var sr = srLoad(); sr[item.q] = { box: 0, due: Date.now() }; srSave(sr);
-  };
-  var srRemOrig = removeMistake;
-  removeMistake = function (q) {
-    var sr = srLoad(), e = sr[q] || { box: 0, due: 0 };
-    if (e.due && e.due > Date.now()) return;
-    e.box = (e.box || 0) + 1;
-    if (e.box >= SR_STEPS.length) { delete sr[q]; srSave(sr); srRemOrig(q); }
-    else { e.due = Date.now() + SR_STEPS[e.box] * SR_DAY; sr[q] = e; srSave(sr); }
-  };
-  function srStart(){
-    var list = srDue();
-    if (!list.length) { alert("Nothing due right now. Come back later!"); return; }
-    isSurvival = false; isMistakeMode = true;
-    window.title = "Smart Revision";
-    window.qs = list.slice();
-    window.runQ();
-  }
-  function srEnsure(){
-    var sv = document.getElementById("bSurvival");
-    var old = document.getElementById("bMistakes");
-    if (old) old.remove();
-    var sb = document.getElementById("bSmartRev");
-    if (!sb) { sb = document.createElement("button"); sb.type = "button"; sb.id = "bSmartRev"; sb.onclick = srStart; }
-    if (sv && sv.parentNode) {
-      if (sb.previousSibling !== sv) { sb.className = sv.className || "btn"; sb.style.cssText = ""; sv.parentNode.insertBefore(sb, sv.nextSibling); }
-    } else if (!sb.parentNode) { sb.className = ""; sb.style.cssText = SR_FLOAT; document.body.appendChild(sb); }
-    sb.textContent = "\uD83D\uDD01 Smart Revision (" + srDue().length + " due)";
-  }
-  setInterval(srEnsure, 2000);
-  srEnsure();
-
-  /* ---- Circuit Symbol Quiz ---- */
-  var CQ_KEY = "EMQ_CIRCUIT_BEST_V1";
-  var CQ_DATA = [
-    { n: "Resistor",   p: "M20 60 H60 L70 40 L85 80 L100 40 L115 80 L130 40 L140 60 H180" },
-    { n: "Capacitor",  p: "M20 60 H85 M85 30 V90 M115 30 V90 M115 60 H180" },
-    { n: "Inductor",   p: "M20 60 H50 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 H180" },
-    { n: "Diode",      p: "M20 60 H85 M85 35 L115 60 L85 85 Z M115 35 V85 M115 60 H180" },
-    { n: "LED",        p: "M20 60 H85 M85 35 L115 60 L85 85 Z M115 35 V85 M115 60 H180 M125 30 L145 10 M135 35 L155 15" },
-    { n: "Ground",     p: "M100 20 V60 M70 60 H130 M80 75 H120 M90 90 H110" },
-    { n: "Battery",    p: "M20 60 H85 M85 40 V80 M100 25 V95 M100 60 H180" },
-    { n: "Switch",     p: "M20 60 H70 M130 60 H180 M70 60 L125 40" },
-    { n: "Fuse",       p: "M20 60 H60 M60 45 H140 V75 H60 Z M140 60 H180" },
-    { n: "Transistor", p: "M100 20 V100 M60 60 H100 M100 45 L140 20 M100 75 L140 100 M140 20 V10 M140 100 V110" },
-    { n: "Lamp",       p: "M20 60 H60 M140 60 H180 M100 20 A40 40 0 1 1 99.9 20 M77 37 L123 83 M123 37 L77 83" }
-  ];
-  var cqQs = [], cqIdx = 0, cqScore = 0;
-
-  function cqShuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function cqSvg(p){
-    return '<svg viewBox="0 0 200 120" width="260" height="156" style="background:#fff;border-radius:12px"><path d="' + p + '" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  }
-  function cqBest(){ try { return Number(localStorage.getItem(CQ_KEY)) || 0; } catch (e) { return 0; } }
-  function cqOverlay(){
-    var o = document.getElementById("cqOverlay");
-    if (!o) {
-      o = document.createElement("div"); o.id = "cqOverlay";
-      o.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
-      document.body.appendChild(o);
-    }
-    return o;
-  }
-  function cqStart(){
-    cqQs = cqShuffle(CQ_DATA).slice(0, 10);
-    cqIdx = 0; cqScore = 0;
-    cqRender();
-  }
-  function cqRender(){
-    var o = cqOverlay();
-    o.style.display = "flex";
-    var card = '<div style="background:#fff;color:#111;border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center">';
-    if (cqIdx >= cqQs.length) {
-      var best = cqBest();
-      if (cqScore > best) { best = cqScore; try { localStorage.setItem(CQ_KEY, String(best)); } catch (e) {} }
-      o.innerHTML = card + '<div style="font-size:20px;font-weight:700;margin-bottom:10px">ಫಲಿತಾಂಶ: ' + cqScore + '/' + cqQs.length + '</div>' +
-        '<div style="margin-bottom:14px">Best: ' + best + '/' + cqQs.length + '</div>' +
-        '<button id="cqAgain" class="btn" style="margin:4px">ಮತ್ತೆ ಆಡಿ</button>' +
-        '<button id="cqClose" class="btn2" style="margin:4px">ಮುಚ್ಚಿ</button></div>';
-    } else {
-      var q = cqQs[cqIdx];
-      var others = CQ_DATA.filter(function (x) { return x.n !== q.n; });
-      var opts = cqShuffle([q.n].concat(cqShuffle(others).slice(0, 3).map(function (x) { return x.n; })));
-      o.innerHTML = card + '<div style="font-weight:700;margin-bottom:8px">ಪ್ರಶ್ನೆ ' + (cqIdx + 1) + '/' + cqQs.length + ' · ಸ್ಕೋರ್ ' + cqScore + '</div>' +
-        cqSvg(q.p) + '<div style="margin:10px 0;font-weight:600">ಈ ಚಿಹ್ನೆ ಯಾವ ಘಟಕ?</div>' +
-        '<div id="cqOpts"></div><div id="cqFb" style="min-height:24px;margin-top:8px;font-weight:700"></div>' +
-        '<button id="cqClose" class="btn2" style="margin-top:8px">ಮುಚ್ಚಿ</button></div>';
-      var box = document.getElementById("cqOpts");
-      opts.forEach(function (name) {
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "btn"; b.textContent = name;
-        b.style.cssText = "display:block;width:100%;margin:6px 0";
-        b.onclick = function () { cqAnswer(name, q); };
-        box.appendChild(b);
-      });
-    }
-    var again = document.getElementById("cqAgain");
-    if (again) again.onclick = cqStart;
-    document.getElementById("cqClose").onclick = function () { o.style.display = "none"; };
-  }
-  function cqAnswer(name, q){
-    var fb = document.getElementById("cqFb");
-    if (!fb || fb.dataset.done) return;
-    fb.dataset.done = "1";
-    if (name === q.n) { cqScore++; fb.textContent = "✅ ಸರಿ!"; }
-    else { fb.textContent = "❌ ಸರಿ ಉತ್ತರ: " + q.n; }
-    setTimeout(function () { cqIdx++; cqRender(); }, 900);
-  }
-  // Button on the home screen, placed after Smart Revision (or Survival if Smart is missing).
-  function cqEnsure(){
-    var anchor = document.getElementById("bSmartRev") || document.getElementById("bSurvival");
-    var b = document.getElementById("bCircuit");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "bCircuit"; b.className = "btn"; b.onclick = cqStart; }
-    if (anchor && anchor.parentNode && b.previousSibling !== anchor) {
-      anchor.parentNode.insertBefore(b, anchor.nextSibling);
-    }
-    var best = cqBest();
-    b.textContent = "\u26A1 Circuit Symbols" + (best ? " (Best: " + best + "/10)" : "");
-  }
-  setInterval(cqEnsure, 2000);
-  cqEnsure();
-
-  /* ---- Scroll smoothing ---- */
-  (function () {
-    var st = document.createElement("style");
-    st.id = "spark-scroll-perf";
-    st.textContent = "html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}" +
-      "*{scroll-behavior:auto!important}" +
-      ".scroll,[style*='overflow-y:auto'],[style*='overflow-y: auto']{-webkit-overflow-scrolling:touch;will-change:scroll-position}";
-    document.head.appendChild(st);
-  })();
-
-
-  /* ---- Resistor Color Code ---- */
-  var CC_DIG = [["Black",0],["Brown",1],["Red",2],["Orange",3],["Yellow",4],["Green",5],["Blue",6],["Violet",7],["Grey",8],["White",9]];
-  var CC_MUL = [["Black",1,"x1"],["Brown",10,"x10"],["Red",100,"x100"],["Orange",1000,"x1k"],["Yellow",10000,"x10k"],["Green",100000,"x100k"],["Blue",1000000,"x1M"],["Violet",10000000,"x10M"],["Gold",0.1,"x0.1"],["Silver",0.01,"x0.01"]];
-  var CC_TOL = [["Brown",1],["Red",2],["Green",0.5],["Blue",0.25],["Violet",0.1],["Grey",0.05],["Gold",5],["Silver",10]];
-  var CC_HEX = { Black:"#111", Brown:"#7b4a1e", Red:"#d62828", Orange:"#f77f00", Yellow:"#fcbf49", Green:"#2a9d4b", Blue:"#1d4ed8", Violet:"#7b2cbf", Grey:"#8d99ae", White:"#f8f9fa", Gold:"#c9a227", Silver:"#c0c0c0" };
-  var ccSel = { b1: "Brown", b2: "Black", b3: "Red", b4: "Gold" };
-
-  function ccNames(list){ return list.map(function (x) { return x[0]; }); }
-  function ccGet(list, name){ for (var i = 0; i < list.length; i++) { if (list[i][0] === name) return list[i]; } return list[0]; }
-  function ccFmt(v){
-    var u = "\u03A9", x = v;
-    if (v >= 1e6) { x = v / 1e6; u = "M\u03A9"; }
-    else if (v >= 1e3) { x = v / 1e3; u = "k\u03A9"; }
-    x = Math.round(x * 100) / 100;
-    return x + " " + u;
-  }
-  function ccSvg(){
-    function band(x, c){ return '<rect x="' + x + '" y="34" width="12" height="52" fill="' + c + '" stroke="#222" stroke-width="0.5"/>'; }
-    return '<svg viewBox="0 0 200 120" width="100%" style="max-width:300px;display:block;margin:0 auto">' +
-      '<line x1="6" y1="60" x2="40" y2="60" stroke="#bbb" stroke-width="4"/>' +
-      '<line x1="160" y1="60" x2="194" y2="60" stroke="#bbb" stroke-width="4"/>' +
-      '<rect x="40" y="34" width="120" height="52" rx="20" fill="#e5c08a" stroke="#a16207" stroke-width="1"/>' +
-      band(62, CC_HEX[ccSel.b1]) + band(84, CC_HEX[ccSel.b2]) + band(112, CC_HEX[ccSel.b3]) + band(140, CC_HEX[ccSel.b4]) +
-      '</svg>';
-  }
-  function ccChips(key, names){
-    return names.map(function (n) {
-      var on = ccSel[key] === n;
-      return '<button type="button" data-k="' + key + '" data-n="' + n + '" title="' + n + '" style="width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;background:' + CC_HEX[n] +
-        ';border:' + (on ? '3px solid #fff' : '2px solid #4b5563') + ';box-shadow:' + (on ? '0 0 0 2px #22c55e' : 'none') + '"></button>';
-    }).join("");
-  }
-  function ccRow(label, key, names){
-    return '<div style="margin:10px 0"><div style="font-size:12px;color:#9ca3af;margin-bottom:6px">' + label + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:6px">' + ccChips(key, names) + '</div></div>';
-  }
-  function ccRender(){
-    var o = document.getElementById("ccOverlay");
-    var d1 = ccGet(CC_DIG, ccSel.b1)[1], d2 = ccGet(CC_DIG, ccSel.b2)[1];
-    var m = ccGet(CC_MUL, ccSel.b3), t = ccGet(CC_TOL, ccSel.b4);
-    var base = d1 * 10 + d2, val = base * m[1], tol = t[1];
-    var lo = val * (1 - tol / 100), hi = val * (1 + tol / 100);
-    o.innerHTML = '<div style="background:linear-gradient(160deg,#1f2937,#0f172a);color:#f9fafb;border-radius:18px;padding:18px;max-width:380px;width:100%;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.5)">' +
-      '<div style="font-size:18px;font-weight:800;text-align:center;margin-bottom:10px">ರೆಸಿಸ್ಟರ್ ಬಣ್ಣ ಕೋಡ್</div>' +
-      ccSvg() +
-      '<div style="text-align:center;margin:12px 0 2px;font-size:28px;font-weight:800;color:#fbbf24">' + ccFmt(val) +
-        ' <span style="font-size:16px;color:#a7f3d0">\u00B1' + tol + '%</span></div>' +
-      '<div style="text-align:center;font-size:12px;color:#9ca3af">Range: ' + ccFmt(lo) + ' to ' + ccFmt(hi) + '</div>' +
-      ccRow("1st digit", "b1", ccNames(CC_DIG)) +
-      ccRow("2nd digit", "b2", ccNames(CC_DIG)) +
-      ccRow("Multiplier", "b3", ccNames(CC_MUL)) +
-      ccRow("Tolerance", "b4", ccNames(CC_TOL)) +
-      '<div style="font-size:12px;color:#d1d5db;margin-top:6px;line-height:1.8;background:#1f2937;border-radius:10px;padding:10px">' +
-        'Digits: ' + ccSel.b1 + ' ' + d1 + ' + ' + ccSel.b2 + ' ' + d2 + ' = ' + base + '<br>' +
-        base + ' \u00D7 ' + m[2] + ' (' + ccSel.b3 + ') = ' + ccFmt(val) + '<br>' +
-        'Tolerance: ' + ccSel.b4 + ' = \u00B1' + tol + '%</div>' +
-      '<button id="ccClose" type="button" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#052e16;font-weight:800;font-size:15px">ಮುಚ್ಚಿ</button></div>';
-  }
-  function ccOverlayEl(){
-    var o = document.getElementById("ccOverlay");
-    if (!o) {
-      o = document.createElement("div"); o.id = "ccOverlay";
-      o.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto";
-      o.onclick = function (e) {
-        var t = e.target;
-        if (t.dataset && t.dataset.k) { ccSel[t.dataset.k] = t.dataset.n; ccRender(); }
-        else if (t.id === "ccClose" || t === o) { o.style.display = "none"; }
-      };
-      document.body.appendChild(o);
-    }
-    return o;
-  }
-  function ccOpen(){
-    var o = ccOverlayEl();
-    ccRender();
-    o.style.display = "flex";
-  }
-  // Button on the home screen, placed after the Circuit Symbols button.
-  function ccEnsure(){
-    var anchor = document.getElementById("bCircuit") || document.getElementById("bSmartRev") || document.getElementById("bSurvival");
-    var b = document.getElementById("bColorCode");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "bColorCode"; b.className = "btn"; b.textContent = "\uD83C\uDFA8 Color Code"; b.onclick = ccOpen; }
-    if (anchor && anchor.parentNode && b.previousSibling !== anchor) {
-      anchor.parentNode.insertBefore(b, anchor.nextSibling);
-    }
-  }
-  setInterval(ccEnsure, 2000);
-  ccEnsure();
-
-  /* ---- Ohm's Law Trainer ---- */
-  var OL_R = [100, 220, 470, 1000, 2200, 4700, 10000];
-  var OL_V = [5, 6, 9, 12, 24];
-  var OL_I = [1, 2, 5, 10, 20, 50];
-  var OL_NAME = { V: "ವೋಲ್ಟೇಜ್", I: "ಕರೆಂಟ್", R: "ರೆಸಿಸ್ಟೆನ್ಸ್" };
-  var olCur = null, olAnswered = false, olScore = 0, olTotal = 0, olLast = false;
-
-  function olPick(a){ return a[Math.floor(Math.random() * a.length)]; }
-  function olShuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function olRound(v){ return Math.round(v * 100) / 100; }
-  function olOhm(v){
-    if (v >= 1000) return olRound(v / 1000) + " k\u03A9";
-    return olRound(v) + " \u03A9";
-  }
-  function olFmt(kind, v){
-    if (kind === "R") return olOhm(v);
-    if (kind === "I") return olRound(v) + " mA";
-    return olRound(v) + " V";
-  }
-  function olNewQ(){
-    var kind = olPick(["V", "I", "R"]);
-    var R = olPick(OL_R), V = olPick(OL_V), I = olPick(OL_I);
-    var q = { kind: kind };
-    if (kind === "V") {
-      var Rv = olPick(OL_R.slice(0, 4)), Iv = olPick([1, 2, 5, 10, 20]);
-      q.given = "I = " + Iv + " mA,   R = " + olOhm(Rv);
-      q.formula = "V = I \u00D7 R";
-      q.sub = (Iv / 1000) + " A \u00D7 " + Rv + " \u03A9";
-      q.value = (Iv / 1000) * Rv;
-    } else if (kind === "I") {
-      q.given = "V = " + V + " V,   R = " + olOhm(R);
-      q.formula = "I = V \u00F7 R";
-      q.sub = V + " V \u00F7 " + R + " \u03A9";
-      q.value = (V / R) * 1000;
-    } else {
-      q.given = "V = " + V + " V,   I = " + I + " mA";
-      q.formula = "R = V \u00F7 I";
-      q.sub = V + " V \u00F7 " + (I / 1000) + " A";
-      q.value = V / (I / 1000);
-    }
-    q.text = olFmt(kind, q.value);
-    var wrongs = [q.value * 2, q.value / 2, q.value * 10, q.value / 10].map(function (x) { return olFmt(kind, x); });
-    wrongs = wrongs.filter(function (w, i) { return w !== q.text && wrongs.indexOf(w) === i; });
-    q.options = olShuffle([q.text].concat(olShuffle(wrongs).slice(0, 3)));
-    return q;
-  }
-  function olOverlayEl(){
-    var o = document.getElementById("olOverlay");
-    if (!o) {
-      o = document.createElement("div"); o.id = "olOverlay";
-      o.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto";
-      o.onclick = function (e) {
-        var t = e.target;
-        if (t.dataset && t.dataset.o !== undefined) { olAnswer(Number(t.dataset.o)); }
-        else if (t.dataset && t.dataset.act === "next") { olCur = olNewQ(); olAnswered = false; olRender(); }
-        else if (t.dataset && t.dataset.act === "close") { o.style.display = "none"; }
-        else if (t === o) { o.style.display = "none"; }
-      };
-      document.body.appendChild(o);
-    }
-    return o;
-  }
-  function olRender(){
-    var o = olOverlayEl();
-    var q = olCur;
-    var opts = q.options.map(function (txt, i) {
-      var border = "#374151", bg = "#111827";
-      if (olAnswered && txt === q.text) { border = "#22c55e"; bg = "#064e3b"; }
-      var style = "display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid " + border + ";background:" + bg + ";color:#f9fafb;font-size:16px;font-weight:700;text-align:center;cursor:pointer";
-      return '<button type="button" data-o="' + i + '" style="' + style + '"' + (olAnswered ? ' disabled' : '') + '>' + txt + '</button>';
-    }).join("");
-    var fb = "";
-    if (olAnswered) {
-      fb = '<div style="margin-top:10px;font-size:14px;font-weight:700">' + (olLast ? "\u2705 ಸರಿ!" : "\u274C ಸರಿ ಉತ್ತರ: " + q.text) + '</div>' +
-        '<div style="font-size:13px;color:#d1d5db;margin-top:6px;line-height:1.7;background:#1f2937;border-radius:10px;padding:10px;text-align:left">' +
-        q.formula + '<br>' + q.sub + ' = ' + q.text + '</div>' +
-        '<button type="button" data-act="next" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#052e16;font-weight:800;font-size:15px">ಮುಂದೆ</button>';
-    }
-    o.innerHTML = '<div style="background:linear-gradient(160deg,#1f2937,#0f172a);color:#f9fafb;border-radius:18px;padding:18px;max-width:380px;width:100%;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center">' +
-      '<div style="font-size:18px;font-weight:800">\u26A1 ಓಮ್ ನಿಯಮ</div>' +
-      '<div style="font-size:12px;color:#9ca3af;margin-top:4px">ಸ್ಕೋರ್: ' + olScore + '/' + olTotal + '</div>' +
-      '<div style="font-size:20px;font-weight:800;color:#fbbf24;margin:14px 0 6px;font-family:monospace">V = I \u00D7 R &nbsp; I = V \u00F7 R &nbsp; R = V \u00F7 I</div>' +
-      '<div style="font-size:14px;margin-top:8px">' + q.given + '</div>' +
-      '<div style="font-size:15px;font-weight:700;margin-top:10px">Find ' + q.kind + ' (' + OL_NAME[q.kind] + ')</div>' +
-      '<div style="margin-top:6px">' + opts + '</div>' + fb +
-      '<button type="button" data-act="close" style="margin-top:12px;width:100%;padding:10px;border:0;border-radius:12px;background:#374151;color:#f9fafb;font-weight:700">ಮುಚ್ಚಿ</button></div>';
-  }
-  function olAnswer(i){
-    if (olAnswered) return;
-    olAnswered = true;
-    olTotal++;
-    olLast = olCur.options[i] === olCur.text;
-    if (olLast) olScore++;
-    olRender();
-  }
-  function olOpen(){
-    var o = olOverlayEl();
-    olCur = olNewQ(); olAnswered = false;
-    olRender();
-    o.style.display = "flex";
-  }
-  // Button on the home screen, placed after the Color Code button.
-  function olEnsure(){
-    var anchor = document.getElementById("bColorCode") || document.getElementById("bCircuit") || document.getElementById("bSmartRev") || document.getElementById("bSurvival");
-    var b = document.getElementById("bOhm");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "bOhm"; b.className = "btn"; b.textContent = "\u26A1 Ohm's Law"; b.onclick = olOpen; }
-    if (anchor && anchor.parentNode && b.previousSibling !== anchor) {
-      anchor.parentNode.insertBefore(b, anchor.nextSibling);
-    }
-  }
-  setInterval(olEnsure, 2000);
-  olEnsure();
-
-  /* ---- Pretty theme (stickers + colourful buttons) ---- */
-  (function () {
-    var css = `
-      #bSurvival,#bMistakes,#bSmartRev,#bCircuit,#bColorCode,#bOhm {
-        position: relative !important; color: #fff !important; border: 0 !important;
-        border-radius: 16px !important; padding: 14px 18px !important; margin: 8px 6px !important;
-        font-weight: 800 !important; font-size: 15px !important;
-        box-shadow: 0 6px 16px rgba(0,0,0,.25) !important; transition: transform .12s ease;
-      }
-      #bSurvival:active,#bMistakes:active,#bSmartRev:active,#bCircuit:active,#bColorCode:active,#bOhm:active {
-        transform: scale(.96);
-      }
-      #bSurvival { background: linear-gradient(135deg,#f97316,#ef4444) !important; }
-      #bMistakes { background: linear-gradient(135deg,#8b5cf6,#6d28d9) !important; }
-      #bSmartRev { background: linear-gradient(135deg,#22c55e,#0d9488) !important; }
-      #bCircuit  { background: linear-gradient(135deg,#0ea5e9,#2563eb) !important; }
-      #bColorCode{ background: linear-gradient(135deg,#ec4899,#f59e0b) !important; }
-      #bOhm      { background: linear-gradient(135deg,#facc15,#f97316) !important; color: #1f2937 !important; }
-      #bSurvival::after,#bMistakes::after,#bSmartRev::after,#bCircuit::after,#bColorCode::after,#bOhm::after {
-        position: absolute; top: -12px; right: -8px; font-size: 22px;
-        transform: rotate(14deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
-      }
-      #bSurvival::after { content: "\\1F525"; }
-      #bMistakes::after { content: "\\1F9E0"; }
-      #bSmartRev::after { content: "\\1F501"; }
-      #bCircuit::after  { content: "\\2B50"; }
-      #bColorCode::after{ content: "\\1F3A8"; }
-      #bOhm::after      { content: "\\1F4A1"; }
-      #ccOverlay > div,#olOverlay > div,#cqOverlay > div { border: 3px solid rgba(255,255,255,.18); }
-    `;
-    var st = document.createElement("style");
-    st.id = "spark-pretty-theme";
-    st.textContent = css;
-    document.head.appendChild(st);
-  })();
-
-  /* ---- Design layer (shapes, glows, subtle backdrop) ---- */
-  (function () {
-    var css = `
-      body {
-        background-image:
-          radial-gradient(circle at 12% 0%, rgba(168,85,247,.16), transparent 42%),
-          radial-gradient(circle at 92% 8%, rgba(34,197,94,.14), transparent 40%),
-          radial-gradient(circle at 50% 100%, rgba(14,165,233,.12), transparent 45%) !important;
-        background-attachment: fixed !important;
-      }
-      .box, .sp-card, .stat-card, .sp-box, .emq-sheet, .supBox, .sp-modal > div {
-        border-radius: 20px !important;
-        box-shadow: 0 10px 28px rgba(15,23,42,.14), 0 2px 6px rgba(15,23,42,.08) !important;
-        border: 1px solid rgba(148,163,184,.25) !important;
-      }
-      .btn, .btn2, .btnG, .btnR, .sp-btn {
-        border-radius: 14px !important;
-        letter-spacing: .3px;
-        transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
-      }
-      .btn:active, .btn2:active, .btnG:active, .btnR:active, .sp-btn:active {
-        transform: translateY(1px) scale(.98);
-      }
-      .btn:hover, .btn2:hover, .sp-btn:hover { filter: brightness(1.06); }
-      .pill {
-        border-radius: 999px !important;
-        padding: 4px 12px !important;
-        font-weight: 700 !important;
-        letter-spacing: .2px;
-      }
-      .inp, .sp-inp, .spark-sec-input {
-        border-radius: 12px !important;
-        transition: border-color .15s ease, box-shadow .15s ease;
-      }
-      .inp:focus, .sp-inp:focus, .spark-sec-input:focus {
-        outline: none !important;
-        border-color: #a855f7 !important;
-        box-shadow: 0 0 0 3px rgba(168,85,247,.25) !important;
-      }
-      .opt {
-        border-radius: 14px !important;
-        transition: transform .12s ease, box-shadow .2s ease;
-      }
-      .opt:active { transform: scale(.98); }
-      .opt.ok { box-shadow: 0 0 0 3px rgba(34,197,94,.45), 0 6px 18px rgba(34,197,94,.25) !important; }
-      .opt.bad { box-shadow: 0 0 0 3px rgba(239,68,68,.45), 0 6px 18px rgba(239,68,68,.25) !important; }
-      ::-webkit-scrollbar { width: 8px; height: 8px; }
-      ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 8px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::selection { background: rgba(168,85,247,.35); }
-    `;
-    var st = document.createElement("style");
-    st.id = "spark-design-layer";
-    st.textContent = css;
-    document.head.appendChild(st);
-  })();
 })();
 </script>
 
@@ -5539,4 +5346,171 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 
 
 
+
+<script id="spark-gombe-injector">
+(function(){
+  var GOMBE_SVGS = [
+    // Cute Robot / Mechanic Gombe
+    '<svg class="spark-gombe-svg" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="13" rx="4" fill="#F0C38E" stroke="#312C51" stroke-width="1.5"/><line x1="12" y1="2" x2="12" y2="6" stroke="#F1AA9B" stroke-width="2"/><circle cx="9.2" cy="12" r="1.6" fill="#312C51"/><circle cx="14.8" cy="12" r="1.6" fill="#312C51"/><path d="M9 15.8h6" stroke="#312C51" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    // Cute Happy Character / Mascot Gombe
+    '<svg class="spark-gombe-svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#F1AA9B" stroke="#312C51" stroke-width="1.5"/><circle cx="9.3" cy="10.8" r="1.5" fill="#312C51"/><circle cx="14.7" cy="10.8" r="1.5" fill="#312C51"/><path d="M8.8 14.3c1 1.6 5.4 1.6 6.4 0" stroke="#312C51" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    // Cute Star Buddy Gombe
+    '<svg class="spark-gombe-svg" viewBox="0 0 24 24" fill="none"><polygon points="12,2.5 14.9,8.5 21.5,9.4 16.7,14 17.9,20.6 12,17.4 6.1,20.6 7.3,14 2.5,9.4 9.1,8.5" fill="#F0C38E" stroke="#312C51" stroke-width="1.4"/><circle cx="10" cy="11.5" r="1.2" fill="#312C51"/><circle cx="14" cy="11.5" r="1.2" fill="#312C51"/></svg>',
+    // Cute Spark / Bolt Buddy Gombe
+    '<svg class="spark-gombe-svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#312C51" stroke="#F0C38E" stroke-width="1.5"/><path d="M13.2 4.5L6.8 13h4.8l-0.8 6.5 6.4-8.5h-4.8l0.8-6.5z" fill="#F0C38E"/></svg>'
+  ];
+
+  function attachGombeToButtons(){
+    var btns = document.querySelectorAll("button, .btn, [role='button']");
+    var idx = 0;
+    for (var i = 0; i < btns.length; i++){
+      var b = btns[i];
+      if (!b || b.dataset.gombeDone === "1") continue;
+      // Skip tiny icon-only buttons if text is empty
+      var txt = (b.textContent || "").trim();
+      if (!txt) continue;
+      b.dataset.gombeDone = "1";
+      var wrap = document.createElement("span");
+      wrap.innerHTML = GOMBE_SVGS[idx % GOMBE_SVGS.length];
+      idx++;
+      if (wrap.firstChild){
+        b.insertBefore(wrap.firstChild, b.firstChild);
+      }
+    }
+  }
+
+  attachGombeToButtons();
+  setInterval(attachGombeToButtons, 1200);
+})();
+</script>
+
+
+<script id="spark-bottom-nav-script">
+(function(){
+  function ensureHomeVisible(){
+    var bHome = document.getElementById("bHome");
+    var vQuiz = document.getElementById("vQuiz");
+    var vRes = document.getElementById("vRes");
+    var vAdm = document.getElementById("vAdmin");
+    if (bHome && ((vQuiz && !vQuiz.classList.contains("hide")) || (vRes && !vRes.classList.contains("hide")))){
+      bHome.click();
+    }
+    var bAdmHome = document.getElementById("bAdmHome");
+    if (bAdmHome && vAdm && !vAdm.classList.contains("hide")){
+      bAdmHome.click();
+    }
+    var bLbHome = document.getElementById("bLbHome");
+    var vLb = document.getElementById("vLb");
+    if (bLbHome && vLb && !vLb.classList.contains("hide")){
+      bLbHome.click();
+    }
+  }
+
+  var TABS = [
+    {
+      id: "home",
+      label: "Home",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+      run: function(){
+        ensureHomeVisible();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      }
+    },
+    {
+      id: "chapters",
+      label: "Chapters",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>',
+      run: function(){
+        ensureHomeVisible();
+        setTimeout(function(){
+          var target = document.getElementById("chList") || document.querySelector("input[placeholder*='Search chapter']");
+          if (target && target.scrollIntoView){
+            target.scrollIntoView({behavior: "smooth", block: "start"});
+          }
+        }, 90);
+      }
+    },
+    {
+      id: "mock",
+      label: "Mock 25",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+      run: function(){
+        ensureHomeVisible();
+        setTimeout(function(){
+          var b25 = document.getElementById("bM25");
+          if (b25) b25.click();
+        }, 80);
+      }
+    },
+    {
+      id: "rank",
+      label: "Rank",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v7a6 6 0 0 1-12 0V4z"/><path d="M9 20h6"/><path d="M12 17v3"/></svg>',
+      run: function(){
+        var bLb = document.getElementById("bLb");
+        if (bLb) bLb.click();
+      }
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>',
+      run: function(){
+        if (typeof window.openProfileModal === "function"){
+          window.openProfileModal();
+        } else {
+          var fab = document.querySelector(".sp-fab-prof");
+          if (fab) fab.click();
+        }
+      }
+    }
+  ];
+
+  function activateTab(id){
+    var dock = document.getElementById("sparkBottomDock");
+    if (!dock) return;
+    var items = dock.querySelectorAll(".sb-item");
+    for (var i = 0; i < items.length; i++){
+      if (items[i].dataset.tabId === id) items[i].classList.add("is-active");
+      else items[i].classList.remove("is-active");
+    }
+  }
+
+  function buildDock(){
+    if (document.getElementById("sparkBottomDock")) return;
+    var dock = document.createElement("nav");
+    dock.id = "sparkBottomDock";
+    dock.setAttribute("aria-label", "Main Navigation");
+
+    TABS.forEach(function(tab, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sb-item" + (idx === 0 ? " is-active" : "");
+      btn.dataset.tabId = tab.id;
+      btn.dataset.gombeDone = "1";
+      btn.innerHTML = tab.svg + '<span class="sb-lbl">' + tab.label + '</span>';
+
+      var handler = function(ev){
+        if (ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        activateTab(tab.id);
+        tab.run();
+      };
+      btn.addEventListener("click", handler, true);
+      dock.appendChild(btn);
+    });
+
+    document.body.appendChild(dock);
+  }
+
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", buildDock);
+  } else {
+    buildDock();
+  }
+  setInterval(buildDock, 1500);
+})();
+</script>
 </body></html>
